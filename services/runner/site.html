@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+<title>青竹 · 项目工作区</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:flex;font:17px/1.6 "Microsoft YaHei",sans-serif;background:#f4f7f8;color:#143d3c}
+aside{width:220px;background:#123e3d;color:white;height:100vh;padding:36px 22px;flex-shrink:0}aside strong{font-size:23px;display:block;margin:0 0 48px}
+button,input{font:inherit;border:0;border-radius:6px;padding:10px 20px}button{cursor:pointer;color:white;background:#13755b}
+aside button{display:block;text-align:left;background:none;margin:12px 0;width:100%}aside button.on{background:#28615a}
+small{color:#8bc7ba}main{flex:1;padding:36px 48px}header,.row{display:flex;justify-content:space-between;align-items:center}
+header{margin-bottom:30px}h1{margin:0;font-size:30px}section{background:white;padding:30px 32px;border:1px solid #dbe7e3;border-radius:12px}
+input{border:1px solid #b4cfc5;width:66%;margin-right:12px}.row{padding:20px 8px;border-bottom:1px solid #dbe7e3}
+.row span{color:#13755b}h2{font-size:22px;margin:0 0 20px}b{background:#e6f4ef;border-radius:20px;padding:3px 12px;color:#187357}
+.bar{height:28px;background:#4ca588;border-radius:4px}output{display:block;margin:22px 0;color:#126448;font-weight:bold}
+</style>
+<aside><strong>◩　青竹工作台</strong><small>项目管理 · 演练站点</small>
+<button data-path="create">新建项目</button><button data-path="search">查询项目</button><button data-path="stats">查看统计</button></aside>
+<main><header><h1>项目工作区</h1><span data-private>演练用户 · 隐私字段</span></header><section id="content">从左侧选择一项操作。</section><output aria-live="polite"></output></main>
+<script>
+const content=document.querySelector("section"), notice=document.querySelector("output")
+const projects=["青竹改造","白露更新","山林优化"]
+function rows(items){return items.map(p=>'<div class="row">'+p+'<span>项目组　/　项目管理员</span><b>进行中</b></div>').join("")}
+for(const button of document.querySelectorAll("aside button"))button.onclick=()=>{
+  document.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===button))
+  notice.textContent=""
+  const mode=button.dataset.path
+  if(mode==="stats"){
+    content.innerHTML='<h2>项目统计</h2>'+projects.map((p,i)=>'<p>'+p+'</p><div class="bar" style="width:'+(86-i*21)+'%"></div>').join("")
+    notice.textContent="项目总数　"+projects.length
+    return
+  }
+  const create=mode==="create"
+  content.innerHTML='<h2>'+button.textContent+'</h2><input aria-label="项目名称" placeholder="输入项目名称"><button id="action">'+(create?"保存":"查询")+'</button><div id="list">'+rows(projects)+'</div>'
+  document.querySelector("#action").onclick=()=>{
+    const text=document.querySelector("input").value
+    if(!text)return
+    if(create)projects.unshift(text)
+    const found=create?projects:projects.filter(p=>p.includes(text))
+    document.querySelector("#list").innerHTML=rows(found)
+    notice.textContent=create?"项目已保存":"找到 "+found.length+" 个项目"
+  }
+}
+</script>
+</html>

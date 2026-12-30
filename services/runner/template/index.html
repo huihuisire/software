@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>业务工作台</title><link rel="stylesheet" href="/style.css"></head>
+<body><main><header><strong id="domain"></strong><button type="button" id="logout" hidden>退出</button></header>
+<h1></h1><p id="message" role="status"></p>
+<form id="login"><label>访问口令<input required type="password" autocomplete="off" name="password"></label><button>进入工作台</button></form>
+<section hidden id="app"><div id="metrics" hidden></div>
+<form id="edit" hidden><label><span id="nameLabel"></span><input name="title" required maxlength="72"></label>
+<label><span id="noteLabel"></span><input name="note" required maxlength="150"></label>
+<label>状态<select name="status"></select></label><button>保存记录</button></form>
+<label hidden id="filter">关键词搜索<input type="search" id="search"></label>
+<h2>业务记录</h2><div id="rows"></div></section></main><script src="/app.js"></script></body></html>

@@ -1,0 +1,54 @@
+{
+  "manualPaths": [
+    "新建项目",
+    "查询项目",
+    "查看统计"
+  ],
+  "files": [
+    "docx",
+    "pdf"
+  ],
+  "sampleTitles": [
+    "青竹出行",
+    "云港书单",
+    "折页工单",
+    "青禾教学",
+    "西岭仓储",
+    "碧川巡检",
+    "山茶档案",
+    "晴窗协作",
+    "林泉停车",
+    "白鹭预约",
+    "青藤票务",
+    "桥南报修",
+    "鹿谷物流",
+    "麦田排班",
+    "知行问卷",
+    "橙子活动",
+    "风铃进销存",
+    "栖原记账",
+    "星棠排课",
+    "谷雨设备管理"
+  ],
+  "rejectionCases": [
+    "foreign",
+    "unreleased",
+    "refunded",
+    "revoked",
+    "expired",
+    "original",
+    "superseded"
+  ],
+  "widths": [
+    360,
+    390,
+    768,
+    1440
+  ],
+  "performance": {
+    "users": 20,
+    "seconds": 600,
+    "p95_ms": 500,
+    "maxErrorRate": 0.01
+  }
+}

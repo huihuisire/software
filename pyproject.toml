@@ -1,0 +1,43 @@
+[project]
+name = "yezhou"
+version = "1.0.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi>=0.121,<1",
+  "uvicorn>=0.34,<1",
+  "cryptography>=46,<50",
+  "python-docx==1.2.0",
+  "pillow>=12,<14",
+  "playwright>=1.56,<2",
+  "pypdf>=6,<8",
+  "pypdfium2>=5,<6",
+  "defusedxml==0.7.1",
+  "psycopg[binary]>=3.2,<4",
+  "httpx==0.28.1",
+  "pyotp==2.9.0",
+  "psutil>=6,<8",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4,<10",
+    "ruff>=0.14,<1",
+    "pytest-cov>=6,<9",
+    "httpx2>=2.18.4",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 105
+target-version = "py312"
+exclude = ["work", "output", "dist", "node_modules"]
+
+[tool.ruff.lint]
+select = ["E4","E7","E9","F","I","UP","B","SIM","PLW1510"]

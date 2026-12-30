@@ -1,0 +1,15 @@
+{
+  "draft": "待填写",
+  "draft_expired": "草稿已过期",
+  "received": "需求已收",
+  "processing": "办理中",
+  "submitted": "已提交",
+  "accepted": "已受理",
+  "issued": "已发证",
+  "ready": "结果可领取",
+  "paused": "领取暂停",
+  "rejected": "未通过",
+  "refunded": "退款关闭",
+  "withdrawn": "授权已撤回",
+  "expired": "领取已过期"
+}

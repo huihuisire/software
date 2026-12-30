@@ -1,0 +1,13 @@
+[
+  {
+    "shop": "demo-shop",
+    "event": "sample-paid-06",
+    "child": "SAMPLE-06",
+    "sku": "DOC-01",
+    "units": 1,
+    "amount": 89900,
+    "kind": "paid",
+    "buyer": "甲",
+    "test": true
+  }
+]

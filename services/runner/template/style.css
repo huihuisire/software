@@ -1,0 +1,12 @@
+*{box-sizing:border-box}body{--accent:#254ec1;margin:0;background:#f3f5fa;color:#19253b;font:16px/1.6 "Microsoft YaHei",sans-serif}
+body[data-theme=松绿]{--accent:#07654e}body[data-theme=暖橙]{--accent:#a04112}
+main{width:min(94%,960px);margin:36px auto}header,article{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+strong{color:var(--accent)}h1{font-size:clamp(26px,5vw,38px);overflow-wrap:anywhere;margin:.6em 0}
+form,article,#metrics{display:flex;align-items:end;flex-wrap:wrap;background:white;padding:22px;border-radius:14px;gap:16px;margin-bottom:16px;border:1px solid #dce1ee}
+label{display:grid;gap:6px;flex:1;min-width:130px}input,select,button{font:inherit;border-radius:9px;border:1px solid #abb7c9;padding:9px 14px;min-width:0;min-height:46px}
+button{background:var(--accent);color:white;border-color:var(--accent);cursor:pointer}button:hover{filter:brightness(.9)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}#metrics{justify-content:space-between;font-weight:bold;color:var(--accent)}
+article{align-items:center;overflow-wrap:anywhere}#message{color:#43516b}
+@media(max-width:650px){form,article{display:grid;grid-template-columns:minmax(0,1fr);padding:16px}main{margin:20px auto}}
+@media(prefers-reduced-motion:no-preference){button{transition:filter 130ms}}

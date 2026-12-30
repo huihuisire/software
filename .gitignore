@@ -16,3 +16,15 @@ coverage/
 /work/
 /uploads/
 /outputs/
+/output/
+/.pytest_cache/
+/.ruff_cache/
+.coverage*
+.playwright-cli/
+*.sqlite*
+*.py[cod]
+/tmp/
+/release/
+*.tsbuildinfo
+/.playwright/
+*.egg-info/

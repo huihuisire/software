@@ -1,0 +1,101 @@
+{
+  "任务看板": {
+    "artifacts": [],
+    "attempts": 1,
+    "build": "0e18b76f77469fb95b128aec66b2fc4be4c0079edfdf45f4f08ff4ee95acef16",
+    "capabilities": 0,
+    "checks": [
+      "隔离编译",
+      "真实读写",
+      "权限",
+      "重启持久化",
+      "依赖与敏感值",
+      "无外网接口",
+      "文件摘要"
+    ],
+    "digests": {
+      "LICENSES.txt": "cc183b09c6c19a2ace63d5a5876e21ac8f38263efc8be7cf938b3b8b9e4e9634",
+      "README.md": "0c1f73f6fb1820d0fd77b916f9d6d0cf99fe62934a3943756fd80f4a7747c8c6",
+      "app.js": "3cd7d73281771903d5729f73a4d5e657af2a4ec2be441af34f81ce721b1dc01a",
+      "config.json": "c7fbd2af80b893b504835b6899efb4ab71b8374e6504953614ff4c7cd8271882",
+      "index.html": "ebbd00ee4742e883d26e7d366836a19d3b8593b6f2e785a8421dcd357c4158fe",
+      "server.py": "6fe9e605af54bc548027466f3d6a44dad880b744c4c4531ed36d02aad5623158",
+      "style.css": "69c18e1da566e7387bdfa516a57ef3ef0d6043ed8b50d6ea92d8ed9d1e4e02fe"
+    },
+    "externalCode": false,
+    "interfaces": [
+      "lo"
+    ],
+    "isolation": "wsl / Bubblewrap 独立命名空间和内存盘",
+    "python": "3.10.12",
+    "restart": true,
+    "roleChecks": true,
+    "verifiedSource": true
+  },
+  "库存管理": {
+    "artifacts": [],
+    "attempts": 1,
+    "build": "c9d353e1c20a6a3065619df12041be9b17efec9979b97d32b55f9ac95ef96266",
+    "capabilities": 0,
+    "checks": [
+      "隔离编译",
+      "真实读写",
+      "权限",
+      "重启持久化",
+      "依赖与敏感值",
+      "无外网接口",
+      "文件摘要"
+    ],
+    "digests": {
+      "LICENSES.txt": "cc183b09c6c19a2ace63d5a5876e21ac8f38263efc8be7cf938b3b8b9e4e9634",
+      "README.md": "ce8f99537792095ba1ab4e99fc5021a947782378e2ba6a427cd971d364f76912",
+      "app.js": "3cd7d73281771903d5729f73a4d5e657af2a4ec2be441af34f81ce721b1dc01a",
+      "config.json": "8b0ee37006bab565ee8409b05f74bc903ad0d9a3cf4aa320a25b4a0010ec5efa",
+      "index.html": "ebbd00ee4742e883d26e7d366836a19d3b8593b6f2e785a8421dcd357c4158fe",
+      "server.py": "6fe9e605af54bc548027466f3d6a44dad880b744c4c4531ed36d02aad5623158",
+      "style.css": "69c18e1da566e7387bdfa516a57ef3ef0d6043ed8b50d6ea92d8ed9d1e4e02fe"
+    },
+    "externalCode": false,
+    "interfaces": [
+      "lo"
+    ],
+    "isolation": "wsl / Bubblewrap 独立命名空间和内存盘",
+    "python": "3.10.12",
+    "restart": true,
+    "roleChecks": true,
+    "verifiedSource": true
+  },
+  "客户跟进": {
+    "artifacts": [],
+    "attempts": 1,
+    "build": "eaf2f956ef390f911e0ba6e64538f8bc39216d2bc450ed4603e04fef054a2650",
+    "capabilities": 0,
+    "checks": [
+      "隔离编译",
+      "真实读写",
+      "权限",
+      "重启持久化",
+      "依赖与敏感值",
+      "无外网接口",
+      "文件摘要"
+    ],
+    "digests": {
+      "LICENSES.txt": "cc183b09c6c19a2ace63d5a5876e21ac8f38263efc8be7cf938b3b8b9e4e9634",
+      "README.md": "d5e2fee55bfb4ecc61afc9f89e5feded5ac4d01879ba4990b50044064a384d49",
+      "app.js": "3cd7d73281771903d5729f73a4d5e657af2a4ec2be441af34f81ce721b1dc01a",
+      "config.json": "a698aa4e08ee87ce3a7f661d5375f67cff08a9f02bda17c179f82fd49c2461e1",
+      "index.html": "ebbd00ee4742e883d26e7d366836a19d3b8593b6f2e785a8421dcd357c4158fe",
+      "server.py": "6fe9e605af54bc548027466f3d6a44dad880b744c4c4531ed36d02aad5623158",
+      "style.css": "69c18e1da566e7387bdfa516a57ef3ef0d6043ed8b50d6ea92d8ed9d1e4e02fe"
+    },
+    "externalCode": false,
+    "interfaces": [
+      "lo"
+    ],
+    "isolation": "wsl / Bubblewrap 独立命名空间和内存盘",
+    "python": "3.10.12",
+    "restart": true,
+    "roleChecks": true,
+    "verifiedSource": true
+  }
+}

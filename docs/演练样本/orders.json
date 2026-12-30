@@ -1,0 +1,124 @@
+[
+  {
+    "shop": "demo-shop",
+    "event": "sample-paid-01",
+    "child": "SAMPLE-01",
+    "sku": "WEB-01",
+    "units": 1,
+    "amount": 19900,
+    "kind": "paid",
+    "buyer": "甲",
+    "test": true
+  },
+  {
+    "shop": "demo-shop",
+    "event": "sample-paid-02",
+    "child": "SAMPLE-02",
+    "sku": "SW-01",
+    "units": 1,
+    "amount": 45900,
+    "kind": "paid",
+    "buyer": "甲",
+    "test": true
+  },
+  {
+    "shop": "demo-shop",
+    "event": "sample-paid-03",
+    "child": "SAMPLE-03",
+    "sku": "ART-01",
+    "units": 1,
+    "amount": 36900,
+    "kind": "paid",
+    "buyer": "甲",
+    "test": true
+  },
+  {
+    "shop": "demo-shop",
+    "event": "sample-paid-04",
+    "child": "SAMPLE-04",
+    "sku": "ART-01",
+    "units": 1,
+    "amount": 36900,
+    "kind": "paid",
+    "buyer": "甲",
+    "test": true
+  },
+  {
+    "shop": "demo-shop",
+    "event": "sample-paid-05",
+    "child": "SAMPLE-05",
+    "sku": "ART-01",
+    "units": 1,
+    "amount": 36900,
+    "kind": "paid",
+    "buyer": "甲",
+    "test": true
+  },
+  {
+    "shop": "demo-shop",
+    "event": "sample-paid-06",
+    "child": "SAMPLE-06",
+    "sku": "DOC-01",
+    "units": 1,
+    "amount": 89900,
+    "kind": "paid",
+    "buyer": "甲",
+    "test": true
+  },
+  {
+    "shop": "demo-shop",
+    "event": "sample-paid-07",
+    "child": "SAMPLE-07",
+    "sku": "APP-02",
+    "units": 1,
+    "amount": 29900,
+    "kind": "paid",
+    "buyer": "甲",
+    "test": true
+  },
+  {
+    "shop": "demo-shop",
+    "event": "sample-paid-08",
+    "child": "SAMPLE-08",
+    "sku": "APP-AGENCY",
+    "units": 1,
+    "amount": 49900,
+    "kind": "paid",
+    "buyer": "甲",
+    "test": true,
+    "agency": true
+  },
+  {
+    "shop": "demo-shop",
+    "event": "sample-paid-09",
+    "child": "SAMPLE-09",
+    "sku": "LAB-01",
+    "units": 1,
+    "amount": 129900,
+    "kind": "paid",
+    "buyer": "甲",
+    "test": true
+  },
+  {
+    "shop": "demo-shop",
+    "event": "sample-paid-10",
+    "child": "SAMPLE-10",
+    "sku": "LAB-01",
+    "units": 1,
+    "amount": 129900,
+    "kind": "paid",
+    "buyer": "甲",
+    "test": true
+  },
+  {
+    "shop": "demo-shop",
+    "event": "sample-paid-11",
+    "child": "SAMPLE-11",
+    "sku": "LAB-01",
+    "units": 1,
+    "amount": 129900,
+    "kind": "paid",
+    "buyer": "甲",
+    "test": true
+  }
+]

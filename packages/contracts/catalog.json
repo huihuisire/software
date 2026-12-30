@@ -1,0 +1,576 @@
+[
+  {
+    "id": "manual",
+    "name": "软件操作说明书",
+    "short": "操作说明书",
+    "sku": "WEB-01",
+    "price": 19900,
+    "description": "把日常操作整理成图文步骤，让第一次使用软件的人也能跟着完成任务。",
+    "materials": [
+      "软件名称与版本",
+      "使用角色和任务清单",
+      "授权测试环境或脱敏截图"
+    ],
+    "outcome": "可编辑的 Word 文档和 PDF 阅读版",
+    "outputs": ["docx", "pdf"],
+    "limitation": "无法验证的操作会单独请你补充截图。",
+    "checks": [
+      "已确定一个 Web 系统和使用角色",
+      "可以提供三项操作及预期结果",
+      "有可授权的测试环境或三张脱敏截图"
+    ],
+    "fields": [
+      {
+        "key": "title",
+        "label": "软件名称",
+        "placeholder": "例如 青竹项目管理系统"
+      },
+      {
+        "key": "version",
+        "label": "版本号",
+        "placeholder": "例如 V1.0"
+      },
+      {
+        "key": "role",
+        "label": "使用角色",
+        "placeholder": "例如 项目管理员"
+      },
+      {
+        "key": "source",
+        "label": "资料方式",
+        "choices": ["自有测试站", "上传截图"]
+      },
+      {
+        "key": "step1",
+        "label": "第一项操作与结果",
+        "type": "textarea",
+        "placeholder": "例如 点击「新建项目」，填写名称后保存，列表中出现新项目",
+        "max": 160,
+        "when": {
+          "source": "上传截图"
+        }
+      },
+      {
+        "key": "step2",
+        "label": "第二项操作与结果",
+        "type": "textarea",
+        "placeholder": "例如 点击「新建项目」，填写名称后保存，列表中出现新项目",
+        "max": 160,
+        "when": {
+          "source": "上传截图"
+        }
+      },
+      {
+        "key": "step3",
+        "label": "第三项操作与结果",
+        "type": "textarea",
+        "placeholder": "例如 点击「新建项目」，填写名称后保存，列表中出现新项目",
+        "max": 160,
+        "when": {
+          "source": "上传截图"
+        }
+      }
+    ],
+    "uploads": [
+      {
+        "key": "screen1",
+        "label": "操作 1 的脱敏截图",
+        "types": ["png", "jpg", "jpeg"],
+        "when": {
+          "source": "上传截图"
+        },
+        "optional": true
+      },
+      {
+        "key": "screen2",
+        "label": "操作 2 的脱敏截图",
+        "types": ["png", "jpg", "jpeg"],
+        "when": {
+          "source": "上传截图"
+        },
+        "optional": true
+      },
+      {
+        "key": "screen3",
+        "label": "操作 3 的脱敏截图",
+        "types": ["png", "jpg", "jpeg"],
+        "when": {
+          "source": "上传截图"
+        },
+        "optional": true
+      }
+    ]
+  },
+  {
+    "id": "software",
+    "name": "软件著作权登记",
+    "short": "软著登记",
+    "sku": "SW-01",
+    "price": 45900,
+    "description": "核对软件信息、原始程序和权属依据，按授权跟踪登记进度。",
+    "materials": [
+      "软件全称、版本与开发情况",
+      "原始程序及本人文档",
+      "权属与代理授权证明"
+    ],
+    "outcome": "机构核发的证书或本人官方领取指引",
+    "outputs": ["certificate", "guide"],
+    "limitation": "登记以机构核验为准。未通过时提供实际结论和后续指引。",
+    "checks": [
+      "程序和文档来自真实开发过程",
+      "可以说明权利归属和 AI 参与情况",
+      "能如实填写和签署受理材料"
+    ],
+    "fields": [
+      {
+        "key": "title",
+        "label": "软件全称"
+      },
+      {
+        "key": "version",
+        "label": "版本号",
+        "placeholder": "例如 V1.0"
+      },
+      {
+        "key": "owner",
+        "label": "权利人",
+        "placeholder": "与权属材料一致的姓名或全称"
+      },
+      {
+        "key": "development",
+        "label": "开发方式",
+        "choices": ["独立开发", "合作开发", "委托开发", "其他"]
+      },
+      {
+        "key": "finished",
+        "label": "开发完成日期",
+        "type": "date"
+      },
+      {
+        "key": "description",
+        "label": "主要功能和开发情况",
+        "type": "textarea",
+        "placeholder": "请填写实际开发事实与程序来源",
+        "max": 1200
+      },
+      {
+        "key": "published",
+        "label": "发表情况",
+        "choices": ["尚未发表", "已发表"]
+      },
+      {
+        "key": "publishDate",
+        "label": "首次发表日期",
+        "type": "date",
+        "when": {
+          "published": "已发表"
+        }
+      },
+      {
+        "key": "ai",
+        "label": "AI 参与情况",
+        "choices": ["未使用", "使用过，需复核", "无法确认"]
+      },
+      {
+        "key": "authorization",
+        "label": "授权范围",
+        "choices": ["代办并代领", "代办，本人领取"]
+      },
+      {
+        "key": "truthful",
+        "label": "可按实际情况填写并签署",
+        "choices": ["可以", "待核实"]
+      }
+    ],
+    "uploads": [
+      {
+        "key": "program",
+        "label": "原始程序（UTF-8 文本或源码压缩包）",
+        "types": ["txt", "zip"],
+        "optional": false
+      },
+      {
+        "key": "document",
+        "label": "本人原始文档（UTF-8）",
+        "types": ["txt", "docx"],
+        "optional": false
+      },
+      {
+        "key": "rights",
+        "label": "权属及授权证明",
+        "types": ["pdf", "txt", "docx", "png", "jpg", "jpeg"],
+        "optional": false
+      }
+    ]
+  },
+  {
+    "id": "works",
+    "name": "作品著作权登记",
+    "short": "作品登记",
+    "sku": "ART-01",
+    "price": 36900,
+    "description": "按美术、小说或剧本的创作方式整理原作和署名信息，跟踪办理结果。",
+    "materials": [
+      "作品原件和创作过程",
+      "署名、权利人与发表情况",
+      "相应合同或改编授权"
+    ],
+    "outcome": "作品登记证书或本人官方领取指引",
+    "outputs": ["certificate", "guide"],
+    "limitation": "署名或授权不一致将暂停办理。未通过时说明实际结论。",
+    "checks": [
+      "原作、署名和版本一致",
+      "保留创作过程或草稿",
+      "已取得所需的合作或改编授权"
+    ],
+    "fields": [
+      {
+        "key": "category",
+        "label": "作品类型",
+        "choices": ["美术", "小说", "剧本"]
+      },
+      {
+        "key": "title",
+        "label": "作品名称"
+      },
+      {
+        "key": "version",
+        "label": "版本号",
+        "placeholder": "例如 V1.0"
+      },
+      {
+        "key": "author",
+        "label": "作者署名"
+      },
+      {
+        "key": "owner",
+        "label": "权利人",
+        "placeholder": "与权属材料一致的姓名或全称"
+      },
+      {
+        "key": "creation",
+        "label": "创作方式",
+        "choices": ["独创", "合作", "改编", "委托", "职务"]
+      },
+      {
+        "key": "origin",
+        "label": "原作来源",
+        "when": {
+          "creation": "改编"
+        }
+      },
+      {
+        "key": "finished",
+        "label": "完成日期",
+        "type": "date"
+      },
+      {
+        "key": "count",
+        "label": "原图、章节或场次数量",
+        "type": "number",
+        "max": 80
+      },
+      {
+        "key": "description",
+        "label": "创作过程与署名说明",
+        "type": "textarea",
+        "placeholder": "请本人填写真实创作过程",
+        "max": 1200
+      },
+      {
+        "key": "published",
+        "label": "发表情况",
+        "choices": ["尚未发表", "已发表"]
+      },
+      {
+        "key": "publishDate",
+        "label": "首次发表日期",
+        "type": "date",
+        "when": {
+          "published": "已发表"
+        }
+      },
+      {
+        "key": "ai",
+        "label": "AI 参与情况",
+        "choices": ["未使用", "使用过，需复核", "无法确认"]
+      },
+      {
+        "key": "authorization",
+        "label": "授权范围",
+        "choices": ["代办并代领", "代办，本人领取"]
+      },
+      {
+        "key": "truthful",
+        "label": "可按实际情况填写并签署",
+        "choices": ["可以", "待核实"]
+      }
+    ],
+    "uploads": [
+      {
+        "key": "original",
+        "label": "原作（图集用 ZIP，小说或剧本用 TXT）",
+        "types": ["zip", "txt", "png", "jpg", "jpeg"],
+        "optional": false
+      },
+      {
+        "key": "draft",
+        "label": "创作过程或草稿",
+        "types": ["pdf", "txt", "docx", "png", "jpg", "jpeg"],
+        "optional": false
+      },
+      {
+        "key": "rights",
+        "label": "权属和办理授权",
+        "types": ["pdf", "txt", "docx", "png", "jpg", "jpeg"],
+        "optional": false
+      },
+      {
+        "key": "agreement",
+        "label": "相关合同或共同授权",
+        "types": ["pdf", "txt", "docx", "png", "jpg", "jpeg"],
+        "when": {
+          "creation": ["合作", "改编", "委托", "职务"]
+        },
+        "optional": false
+      }
+    ]
+  },
+  {
+    "id": "acceptance",
+    "name": "软件项目验收文档",
+    "short": "验收文档",
+    "sku": "DOC-01",
+    "price": 89900,
+    "description": "按照合同目录整理需求、设计和测试记录，逐条标注可以核实的验收依据。",
+    "materials": [
+      "合同条款与变更清单",
+      "项目版本与交付目录",
+      "设计资料、接口和测试证据"
+    ],
+    "outcome": "合同约定的最终验收文档压缩包",
+    "outputs": ["zip"],
+    "limitation": "缺少实测证据的条款会标为未验证，签章由双方完成。",
+    "checks": [
+      "已明确项目版本和合同范围",
+      "已确认最终交付目录",
+      "有真实测试记录或可列出待测事项"
+    ],
+    "fields": [
+      {
+        "key": "title",
+        "label": "项目名称",
+        "placeholder": "请填写正式名称"
+      },
+      {
+        "key": "version",
+        "label": "版本号",
+        "placeholder": "例如 V1.0"
+      },
+      {
+        "key": "chapters",
+        "label": "约定文档目录",
+        "type": "multi",
+        "choices": [
+          "需求",
+          "设计",
+          "数据库",
+          "接口",
+          "部署",
+          "使用",
+          "测试",
+          "验收"
+        ]
+      },
+      {
+        "key": "description",
+        "label": "项目术语与部署说明",
+        "type": "textarea",
+        "placeholder": "请按实际情况填写，不确定的部分注明待核实",
+        "max": 1200
+      }
+    ],
+    "uploads": [
+      {
+        "key": "contract",
+        "label": "合同条款（每行一项）",
+        "types": ["txt"],
+        "optional": false
+      },
+      {
+        "key": "facts",
+        "label": "项目事实与测试证据（JSON）",
+        "types": ["json"],
+        "optional": false
+      },
+      {
+        "key": "changes",
+        "label": "变更清单（可选）",
+        "types": ["txt"],
+        "optional": true
+      }
+    ]
+  },
+  {
+    "id": "app",
+    "name": "APP 多渠道上架材料",
+    "short": "APP 上架",
+    "sku": "APP-02",
+    "price": 29900,
+    "description": "用同一版本的真实截图和应用信息，分别制作每个市场需要的材料包。",
+    "materials": [
+      "应用版本、包名与图标",
+      "真实截图和测试路径",
+      "权限用途和 SDK 清单"
+    ],
+    "outcome": "按所购市场分别打包的最终文件",
+    "outputs": ["market"],
+    "limitation": "材料包不包含代上架。另购代办后才跟踪审核结果。",
+    "checks": [
+      "图标和截图来自同一版本",
+      "已明确目标市场与测试路径",
+      "已核对权限、SDK 和数据用途"
+    ],
+    "fields": [
+      {
+        "key": "title",
+        "label": "应用名称"
+      },
+      {
+        "key": "version",
+        "label": "版本号",
+        "placeholder": "例如 V1.0"
+      },
+      {
+        "key": "package",
+        "label": "应用包名",
+        "placeholder": "例如 com.example.demo"
+      },
+      {
+        "key": "description",
+        "label": "应用简介",
+        "type": "textarea",
+        "placeholder": "按实际功能填写",
+        "max": 300
+      },
+      {
+        "key": "changes",
+        "label": "版本更新说明",
+        "type": "textarea",
+        "placeholder": "本次更新的功能",
+        "max": 300
+      },
+      {
+        "key": "path",
+        "label": "测试路径",
+        "type": "textarea",
+        "placeholder": "填写可复现的操作步骤",
+        "max": 1200
+      },
+      {
+        "key": "permissions",
+        "label": "权限与用途",
+        "type": "textarea",
+        "placeholder": "每行一项，例如 CAMERA 拍照上传，未申请请填无",
+        "max": 1200
+      },
+      {
+        "key": "sdks",
+        "label": "SDK 清单与用途",
+        "type": "textarea",
+        "placeholder": "每行一项，没有请填无",
+        "max": 1200
+      }
+    ],
+    "uploads": [
+      {
+        "key": "icon",
+        "label": "正方形应用图标",
+        "types": ["png", "jpg", "jpeg"],
+        "optional": false
+      },
+      {
+        "key": "screen1",
+        "label": "竖屏截图 1",
+        "types": ["png", "jpg", "jpeg"],
+        "optional": false
+      },
+      {
+        "key": "screen2",
+        "label": "竖屏截图 2",
+        "types": ["png", "jpg", "jpeg"],
+        "optional": false
+      },
+      {
+        "key": "screen3",
+        "label": "竖屏截图 3",
+        "types": ["png", "jpg", "jpeg"],
+        "optional": false
+      },
+      {
+        "key": "manifest",
+        "label": "已授权的包信息（可选）",
+        "types": ["json"],
+        "optional": true
+      }
+    ]
+  },
+  {
+    "id": "pilot",
+    "name": "定制软件独立试点",
+    "short": "定制试点",
+    "sku": "LAB-01",
+    "price": 129900,
+    "description": "限定三个 Web 模板，交付可部署的本地应用。",
+    "materials": ["领域、方向和界面风格", "角色与业务模块", "委托权属约定"],
+    "outcome": "源码、运行说明和测试通过的部署包",
+    "outputs": ["zip"],
+    "limitation": "不包含登记、外部系统集成或生产托管。超出模板范围请先咨询。",
+    "checks": ["需求在模板范围内", "确认交付范围与权属", "了解登记须单独核验"],
+    "fields": [
+      {
+        "key": "title",
+        "label": "项目名称",
+        "placeholder": "请填写正式名称"
+      },
+      {
+        "key": "domain",
+        "label": "业务领域",
+        "choices": ["库存管理", "客户跟进", "任务看板"]
+      },
+      {
+        "key": "direction",
+        "label": "业务方向",
+        "choices": ["内部协作", "门店运营", "个人管理"]
+      },
+      {
+        "key": "style",
+        "label": "界面风格",
+        "choices": ["海蓝", "松绿", "暖橙"]
+      },
+      {
+        "key": "roles",
+        "label": "角色",
+        "type": "multi",
+        "choices": ["管理员", "只读成员"]
+      },
+      {
+        "key": "modules",
+        "label": "业务模块",
+        "type": "multi",
+        "choices": ["记录管理", "关键词搜索", "状态统计"]
+      },
+      {
+        "key": "delivery",
+        "label": "交付形态",
+        "choices": ["Web 源码与部署包"]
+      },
+      {
+        "key": "rights",
+        "label": "委托与交付权属",
+        "choices": ["已确认约定", "需另行商议"]
+      }
+    ],
+    "uploads": []
+  }
+]

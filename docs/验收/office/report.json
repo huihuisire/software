@@ -1,0 +1,316 @@
+{
+  "renderer": "LibreOffice 7.3.7.2 / WSL Ubuntu 22.04",
+  "scope": "合成说明书与八章节验收文档，校验页数、文字、非空画面和摘要",
+  "docxCount": 28,
+  "pages": {
+    "manual": 60,
+    "chapters": 8,
+    "native": 60
+  },
+  "results": [
+    {
+      "sample": "BENCH-01",
+      "docx": "c75c20ba0f6701707e1a630800a7ef9fc9b4b0dda6976f023de57f10899a0d1e",
+      "manual": {
+        "pages": 3,
+        "sha256": "53d3c5071073ffbbd7566a170607516b083513d8d9fe6176e767267c2edc5f9d"
+      },
+      "native": {
+        "pages": 3,
+        "sha256": "b21740444f7aaafecc501210f4ddc73d2223aacd12f92a7dfd01abe98d0d052d"
+      }
+    },
+    {
+      "sample": "BENCH-02",
+      "docx": "acb12f4c07bac6c4b31b74470ea463830575e9e042abfdb90152383ac745acfe",
+      "manual": {
+        "pages": 3,
+        "sha256": "88df856f7dc212ba906d79d2888d6782d2b1576936cbd32aaa8ba6c45d967343"
+      },
+      "native": {
+        "pages": 3,
+        "sha256": "7ba2e6faa2957f8d082e64950031d5c76015f7e28524c3127a0abe0ea9701724"
+      }
+    },
+    {
+      "sample": "BENCH-03",
+      "docx": "51604a949f621abaec700241f4033b1d81e0459debfd272ddc23b30e11c93153",
+      "manual": {
+        "pages": 3,
+        "sha256": "2f5e216ac50a5d9f0c8aa0f1b342b14e7c4e00d470047ea5ff304c05284a1a96"
+      },
+      "native": {
+        "pages": 3,
+        "sha256": "c3aa54e0b706a14affdb9e335a508aeaf1b513ccba21ae47b8cc70834465fab7"
+      }
+    },
+    {
+      "sample": "BENCH-04",
+      "docx": "8a77ce7f182d3b56bc29b2a7be215286c549836f34d3eb1dec3072500a5bc356",
+      "manual": {
+        "pages": 3,
+        "sha256": "e54329ea45aaea769a1c1b6a82a389259f66759aecaf136820dc34e086a7fe9d"
+      },
+      "native": {
+        "pages": 3,
+        "sha256": "0f59a4f7f297a61894d30538ba00ca2fe61cdb7ec100b819d7112b00940fc439"
+      }
+    },
+    {
+      "sample": "BENCH-05",
+      "docx": "c806f14123e6f5139bb786efc9c6fa08c49b23a668bbf9679d488cf53c45e6df",
+      "manual": {
+        "pages": 3,
+        "sha256": "7482ff6a7b7ad6b9a242c9ee888319ee0f7949e30c7925dd62e144e0ac7698fa"
+      },
+      "native": {
+        "pages": 3,
+        "sha256": "985e740a8c169c73487e1fef650061bf9e2aae8f5b8f692489826a2361477c75"
+      }
+    },
+    {
+      "sample": "BENCH-06",
+      "docx": "805da8be0516a342c4715ec951687bdd0b2f97981746900a96f32272ea860ab1",
+      "manual": {
+        "pages": 3,
+        "sha256": "a5c1d6200c3ba5023e68c0e2e28d10c5ea8f0b4cf06ed1d4bb5c6214509817c6"
+      },
+      "native": {
+        "pages": 3,
+        "sha256": "47a9e0e5751c208f785f346672f8779384260e0b17968aa78f0a762b70cf4968"
+      }
+    },
+    {
+      "sample": "BENCH-07",
+      "docx": "90582df8d11529d23032e866573f882a1c71f93b7cdc26d5bfa6d3267f4f7093",
+      "manual": {
+        "pages": 3,
+        "sha256": "325ae4ea253aa88158ced83053b6129b91fcf5045631e35a70a39f9491c4a79e"
+      },
+      "native": {
+        "pages": 3,
+        "sha256": "9717f7b38ddc78c0c6ab2b8be688763be1704e995d98ac6098957e9ee577d744"
+      }
+    },
+    {
+      "sample": "BENCH-08",
+      "docx": "76ffbd02fed6b0665d1a54f28ae202e1c06411787bb33ac56534170f28c2d004",
+      "manual": {
+        "pages": 3,
+        "sha256": "16592bc8d610152314c29a50bd9434af8068a99e37a155791eee057f39c7aca0"
+      },
+      "native": {
+        "pages": 3,
+        "sha256": "8cc0837755bff5a9158bb76ed9bfafb2bae562924d30af62989c24666417fa7f"
+      }
+    },
+    {
+      "sample": "BENCH-09",
+      "docx": "7cf08a9d7ad7716114df2a2fb7cba0ae8ce679e1016c1dc9ad2556afdae032ff",
+      "manual": {
+        "pages": 3,
+        "sha256": "20f7b072c2968ba9d2a11e73b4e77d7920aa0ae128af0a66fa2c7911c4365e42"
+      },
+      "native": {
+        "pages": 3,
+        "sha256": "8d79186dfe28a219c26b009d35edaf0ef15b671d328678ad949f2cfb85a51dd6"
+      }
+    },
+    {
+      "sample": "BENCH-10",
+      "docx": "3031191cd5273d653cb82da8e03391952448adbe371ef44906dfb536b768faf7",
+      "manual": {
+        "pages": 3,
+        "sha256": "e8f4d3d793b66e5a5a048c006e1a01505e8c38761426e3c5c80208d152756cae"
+      },
+      "native": {
+        "pages": 3,
+        "sha256": "b7ef0db36effbefa716308d7a8734c2d3a48670fb459373f4c076e29fb57033e"
+      }
+    },
+    {
+      "sample": "BENCH-11",
+      "docx": "fbbbee112ba4afb878558ef659f061751404dc9515d05994ee93f024ba735fc6",
+      "manual": {
+        "pages": 3,
+        "sha256": "7d7147fff21aabfac9256e1ba047b6cfe4f8743547bb11a3478860080c9b77e7"
+      },
+      "native": {
+        "pages": 3,
+        "sha256": "c7f7fa53ef116ae26c6bcab82f515c53903b255508ecd917bca8de978b7eaa31"
+      }
+    },
+    {
+      "sample": "BENCH-12",
+      "docx": "10493503f3d1ce8860f4c777cc96121ec6af862bd4906665a73580ead380688a",
+      "manual": {
+        "pages": 3,
+        "sha256": "7ab799767d4a509fcaa73c56e0158db964d044821f8e4caa5fc03476fa8f9101"
+      },
+      "native": {
+        "pages": 3,
+        "sha256": "2b825ff4ac70592909acac30881b2932f54a6f3d1622b27856073e872f141e6f"
+      }
+    },
+    {
+      "sample": "BENCH-13",
+      "docx": "aba4cdea08f21a872760c110dd0189d570b92624f9c2fe174f4de2fcb7edd5a2",
+      "manual": {
+        "pages": 3,
+        "sha256": "ec1b3929b88163ab06df6987c5ed9d61754cbb4d38d561e68f73c78497ce0f68"
+      },
+      "native": {
+        "pages": 3,
+        "sha256": "9955426a430ad4c2f2e7ccd00ca1604bb9e8b32b293de29b14aeb376312aef8d"
+      }
+    },
+    {
+      "sample": "BENCH-14",
+      "docx": "69c34b1808d389fa4fb58f4a281d81c7445489ae3e018c07ce0e0441d3ee3bae",
+      "manual": {
+        "pages": 3,
+        "sha256": "925ed6fe553b4f9530052a2b06ba5103f9cb87bd2b7209423a70b79e68d18860"
+      },
+      "native": {
+        "pages": 3,
+        "sha256": "45021d163567a86d648859ac407916513ded7d30fd6ccf6bc60d6cd24b99effe"
+      }
+    },
+    {
+      "sample": "BENCH-15",
+      "docx": "cd15d312e9a23aeedc0ba72d095730aa0a17b5345878a8ccb1dff10b28d3b1f5",
+      "manual": {
+        "pages": 3,
+        "sha256": "de75ba7818f8c0fd7a7ba24f3f4044bfa21472eb7b1450ecdc453aa4087952aa"
+      },
+      "native": {
+        "pages": 3,
+        "sha256": "c0a1259b5910de9bd0e22c038a1a5624fa3954c835c882f31c386553d444a441"
+      }
+    },
+    {
+      "sample": "BENCH-16",
+      "docx": "3298c1f157ffb1f08cb0d631c8eb8d9dfbf6ee4a851d9f9fe2ce1f883f85989e",
+      "manual": {
+        "pages": 3,
+        "sha256": "ad71c1ca0f3f060d8cdbdf4c246955b5186c450619ee333a7a63873f4c778212"
+      },
+      "native": {
+        "pages": 3,
+        "sha256": "e694f3e47d1c05e909449053224bfbe28fe2468e7050b6f24a1517d5530c9764"
+      }
+    },
+    {
+      "sample": "BENCH-17",
+      "docx": "45cf667595d554a0772f46916471e90318935891eb414f8f2d10a4bb95c03a79",
+      "manual": {
+        "pages": 3,
+        "sha256": "2f298bc73a3a167cf3788c91cd238dcd8c3e0c3e2b6421efa23fbcc7a4fa13f8"
+      },
+      "native": {
+        "pages": 3,
+        "sha256": "029238bb5e7c81777a7af693ad1cbc47affc8dea43c8ec3de97080a5e2f9d797"
+      }
+    },
+    {
+      "sample": "BENCH-18",
+      "docx": "99b88d5bc11728022642f0d141a8e17ca1260d74754d8a9c68651c273293262b",
+      "manual": {
+        "pages": 3,
+        "sha256": "bded0311e91adc0e3f7d81015c78aefefd0d6149a482b9ed0a658ce49f2d5bcb"
+      },
+      "native": {
+        "pages": 3,
+        "sha256": "d77bb1ebf4bcd6f4dc82e927e08aeec62736125abca7824777adb06ce31568f2"
+      }
+    },
+    {
+      "sample": "BENCH-19",
+      "docx": "4eb012dd1728a00e8f5836797bd958bb41afa120e56e80bcb3026f5b67f3a266",
+      "manual": {
+        "pages": 3,
+        "sha256": "e458247f1a6e3528ccd8ea1c670e73e7954c1502b38815d013fafc242c932f7f"
+      },
+      "native": {
+        "pages": 3,
+        "sha256": "9fa201c3f1a7d9243b32110de49e80175fb2b9ea12d147da3aee099f0266849a"
+      }
+    },
+    {
+      "sample": "BENCH-20",
+      "docx": "a39b8e3ad2b727e45c2dde238dc78588510f77b3136cd11bb9029fa28ce934f7",
+      "manual": {
+        "pages": 3,
+        "sha256": "5b162010ce9874fc0b641f58000ec58f282ef01ed35282b6f104e9ecb2f4fd92"
+      },
+      "native": {
+        "pages": 3,
+        "sha256": "038cb25c9e9c6ad91980e075855c5a959e66e502ac4b1710da1c29c1bcde4d0d"
+      }
+    },
+    {
+      "sample": "CHAPTER-01",
+      "docx": "d978f02df90f6aa0800272b776024133f6408740d8697da674f4c4010aae67a2",
+      "chapters": {
+        "pages": 1,
+        "sha256": "d66d20b8769111bb2278510b5d82ef370caaee8e1c67c5db043cc36e38f83780"
+      }
+    },
+    {
+      "sample": "CHAPTER-02",
+      "docx": "34d019327c097f4aefa494445bd2a661b0b55998fb9a9365ccd977d857d84ed4",
+      "chapters": {
+        "pages": 1,
+        "sha256": "97888a945393e052a1ccd0c3f71676cdf24078e95c6a77700be81fcacdb6ed87"
+      }
+    },
+    {
+      "sample": "CHAPTER-03",
+      "docx": "3e04c3748df34dec2de169608a95bbf751440a3b11f3e6c6e27a224d563e6db3",
+      "chapters": {
+        "pages": 1,
+        "sha256": "dc3a449a7ca6e97c9323683a6a61ee8e622358e3abb138191e10a4b1c4d9d39d"
+      }
+    },
+    {
+      "sample": "CHAPTER-04",
+      "docx": "72fad93c02942b2d0e740420919261027fc16ee0f27b159c1ab834803a9db404",
+      "chapters": {
+        "pages": 1,
+        "sha256": "98b7b56c35d08d8797e294e7c8882b7790cca367b6a7da424c235917b8c9996b"
+      }
+    },
+    {
+      "sample": "CHAPTER-05",
+      "docx": "858130343eecfcfc7a4d1c02f9fba226e847fc0b8dcb13c714b0d133464ef7c9",
+      "chapters": {
+        "pages": 1,
+        "sha256": "2ce768dd48b115e23dba70488e3b61cb70939aa74a88fd06b2cbf8e0a85ecdd4"
+      }
+    },
+    {
+      "sample": "CHAPTER-06",
+      "docx": "c194bc61bcc150aaa628eaddef4b9664061adea83f23f9838b1841a665406bc1",
+      "chapters": {
+        "pages": 1,
+        "sha256": "fbe39463d7a87a585cf3d68bd10c341c83aa7bb1a664adda625fba3409f9dc48"
+      }
+    },
+    {
+      "sample": "CHAPTER-07",
+      "docx": "c6e601902898ed96891b034b0bb294219497ac1ea8f0562aaf69bd51d2df27ad",
+      "chapters": {
+        "pages": 1,
+        "sha256": "2481ea69bdeace2b219f23f41d73656c48d5b23b4c459f3a3d51dc9876f61479"
+      }
+    },
+    {
+      "sample": "CHAPTER-08",
+      "docx": "bf862666e71ef6a6cb230ae278a8c10f04b7b8d474a836027fe6203e8f5c4b1a",
+      "chapters": {
+        "pages": 1,
+        "sha256": "dcb1c5360bb87c39e5ad364e6ec530e6d7e22949525918d6ff1dd72bc6bffd67"
+      }
+    }
+  ]
+}

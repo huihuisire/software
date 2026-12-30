@@ -1,0 +1,37 @@
+{
+  "project": "青竹项目",
+  "version": "V1.0",
+  "facts": [
+    {
+      "id": "F1",
+      "kind": "需求",
+      "value": "项目管理员可以按名称检索项目。",
+      "source": "需求清单第 1 项",
+      "clauses": ["C1"],
+      "chapters": ["需求", "设计", "使用"]
+    },
+    {
+      "id": "F2",
+      "kind": "接口",
+      "value": "GET /projects 按名称参数查询，返回项目编号和名称。",
+      "source": "接口清单第 3 项",
+      "clauses": ["C1"],
+      "chapters": ["接口", "设计"]
+    },
+    {
+      "id": "F3",
+      "kind": "测试",
+      "value": "输入青竹后列表显示一条匹配记录。",
+      "source": "功能运行记录 T01",
+      "clauses": ["C1"],
+      "chapters": ["测试", "验收"],
+      "execution": {
+        "type": "功能",
+        "case": "T01",
+        "status": "通过",
+        "observed": "返回 1 条记录",
+        "at": "2025-05-01T10:30:00+08:00"
+      }
+    }
+  ]
+}

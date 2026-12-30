@@ -1,0 +1,1115 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CalendarClock,
+  Check,
+  ChevronRight,
+  CircleCheck,
+  Clock3,
+  Download,
+  FileCheck2,
+  FolderOpen,
+  KeyRound,
+  LockKeyhole,
+  RefreshCw,
+  ShieldCheck,
+  Ticket,
+  UploadCloud,
+} from "lucide-react";
+import {
+  ApiError,
+  applicable,
+  byId,
+  download,
+  post,
+  stages,
+  stamp,
+  upload,
+  useAction,
+  useData,
+  useSession,
+  type Field,
+  type Slot,
+  type Value,
+  type Values,
+} from "../../packages/ui/api";
+import { Back, Feedback, Loading, Modal } from "../../packages/ui/common";
+
+interface Summary {
+  id: string;
+  service: string;
+  name: string;
+  stage: string;
+  updated: number;
+  notice: string | null;
+}
+interface Draft {
+  fields: Values;
+  revision: number;
+  files: { slot: string; name: string; size: number }[];
+  markets: string[];
+  agency: boolean;
+}
+interface Task {
+  id: string;
+  label: string;
+  kind: string;
+  content?: string;
+  slot: string;
+  due: number;
+}
+interface Result {
+  id: string;
+  name: string;
+  kind: string;
+  link?: string;
+  expires: number;
+}
+interface Detail extends Summary {
+  draft?: Draft;
+  timeline: { stage: string; at: number }[];
+  task?: Task;
+  results?: Result[];
+  markets?: { channel: string; state: string }[];
+}
+
+export function Claim({ initial = "" }: { initial?: string }) {
+  const [code, setCode] = useState(initial);
+  const [found, setFound] = useState<{
+    service: string;
+    name: string;
+    expires: number;
+  }>();
+  const action = useAction();
+  const user = useSession();
+  function submit() {
+    action.run(async () => {
+      if (!code.trim()) throw new ApiError(422, "请输入店铺提供的服务码。");
+      if (!found) {
+        setFound(await post("/claims/check", { code: code.trim() }));
+        setTimeout(() => document.getElementById("verified")?.focus(), 30);
+      } else {
+        const res = await post<{ id: string }>("/claims", {
+          code: code.trim(),
+        });
+        location.assign("/me/" + res.id);
+      }
+    });
+  }
+  return (
+    <section className="panel stack">
+      <span className="symbol">
+        <Ticket />
+      </span>
+      <h1>使用服务码</h1>
+      {found ? (
+        <div className="stack enter">
+          <div className="summary-box" tabIndex={-1} id="verified">
+            <h2>{found.name}</h2>
+            <p>{byId(found.service).outcome}</p>
+            <p className="muted small">
+              此服务将绑定到账号 {user?.account}，请核对后继续。
+            </p>
+          </div>
+          <Feedback {...action} />
+          <div className="between">
+            <button
+              className="link"
+              disabled={action.busy}
+              onClick={() => {
+                setFound(undefined);
+                action.setError("");
+              }}
+            >
+              返回修改
+            </button>
+            <button
+              className="btn primary"
+              disabled={action.busy}
+              onClick={submit}
+            >
+              {action.busy ? "核销中…" : "确认使用"}
+              <ArrowRight size={17} />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit();
+          }}
+        >
+          <p>每个服务码对应一项服务，核销后可用同一账号在其他设备续填。</p>
+          <label>
+            店铺服务码
+            <input
+              autoFocus
+              data-secret
+              required
+              type="text"
+              value={code}
+              readOnly={action.busy}
+              onChange={(e) => {
+                setCode(e.target.value);
+                action.setError("");
+              }}
+              maxLength={80}
+              placeholder="粘贴完整服务码"
+              autoComplete="off"
+              spellCheck={false}
+              aria-invalid={!!action.error}
+            />
+          </label>
+          <Feedback {...action} />
+          <button className="btn primary" disabled={action.busy}>
+            {action.busy ? "正在核对…" : "核对套餐"}
+            <ArrowRight size={17} />
+          </button>
+          <a className="link" href="/check?service=manual">
+            没有服务码？先做资料自查
+          </a>
+        </form>
+      )}
+    </section>
+  );
+}
+
+const noticeKinds: Record<string, string> = {
+  ...stages,
+  task: "有一项本人待办",
+  replaced: "最终结果已更新",
+};
+function Notices() {
+  const feed = useData<
+    { id: string; ref: string; kind: string; created: number }[]
+  >("/me/inbox", 12000);
+  return (
+    <details className="notices">
+      <summary>
+        办理通知
+        <span className="inline">
+          {feed.data?.length ? "最近 " + feed.data.length + " 条" : "查看记录"}{" "}
+          <ChevronRight size={16} />
+        </span>
+      </summary>
+      <Feedback error={feed.error} retry={() => feed.reload()} />
+      {feed.loading && !feed.data && <Loading />}
+      {feed.data?.length === 0 && <p>暂时没有办理通知。</p>}
+      {feed.data?.map((n) => (
+        <a key={n.id} href={"/me/" + n.ref}>
+          <span>
+            <b>{noticeKinds[n.kind] ?? "办理进度已更新"}</b>
+            <small>{n.ref}</small>
+          </span>
+          <time>{stamp(n.created)}</time>
+          <ChevronRight size={16} />
+        </a>
+      ))}
+      <p>这里记录通知发出时的状态。打开需求查看最新进度。</p>
+    </details>
+  );
+}
+
+export function MyRequests() {
+  const list = useData<Summary[]>("/me/requests", 8000);
+  const inbox = useData<{ id: string; service: string; created: number }[]>(
+    "/me/dispatches",
+    8000,
+  );
+  const [code, receive] = useState("");
+  const read = useAction();
+  return (
+    <main className="medium stack">
+      <div className="between">
+        <h1>我的需求</h1>
+        <a className="btn secondary" href="/claim">
+          <KeyRound size={17} />
+          使用服务码
+        </a>
+      </div>
+      <Feedback error={list.error} retry={() => list.reload()} />
+      {inbox.data?.map((d) => (
+        <section className="panel between" key={d.id}>
+          <span>
+            {byId(d.service).name}　{stamp(d.created)}
+          </span>
+          <button
+            className="btn primary"
+            disabled={read.busy}
+            onClick={() =>
+              read.run(async () => {
+                const data = await post<{ code: string }>(
+                  "/me/dispatches/" + d.id + "/open",
+                );
+                receive(data.code);
+                inbox.reload();
+              })
+            }
+          >
+            读取店铺服务码
+          </button>
+        </section>
+      ))}
+      {code && <Claim key={code} initial={code} />}
+      <Feedback {...read} />
+      <Feedback error={inbox.error} retry={() => inbox.reload()} />
+      {list.loading && !list.data && <Loading />}
+      {list.data && !list.data.length && (
+        <section className="panel empty">
+          <FolderOpen size={44} />
+          <h2>还没有需求</h2>
+          <p>核销店铺服务码后，草稿和进度会显示在这里。</p>
+          <a className="btn primary" href="/claim">
+            使用服务码
+          </a>
+        </section>
+      )}
+      {!!list.data?.length && (
+        <div className="request-list">
+          {list.data.map((r) => (
+            <a key={r.id} href={"/me/" + r.id}>
+              <div>
+                <h2>{r.name}</h2>
+                <span className="small muted">{r.id}</span>
+              </div>
+              <div className="list-meta">
+                <div>
+                  <Stage value={r.stage} />
+                  <small className="muted">{stamp(r.updated)}</small>
+                </div>
+                <ChevronRight size={20} />
+              </div>
+            </a>
+          ))}
+        </div>
+      )}
+      <Notices />
+      <a href="/preferences" className="link">
+        通知与营销许可
+      </a>
+    </main>
+  );
+}
+
+function Stage({ value }: { value: string }) {
+  return (
+    <span
+      className={
+        "tag " +
+        ([
+          "rejected",
+          "refunded",
+          "withdrawn",
+          "expired",
+          "draft_expired",
+          "paused",
+        ].includes(value)
+          ? "warn"
+          : ["ready", "issued"].includes(value)
+            ? "ok"
+            : "")
+      }
+    >
+      {stages[value]}
+    </span>
+  );
+}
+function FieldInput({
+  field,
+  value,
+  change,
+  error,
+}: {
+  field: Field;
+  value?: Value;
+  change: (v: Value) => void;
+  error?: string;
+}) {
+  const id = "field-" + field.key;
+  const props = {
+    id,
+    "aria-invalid": !!error,
+    "aria-describedby": error ? id + "-error" : undefined,
+    value: String(value ?? ""),
+    onChange: (e: { target: { value: string } }) => change(e.target.value),
+  };
+  const choices = field.choices;
+  const selected = Array.isArray(value) ? value : [];
+  return (
+    <div
+      className={
+        field.type === "textarea" || field.type === "multi" ? "span-all" : ""
+      }
+    >
+      {field.type === "multi" ? (
+        <fieldset id={id} tabIndex={-1}>
+          <legend>{field.label}</legend>
+          <div className="row choices">
+            {choices?.map((c) => (
+              <label className="check" key={c}>
+                <input
+                  type="checkbox"
+                  checked={selected.includes(c)}
+                  onChange={(e) =>
+                    change(
+                      e.target.checked
+                        ? [...selected, c]
+                        : selected.filter((i) => i !== c),
+                    )
+                  }
+                />
+                {c}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : (
+        <label>
+          {field.label}
+          {choices ? (
+            <select {...props}>
+              <option value="">请选择</option>
+              {choices.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          ) : field.type === "textarea" ? (
+            <textarea
+              {...props}
+              rows={3}
+              maxLength={field.max}
+              placeholder={field.placeholder}
+            />
+          ) : (
+            <input
+              {...props}
+              maxLength={field.type === "number" ? 3 : (field.max ?? 64)}
+              type={field.type ?? "text"}
+              min={field.type === "number" ? 1 : undefined}
+              max={
+                field.type === "number"
+                  ? field.max
+                  : field.type === "date"
+                    ? new Date().toISOString().slice(0, 10)
+                    : undefined
+              }
+              placeholder={field.placeholder}
+            />
+          )}
+        </label>
+      )}
+      {error && (
+        <div className="hint-error" id={id + "-error"} role="alert">
+          {error}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Upload({
+  slot,
+  name,
+  disabled,
+  onUpload,
+}: {
+  slot: Slot;
+  name?: string;
+  disabled: boolean;
+  onUpload: (file: File) => Promise<void>;
+}) {
+  const op = useAction();
+  const [retry, setRetry] = useState<File>();
+  const send = (file: File) =>
+    op.run(async () => {
+      setRetry(file);
+      await onUpload(file);
+      setRetry(undefined);
+    });
+  return (
+    <div className="upload">
+      <label htmlFor={"file-" + slot.key}>
+        {slot.label}
+        <small>
+          {slot.types.join(" / ").toUpperCase()}，单个文件最多 12 MB
+        </small>
+      </label>
+      <div className="file-area">
+        <input
+          id={"file-" + slot.key}
+          type="file"
+          disabled={disabled || op.busy}
+          accept={slot.types.map((x) => "." + x).join(",")}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) send(file);
+          }}
+        />
+        {name ? <FileCheck2 size={20} /> : <UploadCloud size={20} />}
+        <span>{op.busy ? "正在上传并检查…" : name || "选择文件"}</span>
+        {name && <small>重新选择</small>}
+      </div>
+      <Feedback {...op} retry={retry ? () => send(retry) : undefined} />
+    </div>
+  );
+}
+
+function Form({
+  rid,
+  service,
+  draft,
+  done,
+}: {
+  rid: string;
+  service: string;
+  draft: Draft;
+  done: () => void;
+}) {
+  const s = byId(service);
+  const [v, set] = useState<Values>(draft.fields);
+  const [step, next] = useState(0);
+  const [files, setFiles] = useState(
+    Object.fromEntries(draft.files.map((i) => [i.slot, i.name])),
+  );
+  const [invalid, errors] = useState<Record<string, string>>({});
+  const [saving, saveStatus] = useState("已保存");
+  const [saveError, saveFail] = useState("");
+  const [conflicted, conflict] = useState(false);
+  const [sending, sendStatus] = useState(0);
+  const [confirm, setConfirm] = useState(false);
+  const action = useAction();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const revision = useRef(draft.revision);
+  const last = useRef(JSON.stringify(draft.fields));
+  const pending = useRef(Promise.resolve());
+  const timer = useRef<number | undefined>(undefined);
+  const fields = s.fields.filter((i) => applicable(i, v));
+  const slots = s.uploads.filter((i) => applicable(i, v));
+  const locked = action.busy || sending > 0 || conflicted;
+  function checkConflict(e: unknown) {
+    if (
+      e instanceof ApiError &&
+      e.status === 409 &&
+      e.message.includes("草稿已更新")
+    ) {
+      conflict(true);
+      setConfirm(false);
+      saveStatus("草稿有变化");
+      saveFail(e.message);
+    }
+  }
+  function persist(values: Values) {
+    window.clearTimeout(timer.current);
+    const serialized = JSON.stringify(values);
+    const save = async () => {
+      if (serialized === last.current) {
+        saveStatus("已保存");
+        saveFail("");
+        return;
+      }
+      saveStatus("正在保存…");
+      try {
+        const data = await post<{ revision: number }>(
+          "/requests/" + rid + "/draft",
+          { revision: revision.current, fields: values },
+        );
+        last.current = serialized;
+        revision.current = data.revision;
+        saveStatus("已保存");
+        saveFail("");
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 409) conflict(true);
+        saveStatus("未保存");
+        saveFail(
+          e instanceof ApiError ? e.message : "网络中断，输入仍保留在本页。",
+        );
+        throw e;
+      }
+    };
+    pending.current = pending.current.then(save, save);
+    return pending.current;
+  }
+  useEffect(() => {
+    if (conflicted) return;
+    if (JSON.stringify(v) === last.current) {
+      saveStatus("已保存");
+      saveFail("");
+      return;
+    }
+    saveStatus("待保存");
+    timer.current = window.setTimeout(() => persist(v).catch(() => {}), 500);
+    return () => window.clearTimeout(timer.current);
+  }, [v, conflicted]);
+  useEffect(() => {
+    const block = (e: BeforeUnloadEvent) => {
+      if (JSON.stringify(v) !== last.current) {
+        e.preventDefault();
+        e.returnValue = true;
+      }
+    };
+    window.addEventListener("beforeunload", block);
+    return () => window.removeEventListener("beforeunload", block);
+  }, [v]);
+  useEffect(() => {
+    heading.current?.focus();
+  }, [step]);
+  function change(key: string, value: Value) {
+    const values = { ...v, [key]: value };
+    for (const f of s.fields) if (!applicable(f, values)) delete values[f.key];
+    const nextFiles = { ...files };
+    for (const f of s.uploads)
+      if (!applicable(f, values)) delete nextFiles[f.key];
+    setFiles(nextFiles);
+    set(values);
+    errors({ ...invalid, [key]: "" });
+    action.setError("");
+  }
+  function move(to: number) {
+    const bad: Record<string, string> = {};
+    if (to > step && step === 0) {
+      for (const f of fields) {
+        const val = v[f.key];
+        if (!val || (Array.isArray(val) && !val.length) || !String(val).trim())
+          bad[f.key] = "请填写" + f.label;
+        if (
+          f.type === "number" &&
+          (!Number.isInteger(Number(val)) ||
+            Number(val) < 1 ||
+            Number(val) > (f.max ?? 80))
+        )
+          bad[f.key] = "请输入 1 至 " + f.max + " 的整数";
+        if (
+          f.key === "package" &&
+          !/^[a-zA-Z]\w*(\.[a-zA-Z]\w*)+$/.test(String(val))
+        )
+          bad[f.key] = "请填写正确的包名，例如 com.example.app";
+        if (f.type === "date" && Date.parse(String(val)) > Date.now())
+          bad[f.key] = "请选择实际日期";
+      }
+      if (
+        service === "manual" &&
+        v.source === "自有测试站" &&
+        v.role !== "项目管理员"
+      )
+        bad.role = "请填写项目管理员，或选择上传截图。";
+    }
+    errors(bad);
+    if (Object.keys(bad).length) {
+      document.getElementById("field-" + Object.keys(bad)[0])?.focus();
+      return;
+    }
+    action.run(async () => {
+      if (to > step && step === 1) {
+        const missing = slots.find((i) => !i.optional && !files[i.key]);
+        if (missing) {
+          document.getElementById("file-" + missing.key)?.focus();
+          throw new ApiError(422, "请上传" + missing.label);
+        }
+        if (
+          service === "manual" &&
+          slots.length &&
+          !slots.some((i) => files[i.key])
+        )
+          throw new ApiError(422, "请至少上传一张截图。");
+      }
+      await persist(v);
+      next(to);
+    });
+  }
+  function submit() {
+    action.run(async () => {
+      await persist(v);
+      try {
+        await post("/requests/" + rid + "/submit", {
+          revision: revision.current,
+        });
+      } catch (e) {
+        checkConflict(e);
+        throw e;
+      }
+      setConfirm(false);
+      done();
+    });
+  }
+  return (
+    <section className="panel stack form-panel">
+      <div className="between">
+        <span className="tag">{s.name}</span>
+        <small className="muted" role="status">
+          {saving}
+        </small>
+      </div>
+      <ol className="steps">
+        {["基本信息", "准备资料", "确认提交"].map((text, i) => (
+          <li
+            key={text}
+            className={i <= step ? "reached" : ""}
+            aria-current={i === step ? "step" : undefined}
+          >
+            <b>{i < step ? <Check size={15} /> : i + 1}</b>
+            {text}
+          </li>
+        ))}
+      </ol>
+      <div className="stack enter" key={step}>
+        <h1 ref={heading} tabIndex={-1}>
+          {["填写基本信息", "准备办理资料", "确认本次需求"][step]}
+        </h1>
+        {draft.markets.length > 0 && (
+          <p className="note">
+            {draft.agency ? "代上架" : "材料套餐"}　{draft.markets.join("、")}
+          </p>
+        )}
+        {step === 0 && (
+          <>
+            {service === "pilot" && (
+              <p className="note">{s.limitation} 至少需要管理员和记录管理。</p>
+            )}
+            <div className="form-grid">
+              {fields.map((f) => (
+                <FieldInput
+                  key={f.key}
+                  field={f}
+                  value={v[f.key]}
+                  change={(value) => change(f.key, value)}
+                  error={invalid[f.key]}
+                />
+              ))}
+            </div>
+            {service === "manual" && v.source === "自有测试站" && (
+              <p className="note">
+                演练站点仅提供「项目管理员」角色，可新建项目、查询项目和查看统计。其他角色或软件请改用上传截图。
+              </p>
+            )}
+          </>
+        )}
+        {step === 1 && (
+          <>
+            {slots.length > 0 ? (
+              <>
+                <p className="muted">
+                  仅上传本单所需的脱敏材料。传输中断可重新选择原文件续传。
+                </p>
+                {service === "manual" && (
+                  <p className="note">
+                    每项操作对应一张截图。遗漏的截图会生成一项指定待办。
+                  </p>
+                )}
+                {service === "software" && (
+                  <p className="note">
+                    演练程序和文档需能核对名称、版本，文档及权属材料还需能核对权利人。请保留原件，无法识别时转人工。
+                  </p>
+                )}
+                {service === "works" && (
+                  <p className="note">
+                    {v.category === "美术"
+                      ? "按「01-作者署名.png」标注图集顺序与署名，多张原图合为 ZIP。"
+                      : "原作需能核对名称、版本和作者，章节或场次按顺序编号。"}{" "}
+                    权属与协议文件无法核实时转人工。
+                  </p>
+                )}
+                {service === "acceptance" && (
+                  <div className="row">
+                    <a className="link" download href="/examples/contract.txt">
+                      下载合同条款示例
+                    </a>
+                    <a className="link" download href="/examples/facts.json">
+                      下载证据清单示例
+                    </a>
+                  </div>
+                )}
+                {slots.map((i) => (
+                  <Upload
+                    key={i.key}
+                    slot={i}
+                    name={files[i.key]}
+                    disabled={locked}
+                    onUpload={async (file) => {
+                      sendStatus((n) => n + 1);
+                      try {
+                        await persist(v);
+                        const uploaded = await upload(
+                          rid,
+                          i.key,
+                          file,
+                          undefined,
+                          revision.current,
+                        );
+                        if (uploaded.revision !== undefined)
+                          revision.current = uploaded.revision;
+                        setFiles((old) => ({ ...old, [i.key]: file.name }));
+                        action.setError("");
+                      } catch (e) {
+                        checkConflict(e);
+                        throw e;
+                      } finally {
+                        sendStatus((n) => n - 1);
+                      }
+                    }}
+                  />
+                ))}
+              </>
+            ) : (
+              <div className="summary-box stack">
+                <ShieldCheck />
+                <h2>
+                  {service === "pilot" ? "模板范围已确定" : "使用自有测试站"}
+                </h2>
+                <p>
+                  {service === "pilot"
+                    ? "本次仅处理选定模块，无需提供外来代码。"
+                    : "将从演练站点采集三项操作，自动遮盖个人信息，无需额外上传。"}
+                </p>
+              </div>
+            )}
+          </>
+        )}
+        {step === 2 && (
+          <>
+            <dl className="review-lines">
+              {fields.map((f) => (
+                <div key={f.key}>
+                  <dt>{f.label}</dt>
+                  <dd>
+                    {Array.isArray(v[f.key])
+                      ? (v[f.key] as string[]).join("、")
+                      : String(v[f.key])}
+                  </dd>
+                </div>
+              ))}
+              {slots
+                .filter((i) => files[i.key])
+                .map((i) => (
+                  <div key={i.key}>
+                    <dt>{i.label}</dt>
+                    <dd>{files[i.key]}</dd>
+                  </div>
+                ))}
+              <div>
+                <dt>交付内容</dt>
+                <dd>{s.outcome}</dd>
+              </div>
+            </dl>
+            <p className="note">
+              {s.limitation} 提交后锁定本次范围，不能自行修改。文件保留 30
+              天，结案后最迟 30 天清理表单。演练仅使用合成资料。
+            </p>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={!!v.consent}
+                onChange={(e) => change("consent", e.target.checked)}
+              />
+              我确认信息真实，并授权仅为本单办理处理上述资料。
+            </label>
+          </>
+        )}
+      </div>
+      <Feedback
+        error={saveError}
+        retry={
+          conflicted
+            ? undefined
+            : () => {
+                action.setError("");
+                persist(v).catch(() => {});
+              }
+        }
+      />
+      {conflicted && (
+        <button
+          type="button"
+          className="link"
+          onClick={() => location.reload()}
+        >
+          重新加载其他设备的草稿（本页未保存内容会丢失）
+        </button>
+      )}
+      {!confirm && !saveError && <Feedback {...action} />}
+      <div className="between">
+        {step > 0 ? (
+          <button
+            className="btn secondary"
+            disabled={locked}
+            onClick={() => move(step - 1)}
+          >
+            上一步
+          </button>
+        ) : (
+          <button
+            className="link"
+            disabled={locked}
+            onClick={() =>
+              action.run(async () => {
+                await persist(v);
+                location.assign("/me");
+              })
+            }
+          >
+            保存并退出
+          </button>
+        )}
+        {step < 2 ? (
+          <button
+            className="btn primary"
+            disabled={locked}
+            onClick={() => move(step + 1)}
+          >
+            下一步
+            <ArrowRight size={17} />
+          </button>
+        ) : (
+          <button
+            className="btn primary"
+            disabled={locked || !v.consent}
+            onClick={() => setConfirm(true)}
+          >
+            提交需求
+          </button>
+        )}
+      </div>
+      {confirm && (
+        <Modal
+          title="提交后将锁定需求"
+          close={() => {
+            if (!action.busy) setConfirm(false);
+          }}
+        >
+          <div className="stack">
+            <p>
+              确认提交「{s.name}」？之后只能按指定待办补充材料或完成本人手续。
+            </p>
+            <Feedback {...action} />
+            <div className="between">
+              <button
+                className="btn secondary"
+                disabled={locked}
+                onClick={() => setConfirm(false)}
+              >
+                返回核对
+              </button>
+              <button
+                className="btn primary"
+                disabled={locked}
+                onClick={submit}
+              >
+                {action.busy ? "提交中…" : "确认提交"}
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </section>
+  );
+}
+
+function Pending({
+  task,
+  item,
+  done,
+}: {
+  task: Task;
+  item: Detail;
+  done: () => void;
+}) {
+  const slot = byId(item.service).uploads.find((i) => i.key === task.slot);
+  const [confirmation, set] = useState(false);
+  const [file, store] = useState<{ id: string; name: string }>();
+  const action = useAction();
+  return (
+    <section className="task-box stack">
+      <div className="between">
+        <span className="tag warn">需要你办理</span>
+        <small>
+          <CalendarClock size={15} /> {stamp(task.due)} 前
+        </small>
+      </div>
+      <h2>{task.label}</h2>
+      {slot ? (
+        <Upload
+          slot={slot}
+          name={file?.name}
+          disabled={action.busy}
+          onUpload={async (f) => {
+            const res = await upload(item.id, task.slot, f, task.id);
+            store({ id: res.file, name: f.name });
+          }}
+        />
+      ) : (
+        <>
+          <p>{task.content}</p>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={confirmation}
+              onChange={(e) => set(e.target.checked)}
+            />
+            已阅读并确认完成本项手续
+          </label>
+        </>
+      )}
+      <Feedback {...action} />
+      <button
+        className="btn primary"
+        disabled={action.busy || (!file && !confirmation)}
+        onClick={() =>
+          action.run(async () => {
+            await post(
+              "/me/tasks/" + task.id + "/complete",
+              slot ? { file: file?.id } : { confirmed: confirmation },
+            );
+            done();
+          })
+        }
+      >
+        {action.busy ? "提交中…" : slot ? "提交指定补件" : "确认已完成"}
+      </button>
+    </section>
+  );
+}
+
+function Delivery({ results }: { results: Result[] }) {
+  const action = useAction();
+  return (
+    <section className="delivery stack">
+      <h2>
+        <FileCheck2 size={22} /> 最终结果
+      </h2>
+      {results.map((r) => (
+        <div className="between" key={r.id}>
+          <div>
+            <p>{r.name}</p>
+            {r.expires && (
+              <small className="muted">请于 {stamp(r.expires)} 前保存</small>
+            )}
+          </div>
+          {r.link ? (
+            <a href={r.link} className="btn primary">
+              本人领取指引
+              <ArrowUpRight size={16} />
+            </a>
+          ) : (
+            <button
+              className="btn primary"
+              disabled={action.busy}
+              onClick={() =>
+                action.run(
+                  () => download("/me/results/" + r.id + "/download", r.name),
+                  "已交给浏览器下载，请检查下载记录。",
+                )
+              }
+            >
+              <Download size={16} />
+              领取文件
+            </button>
+          )}
+        </div>
+      ))}
+      <Feedback {...action} />
+      <small className="muted">领取只记录本次下载，不会代你确认收货。</small>
+    </section>
+  );
+}
+
+export function RequestPage({ rid }: { rid: string }) {
+  const req = useData<Detail>("/me/requests/" + rid, 5000);
+  const item = req.data;
+  const previous = useRef("");
+  const [changed, mark] = useState("");
+  useEffect(() => {
+    if (!item) return;
+    if (previous.current && previous.current !== item.stage) mark(item.stage);
+    previous.current = item.stage;
+  }, [item?.stage]);
+  return (
+    <main className="medium">
+      <Back href="/me">我的需求</Back>
+      {req.error && <Feedback error={req.error} retry={() => req.reload()} />}
+      {!item && req.loading && <Loading />}
+      {item &&
+        (item.draft ? (
+          <Form
+            rid={rid}
+            service={item.service}
+            draft={item.draft}
+            done={() => req.reload()}
+          />
+        ) : (
+          <section className="panel stack progress">
+            <div className="between">
+              <span className="small muted">需求单号　{item.id}</span>
+              <button
+                className="link"
+                disabled={req.loading}
+                onClick={() => req.reload()}
+              >
+                <RefreshCw size={16} />
+                刷新进度
+              </button>
+            </div>
+            <h1>{item.name}</h1>
+            <small className="muted">本机演练 · 仅展示合成办理记录</small>
+            <div
+              className={"current " + (changed === item.stage ? "enter" : "")}
+              key={item.stage}
+              role="status"
+            >
+              {item.results && !req.error ? <CircleCheck /> : <Clock3 />}
+              <div>
+                <h2>{req.error ? "等待重新核对进度" : stages[item.stage]}</h2>
+                <p>
+                  {req.error
+                    ? "进度暂未更新，请重试后继续。"
+                    : item.notice ||
+                      (item.task
+                        ? "请在下方完成本次待办。"
+                        : item.results
+                          ? "本单已完成，可领取最终结果。"
+                          : "暂时无需操作，有新进展将在这里更新。")}
+                </p>
+              </div>
+            </div>
+            {!req.error && item.task && (
+              <Pending
+                key={item.task.id}
+                item={item}
+                task={item.task}
+                done={() => req.reload()}
+              />
+            )}
+            {!req.error && item.results && <Delivery results={item.results} />}
+            {item.markets && (
+              <section className="stack">
+                <h2>所购市场</h2>
+                {item.markets.map((m) => (
+                  <div className="between" key={m.channel}>
+                    <span>{m.channel}</span>
+                    <span className="tag neutral">{m.state}</span>
+                  </div>
+                ))}
+              </section>
+            )}
+            <h2>办理记录</h2>
+            <ol className="timeline">
+              {[...item.timeline].reverse().map((s) => (
+                <li key={s.stage + s.at}>
+                  <span>{stages[s.stage]}</span>
+                  <time>{stamp(s.at)}</time>
+                </li>
+              ))}
+            </ol>
+            <small className="muted">
+              <LockKeyhole size={15} />{" "}
+              {item.stage === "draft_expired"
+                ? "草稿内容已清理。"
+                : "提交信息已锁定。"}
+              交易及售后请联系原店铺。
+            </small>
+          </section>
+        ))}
+    </main>
+  );
+}

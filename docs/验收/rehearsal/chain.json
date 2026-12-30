@@ -1,0 +1,86 @@
+{
+  "order": {
+    "id": "O-e5b1dca620b5bbe6625b",
+    "child": "T-35d3e80f-ea4f-4982-b6e2-006a4d465f33",
+    "paid": 1798644480140
+  },
+  "request": "SR-1cd213cbaf43cf826e34",
+  "right": "R-651a7fcf269f2c833931",
+  "firstRun": "EX-b2a7f85e34fc1f42072d",
+  "supplement": "screen2",
+  "secondRun": "EX-b9639f3d16405484227e",
+  "history": [
+    "interrupted",
+    "succeeded"
+  ],
+  "recoveredMs": 5984,
+  "testLeaseSeconds": 3,
+  "files": {
+    "docx": "60601b2e3c315072dd1f71b7fce5bbd278cffdc0f03634340f5221c81b1d65c7",
+    "pdf": "f3d7b1f6bc1f8e35d4db216179744705fbbaeb507c906aead1b473c663c0fc47"
+  },
+  "downloadEvents": [
+    {
+      "id": "8ed392f8ced04aad5726",
+      "at": 1798644494819,
+      "result_id": "D-fcb255d00f3273464643"
+    },
+    {
+      "id": "02bb3f15c6e825a63f3d",
+      "at": 1798644495050,
+      "result_id": "D-30465e2143f274224c20"
+    }
+  ],
+  "events": [
+    {
+      "id": "E-97f50768554f9d53528c",
+      "kind": "claimed",
+      "status": "sent"
+    },
+    {
+      "id": "E-972d797e47bcf908831b",
+      "kind": "produce",
+      "status": "sent"
+    },
+    {
+      "id": "E-fc4933f4d36ae82ed344",
+      "kind": "notice",
+      "status": "sent"
+    },
+    {
+      "id": "E-58256898bfbcadc1a14b",
+      "kind": "notice",
+      "status": "sent"
+    },
+    {
+      "id": "E-f83f25a46bcd7ed17cbc",
+      "kind": "notice",
+      "status": "sent"
+    },
+    {
+      "id": "E-2db10e9e9974e719633f",
+      "kind": "produce",
+      "status": "sent"
+    },
+    {
+      "id": "E-248ea7fef849da6a5fe2",
+      "kind": "notice",
+      "status": "sent"
+    },
+    {
+      "id": "E-76da199125da37a018b6",
+      "kind": "released",
+      "status": "sent"
+    },
+    {
+      "id": "E-119f799f959291dee289",
+      "kind": "collected",
+      "status": "sent"
+    }
+  ],
+  "otherAccountHttp": 404,
+  "prematureHttp": 404,
+  "latePayment": "O-75ffa9c0f90d6a993b4a",
+  "rightsAfterRefund": 0,
+  "reconciliationIssues": 0
+}

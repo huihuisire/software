@@ -1,0 +1,12 @@
+[
+  {
+    "shop": "demo-shop",
+    "event": "demo-001",
+    "child": "sub-001",
+    "sku": "WEB-01",
+    "amount": 39800,
+    "units": 2,
+    "kind": "paid",
+    "test": true
+  }
+]

@@ -1,0 +1,270 @@
+[
+  {
+    "folder": "01-manual",
+    "service": "manual",
+    "category": "说明书",
+    "fields": {
+      "title": "青竹项目管理与任务协作平台",
+      "version": "V1.0",
+      "role": "项目管理员",
+      "source": "自有测试站",
+      "consent": true
+    },
+    "uploads": {},
+    "result": "三条任务路径对应一份 DOCX 和一份 PDF。"
+  },
+  {
+    "folder": "02-software",
+    "service": "software",
+    "category": "软著登记",
+    "fields": {
+      "title": "青竹",
+      "owner": "青竹工作室",
+      "version": "V1.0",
+      "finished": "2025-01-20",
+      "published": "尚未发表",
+      "ai": "未使用",
+      "description": "演练样本，原始材料由工作室独立完成。",
+      "authorization": "代办并代领",
+      "truthful": "可以",
+      "consent": true,
+      "development": "独立开发"
+    },
+    "uploads": {
+      "program": "程序.txt",
+      "document": "原始材料.txt",
+      "rights": "权属.txt"
+    },
+    "result": "核验三次登记事件后，放行本单演练核发记录 JSON。"
+  },
+  {
+    "folder": "03-art",
+    "service": "works",
+    "category": "美术登记",
+    "fields": {
+      "title": "青竹",
+      "owner": "青竹工作室",
+      "version": "V1.0",
+      "finished": "2025-01-20",
+      "published": "尚未发表",
+      "ai": "未使用",
+      "description": "演练样本，原始材料由工作室独立完成。",
+      "authorization": "代办并代领",
+      "truthful": "可以",
+      "consent": true,
+      "category": "美术",
+      "author": "青竹",
+      "creation": "独创",
+      "count": "1"
+    },
+    "uploads": {
+      "original": "01-青竹.png",
+      "draft": "初稿.txt",
+      "rights": "权属.txt"
+    },
+    "result": "核验三次登记事件后，放行本单演练核发记录 JSON。"
+  },
+  {
+    "folder": "04-novel",
+    "service": "works",
+    "category": "小说登记",
+    "fields": {
+      "title": "青竹",
+      "owner": "青竹工作室",
+      "version": "V1.0",
+      "finished": "2025-01-20",
+      "published": "尚未发表",
+      "ai": "未使用",
+      "description": "演练样本，原始材料由工作室独立完成。",
+      "authorization": "代办，本人领取",
+      "truthful": "可以",
+      "consent": true,
+      "category": "小说",
+      "author": "青竹",
+      "creation": "独创",
+      "count": "1"
+    },
+    "uploads": {
+      "original": "原作.txt",
+      "draft": "初稿.txt",
+      "rights": "权属.txt"
+    },
+    "result": "核验三次登记事件后，放行本人领取指引。"
+  },
+  {
+    "folder": "05-script",
+    "service": "works",
+    "category": "剧本登记",
+    "fields": {
+      "title": "青竹",
+      "owner": "青竹工作室",
+      "version": "V1.0",
+      "finished": "2025-01-20",
+      "published": "尚未发表",
+      "ai": "未使用",
+      "description": "演练样本，原始材料由工作室独立完成。",
+      "authorization": "代办并代领",
+      "truthful": "可以",
+      "consent": true,
+      "category": "剧本",
+      "author": "青竹",
+      "creation": "独创",
+      "count": "1"
+    },
+    "uploads": {
+      "original": "原作.txt",
+      "draft": "初稿.txt",
+      "rights": "权属.txt"
+    },
+    "result": "核验三次登记事件后，放行本单演练核发记录 JSON。"
+  },
+  {
+    "folder": "06-docs",
+    "service": "acceptance",
+    "category": "验收文档",
+    "fields": {
+      "title": "青竹项目",
+      "version": "V1.0",
+      "description": "项目术语与合同一致，部署信息待核对。",
+      "chapters": [
+        "需求",
+        "设计",
+        "数据库",
+        "接口",
+        "部署",
+        "使用",
+        "测试",
+        "验收"
+      ],
+      "consent": true
+    },
+    "uploads": {
+      "contract": "contract.txt",
+      "facts": "facts.json"
+    },
+    "result": "八章节 ZIP。C2 缺性能记录，应显示“未验证”。"
+  },
+  {
+    "folder": "07-markets",
+    "service": "app",
+    "category": "双市场材料",
+    "fields": {
+      "title": "青竹协作",
+      "version": "V1.0",
+      "package": "cn.example.qingzhu",
+      "description": "整理项目与个人任务。",
+      "changes": "新增团队统计",
+      "path": "项目概览，查看团队统计",
+      "permissions": "无",
+      "sdks": "无",
+      "consent": true
+    },
+    "uploads": {
+      "icon": "图标.png",
+      "screen1": "界面1.png",
+      "screen2": "界面2.png",
+      "screen3": "界面3.png",
+      "manifest": "包信息.json"
+    },
+    "result": "两个分别打包的 ZIP。只整理材料，不应显示已上线。"
+  },
+  {
+    "folder": "08-agency",
+    "service": "app",
+    "category": "双市场代办",
+    "fields": {
+      "title": "青竹协作",
+      "version": "V1.0",
+      "package": "cn.example.qingzhu",
+      "description": "整理项目与个人任务。",
+      "changes": "新增团队统计",
+      "path": "项目概览，查看团队统计",
+      "permissions": "无",
+      "sdks": "无",
+      "consent": true
+    },
+    "uploads": {
+      "icon": "图标.png",
+      "screen1": "界面1.png",
+      "screen2": "界面2.png",
+      "screen3": "界面3.png",
+      "manifest": "包信息.json"
+    },
+    "result": "分别核实两条演练审核回执后放行，ZIP 内附对应市场的材料与审核记录。"
+  },
+  {
+    "folder": "09-tasks",
+    "service": "pilot",
+    "category": "任务看板",
+    "fields": {
+      "title": "青竹工作台",
+      "domain": "任务看板",
+      "direction": "内部协作",
+      "style": "暖橙",
+      "roles": [
+        "管理员",
+        "只读成员"
+      ],
+      "modules": [
+        "记录管理",
+        "关键词搜索",
+        "状态统计"
+      ],
+      "delivery": "Web 源码与部署包",
+      "rights": "已确认约定",
+      "consent": true
+    },
+    "uploads": {},
+    "result": "可解压运行的任务看板 Web 源码包。首次启动在新目录生成本地口令。"
+  },
+  {
+    "folder": "10-stock",
+    "service": "pilot",
+    "category": "库存管理",
+    "fields": {
+      "title": "青竹工作台",
+      "domain": "库存管理",
+      "direction": "内部协作",
+      "style": "海蓝",
+      "roles": [
+        "管理员",
+        "只读成员"
+      ],
+      "modules": [
+        "记录管理",
+        "关键词搜索",
+        "状态统计"
+      ],
+      "delivery": "Web 源码与部署包",
+      "rights": "已确认约定",
+      "consent": true
+    },
+    "uploads": {},
+    "result": "可解压运行的库存管理 Web 源码包。首次启动在新目录生成本地口令。"
+  },
+  {
+    "folder": "11-leads",
+    "service": "pilot",
+    "category": "客户跟进",
+    "fields": {
+      "title": "青竹工作台",
+      "domain": "客户跟进",
+      "direction": "内部协作",
+      "style": "松绿",
+      "roles": [
+        "管理员",
+        "只读成员"
+      ],
+      "modules": [
+        "记录管理",
+        "关键词搜索",
+        "状态统计"
+      ],
+      "delivery": "Web 源码与部署包",
+      "rights": "已确认约定",
+      "consent": true
+    },
+    "uploads": {},
+    "result": "可解压运行的客户跟进 Web 源码包。首次启动在新目录生成本地口令。"
+  }
+]

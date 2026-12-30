@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<title>青竹移动工作区</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.65 "Microsoft YaHei",sans-serif;color:#173d3d;background:#f3f7f6;margin:0}
+header{background:#123d39;color:white;padding:44px 24px 28px;border-radius:0 0 28px 28px}
+h1,h2,p{margin:0}h1{font-size:29px;margin-top:32px}h2{font-size:18px}small{font-size:14px;color:#c4e6e2}
+nav{display:flex;gap:18px;padding:18px 24px}button{font:inherit;border:none;background:transparent;color:#345450;padding:12px 6px}
+button.active{color:#12634c;font-weight:bold;border-bottom:3px solid #168260}
+main{margin:0 22px}article{padding:22px;margin-bottom:14px;background:white;border-radius:16px;box-shadow:0 4px 14px #203d3810}
+article p{font-size:14px;color:#56716d;margin-top:8px}meter{width:100%;height:20px}footer{text-align:center;margin:32px 0;color:#4f7068;font-size:14px}
+</style>
+<header><small>青竹　/　移动工作区</small><h1>项目概览</h1></header>
+<nav><button>项目概览</button><button>我的任务</button><button>团队统计</button></nav>
+<main></main><footer>自有应用演练数据</footer>
+<script>
+const data=[
+ [["春季展览","项目筹备　·　林荫组"],["图书角搭建","采购阶段　·　青竹组"],["夏日读书会","报名阶段　·　白露组"]],
+ [["整理参展清单","今天　09:30"],["复核物料预算","今天　14:00"],["预约活动场地","明天　10:00"]],
+ [["林荫组","已完成 6 项，共 10 项",6],["青竹组","已完成 8 项，共 10 项",8],["白露组","已完成 3 项，共 10 项",3]]
+]
+const buttons=[...document.querySelectorAll("button")]
+buttons.forEach((b,i)=>b.onclick=()=>{
+ buttons.forEach(el=>el.classList.toggle("active",el===b))
+ document.querySelector("h1").textContent=b.textContent
+ document.querySelector("main").innerHTML=data[i].map(([name,detail,n])=>'<article><h2>'+name+'</h2><p>'+detail+'</p>'+(n?'<meter max="10" value="'+n+'"></meter>':'')+'</article>').join("")
+})
+buttons[0].click()
+</script></html>

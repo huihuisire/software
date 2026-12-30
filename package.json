@@ -1,0 +1,33 @@
+{
+  "name": "yezhou",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "dev": "vite --host 127.0.0.1",
+    "format": "prettier --write apps packages vite.config.ts",
+    "check": "prettier --check apps packages vite.config.ts && tsc --noEmit",
+    "start": "uv run python manage.py start",
+    "test": "uv run pytest",
+    "verify": "uv run python manage.py verify"
+  },
+  "dependencies": {
+    "lucide-react": "^0.577.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.1",
+    "docx-preview": "^0.4.1",
+    "prettier": "^3.7.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.0"
+  }
+}
