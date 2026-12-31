@@ -15,6 +15,8 @@ def bundle(version, out, backend_only=False):
     names = [
         "services/**/*.py",
         "infra/migrations/*.sql",
+        "infra/__init__.py",
+        "infra/ops.py",
         "packages/contracts/*.json",
         "infra/live/*.service",
         "infra/live/nginx.conf",

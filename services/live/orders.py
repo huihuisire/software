@@ -151,6 +151,7 @@ def status(request: Request, db: DB, actor: Admin):
         return {
             **health_info(t),
             "version": request.app.state.version,
+            "backupAt": int(t.scalar("SELECT value FROM settings WHERE key='snapshotAt'") or 0),
             "pending": t.scalar("SELECT COUNT(*) FROM events WHERE status='pending'"),
             "failed": t.scalar("SELECT COUNT(*) FROM events WHERE status='failed'"),
             "processing": t.scalar(

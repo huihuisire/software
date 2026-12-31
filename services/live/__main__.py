@@ -8,6 +8,7 @@ from services.live.runtime import connect, initialize
 
 
 def work(db):
+    from services.live.recovery import maintain
     from services.workflows.engine import dispatch, maintenance
     from services.workflows.supervisor import Pool
 
@@ -21,6 +22,7 @@ def work(db):
     signal.signal(signal.SIGINT, stop)
     pool = Pool(db)
     next_cleanup = next_beat = 0
+    next_backup = time.monotonic() + 60
     try:
         while running:
             dispatch(db)
@@ -36,6 +38,9 @@ def work(db):
                         (str(now()),),
                     )
                 next_beat = time.monotonic() + 10
+            if not pool.active and time.monotonic() >= next_backup:
+                maintain(db)
+                next_backup = time.monotonic() + 900
             time.sleep(0.6 if pool.active else 1)
     finally:
         pool.close()

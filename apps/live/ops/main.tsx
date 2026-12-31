@@ -46,6 +46,7 @@ interface Status {
   version: string;
   freeMiB: number;
   workerAt: number;
+  backupAt: number;
   failed: number;
   pending: number;
   processing: number;
@@ -308,6 +309,9 @@ function System({ status, changed }: { status: Status; changed: () => void }) {
           运行状态
         </h2>
         <div className="row">
+          <span>
+            恢复检查 {status.backupAt ? stamp(status.backupAt) : "等待首次备份"}
+          </span>
           <span>待处理事件 {status.pending}</span>
           <span>失败事件 {status.failed}</span>
           <span>剩余空间 {(status.freeMiB / 1024).toFixed(1)} GiB</span>

@@ -1,5 +1,6 @@
 """Offline local runbook commands. No deployment or external transport."""
 
+import hashlib
 import hmac
 import json
 import os
@@ -8,6 +9,7 @@ import sqlite3
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
+from types import SimpleNamespace
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from services.api.commerce import reconcile as ledger
@@ -43,7 +45,9 @@ def take(db, target):
         root = Path(tmp)
         archive = root / "snapshot.zip"
         manifest = {"version": ARCHIVE_VERSION, "created": started, "files": {}}
-        with db.tx() as t, ZipFile(archive, "w", ZIP_DEFLATED) as z:
+        if not db.cfg.demo:
+            manifest["mode"] = "live"
+        with db.tx() as t, ZipFile(archive, "w", ZIP_DEFLATED, compresslevel=1) as z:
             source = db.connect()
             copy = sqlite3.connect(root / "snapshot.sqlite")
             try:
@@ -63,22 +67,28 @@ def take(db, target):
             raw = pack(manifest).encode()
             z.writestr("manifest.json", raw)
             z.writestr("signature", hmac.digest(db.cfg.key, raw, "sha256"))
+        with archive.open("rb") as stored:
+            digest = hashlib.file_digest(stored, "sha256").hexdigest()
+            os.fsync(stored.fileno())
+        archive.chmod(0o600)
         archive.rename(target)
     return {
         "snapshot": target.name,
         "created": started,
         "objects": len(manifest["files"]) - 1,
         "durationMs": now() - started,
-        "sha256": sha(target.read_bytes()),
+        "sha256": digest,
     }
 
 
-def restore(source, target, key_path=None):
+def restore(source, target, key_path=None, *, live=False):
     if not source or not target:
         raise ValueError("请指定 --source 备份文件与 --target 全新目录")
     target = Path(target).resolve()
     if target.exists():
         raise FileExistsError("恢复目标必须是不存在的新目录")
+    if live and not key_path:
+        raise ValueError("生产恢复须指定独立保管的密钥")
     key = Path(key_path or (Path(os.environ.get("YEZHOU_HOME", ROOT / "work/demo")) / "vault.key"))
     secret = key.read_bytes()
     started = now()
@@ -87,6 +97,8 @@ def restore(source, target, key_path=None):
         if not hmac.compare_digest(z.read("signature"), hmac.digest(secret, raw, "sha256")):
             raise ValueError("密钥或备份签名不匹配")
         manifest = json.loads(raw)
+        if manifest.get("mode", "demo") != ("live" if live else "demo"):
+            raise ValueError("快照运行环境不符")
         if manifest["version"] != ARCHIVE_VERSION:
             raise ValueError("不支持的快照版本")
         names = set(manifest["files"]) | {"manifest.json", "signature"}
@@ -100,11 +112,23 @@ def restore(source, target, key_path=None):
         with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
             home = Path(tmp) / "verified"
             home.mkdir(mode=0o700)
-            with os.fdopen(
-                os.open(home / "vault.key", os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb"
-            ) as k:
-                k.write(secret)
-            cfg = Settings(home)
+            if live:
+                cfg = SimpleNamespace(
+                    key=secret,
+                    home=home,
+                    db=home / "business.sqlite",
+                    objects=home / "private",
+                    dsn=None,
+                    demo=False,
+                )
+                for area in ("original", "staging", "final"):
+                    (cfg.objects / area).mkdir(parents=True, mode=0o700)
+            else:
+                with os.fdopen(
+                    os.open(home / "vault.key", os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb"
+                ) as k:
+                    k.write(secret)
+                cfg = Settings(home)
             for name, digest in manifest["files"].items():
                 data = z.read(name)
                 if sha(data) != digest:
@@ -120,7 +144,9 @@ def restore(source, target, key_path=None):
             with db.tx() as t:
                 if t.scalar("PRAGMA integrity_check") != "ok" or t.all("PRAGMA foreign_key_check"):
                     raise ValueError("数据库一致性检查失败")
-                if t.scalar("SELECT value FROM settings WHERE key='demo-key'") != sha(secret):
+                if t.scalar(
+                    "SELECT value FROM settings WHERE key=?", "live-key" if live else "demo-key"
+                ) != sha(secret):
                     raise ValueError("对象密钥不匹配")
                 for b in t.all("SELECT * FROM blobs WHERE deleted IS NULL"):
                     ciphertext = (cfg.objects / b["area"] / b["id"]).read_bytes()
@@ -129,6 +155,11 @@ def restore(source, target, key_path=None):
                         != b["digest"]
                     ):
                         raise ValueError("原始对象恢复失败")
+                if live:
+                    t.execute("DELETE FROM settings WHERE key IN ('worker','snapshotAt')")
+                    t.execute("DELETE FROM live_reviews")
+                    t.execute("""UPDATE accounts SET enabled=0,factor=NULL,epoch=epoch+1 WHERE role='admin' AND
+                          id IN (SELECT account FROM live_credentials WHERE expires IS NOT NULL)""")
                 t.execute("DELETE FROM sessions")
                 t.execute("DELETE FROM challenges")
                 t.execute("DELETE FROM throttles")
@@ -138,6 +169,8 @@ def restore(source, target, key_path=None):
                     (manifest["created"], manifest["created"]),
                 )
                 t.audit("restore", "system", "快照恢复并撤销会话")
+            if live:
+                cfg.db.chmod(0o600)
             home.rename(target)
     report = {
         "durationMs": now() - started,
