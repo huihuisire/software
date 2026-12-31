@@ -1,0 +1,75 @@
+{
+  "source": "85c76571aab4236c",
+  "mode": "local-demo",
+  "external": false,
+  "model": "disabled",
+  "services": {
+    "manual": {
+      "sku": "WEB-01",
+      "mode": "internal",
+      "dispatch": false,
+      "firstPaidOrder": null
+    },
+    "software": {
+      "sku": "SW-01",
+      "mode": "internal",
+      "dispatch": false,
+      "firstPaidOrder": null
+    },
+    "works": {
+      "sku": "ART-01",
+      "mode": "internal",
+      "dispatch": false,
+      "firstPaidOrder": null
+    },
+    "acceptance": {
+      "sku": "DOC-01",
+      "mode": "internal",
+      "dispatch": false,
+      "firstPaidOrder": null
+    },
+    "app": {
+      "sku": "APP-02",
+      "mode": "internal",
+      "dispatch": false,
+      "firstPaidOrder": null
+    },
+    "pilot": {
+      "sku": "LAB-01",
+      "mode": "internal",
+      "dispatch": false,
+      "firstPaidOrder": null
+    }
+  },
+  "schema": [
+    "infra/migrations/001_platform.sql",
+    "infra/migrations/002_verticals.sql",
+    "infra/migrations/003_retention.sql",
+    "infra/migrations/004_upload_revision.sql",
+    "infra/migrations/005_lead_conversion.sql",
+    "infra/migrations/006_consultation_topics.sql",
+    "infra/migrations/007_pilot_quotes.sql",
+    "infra/migrations/008_funnel_campaigns.sql"
+  ],
+  "budget": {
+    "modelCents": 0,
+    "compute": "未计价",
+    "operations": "无实单数据"
+  },
+  "examples": {
+    "orders": 11,
+    "results": 14
+  },
+  "initializedTwice": true,
+  "entries": [
+    "/",
+    "/ops/"
+  ],
+  "health": "demo",
+  "ledgerMismatches": 0,
+  "otherAccountHttp": 404,
+  "restartPreservesBothResults": true,
+  "scope": "从校验过的发布包解压到空目录，复用 Python 3.12 依赖与浏览器。验证源码、双入口、订单和默认关闭的开关。所有数据仅用于合成演练。",
+  "build": "37ec4b6c4a0ca860",
+  "zipSha256": "707fe576482765759e0edc8940e74485b5a45f83ac42cf6a0cae432861e91e4f"
+}

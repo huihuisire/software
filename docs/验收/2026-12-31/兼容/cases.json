@@ -1,0 +1,162 @@
+{
+  "source": "9953797e5ea0dfdf",
+  "edition": "cn-20261231.2",
+  "engine": "Playwright WebKit 27.2",
+  "widths": [
+    360,
+    390,
+    768,
+    1440
+  ],
+  "cases": [
+    {
+      "name": "manual",
+      "service": "manual",
+      "entryWidth": 390,
+      "state": "ready",
+      "otherAccountHttp": 404,
+      "operatorSources": 2,
+      "operatorTopics": 4,
+      "internalTopicsInCustomerOrSupport": false,
+      "artifacts": [
+        {
+          "kind": "docx",
+          "nameMatched": true,
+          "verifiedBytes": 44814,
+          "sha256": "74ff549e9a9c4a1d510b2d8002ecb3c15b0027e73f9b6c93a020738933cc9412"
+        },
+        {
+          "kind": "pdf",
+          "nameMatched": true,
+          "verifiedBytes": 249420,
+          "sha256": "8c5d03066cee8de2d42bca9f348ebbbf230c1cee145bbe33f872da48dd74d436"
+        }
+      ]
+    },
+    {
+      "name": "software",
+      "service": "software",
+      "entryWidth": 1440,
+      "state": "issued",
+      "otherAccountHttp": 404,
+      "operatorSources": 10,
+      "operatorTopics": 27,
+      "internalTopicsInCustomerOrSupport": false,
+      "artifacts": [
+        {
+          "kind": "certificate",
+          "nameMatched": true,
+          "verifiedBytes": 213,
+          "sha256": "9f6f0d9f2322dc624134aca1c8245e8fba2fe82150dfa26ca4331a6b36429515"
+        }
+      ]
+    },
+    {
+      "name": "rejected",
+      "service": "software",
+      "entryWidth": 390,
+      "state": "rejected",
+      "otherAccountHttp": 404,
+      "operatorSources": 10,
+      "operatorTopics": 27,
+      "internalTopicsInCustomerOrSupport": false,
+      "artifacts": []
+    },
+    {
+      "name": "art",
+      "service": "works",
+      "entryWidth": 360,
+      "state": "issued",
+      "otherAccountHttp": 404,
+      "operatorSources": 7,
+      "operatorTopics": 17,
+      "internalTopicsInCustomerOrSupport": false,
+      "artifacts": [
+        {
+          "kind": "guide",
+          "guide": true
+        }
+      ]
+    },
+    {
+      "name": "novel",
+      "service": "works",
+      "entryWidth": 768,
+      "state": "issued",
+      "otherAccountHttp": 404,
+      "operatorSources": 7,
+      "operatorTopics": 17,
+      "internalTopicsInCustomerOrSupport": false,
+      "artifacts": [
+        {
+          "kind": "certificate",
+          "nameMatched": true,
+          "verifiedBytes": 213,
+          "sha256": "53b1546692d2252343246d1547c2f1e8a755c7a9b3fbf7cf7db99d235ca81b2c"
+        }
+      ]
+    },
+    {
+      "name": "script",
+      "service": "works",
+      "entryWidth": 1440,
+      "state": "issued",
+      "otherAccountHttp": 404,
+      "operatorSources": 7,
+      "operatorTopics": 17,
+      "internalTopicsInCustomerOrSupport": false,
+      "artifacts": [
+        {
+          "kind": "certificate",
+          "nameMatched": true,
+          "verifiedBytes": 213,
+          "sha256": "c1d24b603b69b3d40a9f419dbbbd389d548f9c251d41289b6e328ca4b29a74b5"
+        }
+      ]
+    },
+    {
+      "name": "acceptance",
+      "service": "acceptance",
+      "entryWidth": 390,
+      "state": "ready",
+      "otherAccountHttp": 404,
+      "operatorSources": 4,
+      "operatorTopics": 8,
+      "internalTopicsInCustomerOrSupport": false,
+      "artifacts": [
+        {
+          "kind": "zip",
+          "nameMatched": true,
+          "verifiedBytes": 287574,
+          "sha256": "604c80388320d809d4a76d7ded3f677b2675d99686c8beefad7213b90920d1d1"
+        }
+      ]
+    },
+    {
+      "name": "markets",
+      "service": "app",
+      "entryWidth": 1440,
+      "state": "ready",
+      "otherAccountHttp": 404,
+      "operatorSources": 4,
+      "operatorTopics": 10,
+      "internalTopicsInCustomerOrSupport": false,
+      "artifacts": [
+        {
+          "kind": "market",
+          "nameMatched": true,
+          "verifiedBytes": 64670,
+          "sha256": "f21ba1f9a5db7708f9cb557020d1e19274efcb3a0b1f13c22dfbf1bbb63adeee"
+        },
+        {
+          "kind": "market",
+          "nameMatched": true,
+          "verifiedBytes": 158301,
+          "sha256": "23da929b9d3876b85b4332c85b6ae8ddf811ba2b8fbb7a9ea2b09999082b73ca"
+        }
+      ]
+    }
+  ],
+  "pageErrorsOrExternalRequests": 0,
+  "scope": "无窗口回放，仅合成数据。两名客户与运营分别登录，按单核对检索条目。成功订单逐个点击领取核对名称与文件内容，按本人领取的订单验证指引。"
+}

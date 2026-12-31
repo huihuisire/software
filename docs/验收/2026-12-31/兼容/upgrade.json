@@ -1,0 +1,55 @@
+{
+  "legacy": {
+    "schema": "006_consultation_topics.sql",
+    "source": "b0abaf85a8806f09",
+    "files": {
+      "docx": "688b789a816c3a544ea615229b4084e5c39dcdd79e6ecc80a28c794e0b92a000",
+      "pdf": "99cb0422a151632eef137e55ec780dd3b2cd62eb079d40c811d480e689d578b6"
+    },
+    "otherAccountHttp": 404,
+    "oldEdition": "cn-20261231.1",
+    "oldLayout": "a4-demo-1",
+    "mismatches": 0,
+    "orders": 2
+  },
+  "manual": "SR-06e13869c7822f8a220a",
+  "software": "SR-6fd0b393a129181bb892",
+  "frozenReference": "9bb52516abd0bae5cfb4b3ebc4bd7553a2a8be87de4c8aec9b21ebe21e9dc90a",
+  "new": {
+    "schema": "008_funnel_campaigns.sql",
+    "source": "9953797e5ea0dfdf",
+    "files": {
+      "docx": "688b789a816c3a544ea615229b4084e5c39dcdd79e6ecc80a28c794e0b92a000",
+      "pdf": "99cb0422a151632eef137e55ec780dd3b2cd62eb079d40c811d480e689d578b6"
+    },
+    "otherAccountHttp": 404,
+    "oldEdition": "cn-20261231.1",
+    "oldLayout": "a4-demo-1",
+    "oldOrderReprocessed": true,
+    "scopedReview": true,
+    "newEdition": "cn-20261231.2",
+    "newLayout": "a4-demo-3",
+    "mismatches": 0,
+    "orders": 3
+  },
+  "newOrder": "SR-985cd05d2f7f69f6eccc",
+  "rollback": {
+    "schema": "006_consultation_topics.sql",
+    "source": "b0abaf85a8806f09",
+    "files": {
+      "docx": "688b789a816c3a544ea615229b4084e5c39dcdd79e6ecc80a28c794e0b92a000",
+      "pdf": "99cb0422a151632eef137e55ec780dd3b2cd62eb079d40c811d480e689d578b6"
+    },
+    "otherAccountHttp": 404,
+    "oldEdition": "cn-20261231.1",
+    "oldLayout": "a4-demo-1",
+    "postSnapshotOrderAbsent": true,
+    "mismatches": 0,
+    "orders": 2
+  },
+  "external": false,
+  "scope": "两次初始化升级演练库，回退时用升级前的旧代码与快照异目录恢复。所有文件、回执、身份和订单均为本机合成数据。",
+  "legacyCommit": "8d34161",
+  "initCount": 2,
+  "newCommit": "c93cd840798188ef35eb227e327ff9f163d3b612"
+}
