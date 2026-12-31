@@ -25,6 +25,7 @@ def bundle(version, out, backend_only=False, *, tracked=False):
         "infra/ops.py",
         "packages/contracts/*.json",
         "infra/live/*.service",
+        "infra/live/*.socket",
         "infra/live/nginx.conf",
     ]
     if not backend_only:

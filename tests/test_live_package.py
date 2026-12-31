@@ -15,6 +15,7 @@ def test_release_file_list_and_revision(tmp_path, monkeypatch):
         "packages/contracts/catalog.json",
         "infra/live/nginx.conf",
         "infra/live/yezhou-api.service",
+        "infra/live/yezhou-api.socket",
         "dist-live/brand.svg",
         "dist-live/index.html",
         "dist-live/ops/index.html",

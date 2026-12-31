@@ -38,7 +38,7 @@ fi
 install -d -m 0755 "$incoming/tree"
 tar --no-same-owner --no-same-permissions -xf "$incoming/bundle.tar.gz" -C "$incoming/tree"
 [[ $(cat "$incoming/tree/REVISION") == "$revision" ]]
-for file in dist-live/index.html dist-live/ops/index.html infra/live/yezhou-api.service infra/live/yezhou-worker.service; do
+for file in dist-live/index.html dist-live/ops/index.html infra/live/yezhou-api.service infra/live/yezhou-worker.service infra/live/yezhou-api.socket; do
     test -f "$incoming/tree/$file"
 done
 if [[ -e "$new" ]]; then
@@ -53,10 +53,25 @@ cd "$new"
 run_service services.live init
 switch_release() {
     local directory="$1"
+    local listener="$directory/infra/live/yezhou-api.socket"
+    if [[ ! -f "$listener" && -f /etc/systemd/system/yezhou-api.socket ]]; then
+        # The first upgrade can still roll back to the pre-socket service.
+        systemctl stop yezhou-api.socket yezhou-api.service
+        systemctl disable yezhou-api.socket
+        rm -f /etc/systemd/system/yezhou-api.socket
+    fi
     ln -sfn "$directory" "$base/next"
     mv -Tf "$base/next" "$base/current"
     install -m 0644 "$directory"/infra/live/yezhou-{worker,api}.service /etc/systemd/system/
+    if [[ -f "$listener" ]]; then
+        install -m 0644 "$listener" /etc/systemd/system/
+    fi
     systemctl daemon-reload
+    if [[ -f "$listener" ]] && ! systemctl is-active --quiet yezhou-api.socket; then
+        systemctl enable yezhou-api.socket
+        systemctl stop yezhou-api.service
+        systemctl start yezhou-api.socket
+    fi
     systemctl restart yezhou-worker.service yezhou-api.service
 }
 rollback() {

@@ -1,6 +1,7 @@
 [Unit]
 Description=Yezhou customer and operations API
-After=network.target yezhou-worker.service
+After=network.target yezhou-worker.service yezhou-api.socket
+Requires=yezhou-api.socket
 Wants=yezhou-worker.service
 
 [Service]
@@ -9,7 +10,7 @@ User=yezhou
 Group=yezhou
 WorkingDirectory=/opt/yezhou/current
 EnvironmentFile=/etc/yezhou/runtime.env
-ExecStart=/opt/yezhou/runtime/bin/python3 -B -m uvicorn services.live.application:create_app --factory --host 127.0.0.1 --port 18421 --proxy-headers --forwarded-allow-ips=127.0.0.1 --no-server-header --no-access-log --timeout-keep-alive 5 --limit-concurrency 32
+ExecStart=/opt/yezhou/runtime/bin/python3 -B -m services.live.serve
 UMask=0077
 Restart=on-failure
 RestartSec=3
