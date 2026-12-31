@@ -101,6 +101,11 @@ function Create({
           shop: data.get("shop"),
           amount: internal ? 0 : Math.round(Number(value) * 100),
           verified: data.has("verified"),
+          inquiry: internal
+            ? ""
+            : String(data.get("inquiry") ?? "")
+                .trim()
+                .toUpperCase(),
           markets,
         }),
       );
@@ -171,6 +176,18 @@ function Create({
               inputMode="decimal"
               required
               placeholder="按实际付款填写"
+            />
+          </label>
+        )}
+        {!internal && (
+          <label>
+            匿名咨询号（选填）
+            <input
+              name="inquiry"
+              autoComplete="off"
+              maxLength={17}
+              pattern="YQ-[A-Fa-f0-9]{14}"
+              placeholder="购买人提供的 YQ- 编号，可留空"
             />
           </label>
         )}

@@ -74,6 +74,12 @@ def initialize():
             right_id TEXT PRIMARY KEY REFERENCES rights(id),
             digest TEXT UNIQUE NOT NULL, expires BIGINT NOT NULL
         )""")
+        t.execute("""CREATE TABLE IF NOT EXISTS live_inquiries (
+            digest TEXT PRIMARY KEY, service TEXT NOT NULL REFERENCES packages(id),
+            channel TEXT NOT NULL, created BIGINT NOT NULL,
+            order_id TEXT UNIQUE REFERENCES orders(id)
+        )""")
+        t.execute("CREATE INDEX IF NOT EXISTS live_inquiries_at ON live_inquiries(created)")
         if t.scalar(
             "SELECT COUNT(*) FROM accounts a LEFT JOIN live_credentials c ON c.account=a.id WHERE c.account IS NULL"
         ):

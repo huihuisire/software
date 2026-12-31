@@ -9,6 +9,7 @@ import {
   KeyRound,
   LockKeyhole,
   LogOut,
+  Megaphone,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -33,6 +34,7 @@ import { Orders } from "./Orders";
 import "../../../packages/ui/style.css";
 import "../../ops/ops.css";
 import "./desk.css";
+import { Promotion } from "./Promotion";
 
 interface Pack {
   id: string;
@@ -468,6 +470,7 @@ const tabs = [
   { name: "办理队列", icon: ClipboardList },
   { name: "订单与发码", icon: TicketCheck },
   { name: "运行与管控", icon: CircleGauge },
+  { name: "渠道与获客", icon: Megaphone },
 ];
 function Desk({ account }: { account: string }) {
   const status = useData<Status>("/ops/status", 15000);
@@ -545,6 +548,8 @@ function Desk({ account }: { account: string }) {
           <Queue open={open} />
         ) : tab === 1 ? (
           <Orders open={open} changed={update} />
+        ) : tab === 3 ? (
+          <Promotion />
         ) : data ? (
           <System status={data} changed={update} />
         ) : (

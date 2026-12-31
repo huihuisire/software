@@ -13,7 +13,7 @@ from services.api import auth, files, operations, requests, trade
 from services.api.bounds import BoundedBody
 from services.config import ROOT
 from services.db import uid
-from services.live import identity, orders, receipts
+from services.live import guides, identity, orders, receipts
 from services.live.runtime import connect
 
 logger = logging.getLogger("uvicorn.error")
@@ -55,7 +55,7 @@ def create_app():
     app.add_middleware(BoundedBody, evidence=True)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=[db.cfg.host])
     api = APIRouter(prefix="/api")
-    for router in [identity.router, orders.router, files.router, receipts.router]:
+    for router in [identity.router, orders.router, files.router, receipts.router, guides.router]:
         api.include_router(router)
     for method, routes in [("GET", READ), ("POST", WRITE)]:
         for path, fn in routes.items():
@@ -112,6 +112,7 @@ def create_app():
         return JSONResponse({"ok": ok, "mode": "live", "version": app.state.version}, 200 if ok else 503)
 
     app.include_router(api)
+    app.add_api_route("/guide/{key}/", guides.page, methods=["GET", "HEAD"])
     dist = ROOT / "dist-live"
     app.mount("/assets", StaticFiles(directory=dist / "assets", check_dir=False))
 

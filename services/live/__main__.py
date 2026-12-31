@@ -8,6 +8,7 @@ from services.live.runtime import connect, initialize
 
 
 def work(db):
+    from services.live.guides import LIFETIME
     from services.live.recovery import maintain
     from services.workflows.engine import dispatch, maintenance
     from services.workflows.supervisor import Pool
@@ -32,6 +33,7 @@ def work(db):
                 with db.tx() as t:
                     t.execute("DELETE FROM live_resets WHERE expires<=?", (now(),))
                     t.execute("DELETE FROM live_reviews WHERE at<=?", (now() - 86400000,))
+                    t.execute("DELETE FROM live_inquiries WHERE created<=?", (now() - LIFETIME,))
                 next_cleanup = time.monotonic() + 60
             if time.monotonic() >= next_beat:
                 with db.tx() as t:

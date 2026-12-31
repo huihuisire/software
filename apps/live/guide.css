@@ -1,0 +1,233 @@
+.pre-sale {
+  --tone: var(--primary);
+  --shade: color-mix(in srgb, var(--tone) 6%, white);
+  --primary: var(--tone);
+  --hover: color-mix(in srgb, var(--tone) 82%, #10182e);
+  background: linear-gradient(180deg, var(--shade), #fff 730px);
+}
+.pre-sale main {
+  max-width: 1040px;
+  padding-bottom: 42px;
+}
+.guide-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(230px, 0.7fr);
+  align-items: center;
+  gap: 16px;
+  padding: 32px 2% 28px;
+}
+.guide-art {
+  max-width: 340px;
+  animation: float-live 7s ease-in-out infinite;
+}
+.guide-intro h1 {
+  font-size: clamp(34px, 4.1vw, 52px);
+  margin: 14px 0 10px;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+.guide-intro p {
+  color: var(--text);
+  font-size: 17px;
+  max-width: 36em;
+}
+.guide-intro .overline,
+.pre-check strong,
+.pre-details svg {
+  color: var(--tone);
+}
+.guide-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 20px;
+}
+.pre-sale h2 {
+  font-size: 22px;
+  line-height: 1.5;
+}
+.pre-check,
+.pre-details,
+.pre-contact {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 21px;
+  box-shadow: var(--shadow);
+  padding: 30px 32px;
+}
+.pre-check .muted,
+.pre-contact .muted {
+  font-size: 15px;
+}
+.pre-meter {
+  height: 5px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e9edf5;
+  margin: 18px 0 16px;
+}
+.pre-meter span {
+  display: block;
+  height: 100%;
+  background: var(--tone);
+  transform-origin: left;
+  transition: transform 0.3s var(--ease);
+}
+.pre-check fieldset {
+  margin: 16px 0 20px;
+}
+.pre-check label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  cursor: pointer;
+  padding: 15px 0;
+  font-weight: 500;
+  border-bottom: 1px solid #e7ebf5;
+}
+.pre-check input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--tone);
+  flex-shrink: 0;
+}
+.pre-check label:has(:checked) {
+  color: var(--tone);
+}
+.check-note,
+.pre-output h3,
+.pre-details li,
+.pre-contact small,
+.pre-links,
+.pre-links a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.check-note,
+.pre-contact small {
+  color: var(--muted);
+  font-size: 14px;
+}
+.check-note svg,
+.pre-contact small svg {
+  flex-shrink: 0;
+  color: var(--tone);
+}
+.pre-details ul {
+  display: grid;
+  gap: 11px;
+  margin: 20px 0;
+  list-style: none;
+}
+.pre-output {
+  padding: 17px 20px 19px;
+  border-radius: 14px;
+  background: var(--shade);
+}
+.pre-output h3 {
+  color: var(--tone);
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+.pre-output p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 7px;
+}
+.pre-contact.stack {
+  margin-top: 20px;
+  gap: 13px;
+}
+.pre-contact .brief {
+  font-size: 16px;
+  background: var(--shade);
+  line-height: 1.9;
+  padding: 17px 20px;
+  border-radius: 12px;
+  user-select: all;
+}
+.pre-links {
+  gap: 22px;
+  flex-wrap: wrap;
+  padding: 28px 10px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.pre-links a {
+  min-height: 44px;
+  gap: 4px;
+  color: var(--tone);
+}
+.pre-links a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 830px) {
+  .pre-check,
+  .pre-details,
+  .pre-contact {
+    padding: 24px;
+  }
+  .guide-layout {
+    grid-template-columns: 1fr;
+  }
+  .guide-intro {
+    grid-template-columns: minmax(0, 1.8fr) minmax(120px, 1fr);
+    padding: 32px 0;
+  }
+  .pre-details ul {
+    gap: 8px;
+  }
+}
+@media (max-width: 580px) {
+  .pre-sale .mast .link {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .guide-intro {
+    display: block;
+    position: relative;
+    padding: 36px 0 26px;
+  }
+  .guide-intro .overline {
+    height: 40px;
+    font-size: 13px;
+  }
+  .guide-art {
+    width: 112px;
+    position: absolute;
+    right: 0;
+    top: 12px;
+    pointer-events: none;
+  }
+  .guide-intro h1 {
+    font-size: clamp(25px, 7.1vw, 32px);
+    margin: 22px 0 12px;
+  }
+  .guide-intro p {
+    font-size: 15px;
+  }
+  .pre-check,
+  .pre-details,
+  .pre-contact {
+    padding: 22px 19px;
+    border-radius: 18px;
+  }
+  .pre-check label {
+    font-size: 15px;
+  }
+  .pre-sale h2 {
+    font-size: 19px;
+  }
+  .pre-contact .btn,
+  .pre-links strong {
+    width: 100%;
+  }
+  .pre-links {
+    gap: 4px 20px;
+  }
+  .pre-sale .illustration {
+    max-width: 100%;
+    width: 100%;
+    display: block;
+  }
+}

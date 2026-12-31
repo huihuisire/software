@@ -23,6 +23,7 @@ import {
 import { Brand, Feedback, Modal } from "../../packages/ui/common";
 import {
   ApiError,
+  base,
   logout,
   post,
   publicServices,
@@ -36,6 +37,7 @@ import { Illustration } from "../web/Illustration";
 import "../../packages/ui/style.css";
 import "../web/web.css";
 import "./live.css";
+import { Guide, guideUrl } from "./Guide";
 
 const categories = [FileText, BadgeCheck, Fingerprint, FolderCheck, Smartphone];
 const help = [
@@ -274,6 +276,9 @@ function Info() {
               </li>
             ))}
           </ul>
+          <a className="link guide-route" href={guideUrl(item.id)}>
+            开始材料自查 <ArrowUpRight size={16} />
+          </a>
         </div>
         <div className="service-result">
           <PackageCheck size={23} />
@@ -388,6 +393,10 @@ function Portal() {
               我们处理本单对应的服务码校验信息、需求资料、指定附件及必要的操作记录，仅用于身份校验、办理、复核与交付。
             </p>
             <p>
+              售前自查的勾选内容只留在当前页面。主动生成匿名咨询号后，系统记录编号摘要、服务、渠道和时间，7
+              天内可与对应店铺订单关联，过期后清理。
+            </p>
+            <p>
               请只上传有权使用且本单需要的材料，遮盖无关个人信息。无需在此提供支付密码、短信验证码或站点登录凭据。
             </p>
             <p>
@@ -407,4 +416,9 @@ function Portal() {
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<Portal />);
+const guide = publicServices.find(
+  (service) => location.pathname === base + "guide/" + service.id + "/",
+);
+createRoot(document.getElementById("root")!).render(
+  guide ? <Guide item={guide} /> : <Portal />,
+);

@@ -11,6 +11,7 @@ from services.api.auth import DB, Admin
 from services.api.trade import check_new, code_pair
 from services.catalog import DAY, LIVE_MARKETS
 from services.db import now, pack, sha, uid
+from services.live.guides import attribute
 from services.security import Body, Reason, check, require, sensitive, throttle
 
 router = APIRouter()
@@ -24,6 +25,7 @@ class Commission(Body):
     child: str = Field(pattern=r"^[A-Za-z0-9_-]{3,64}$")
     amount: int = Field(ge=0, le=100_000_000, strict=True)
     verified: StrictBool
+    inquiry: str = Field(default="", pattern=r"^(YQ-[0-9A-F]{14})?$")
     markets: list[Literal["小米", "华为"]] = Field(default_factory=list, max_length=2)
 
 
@@ -31,6 +33,7 @@ class Commission(Body):
 def commission(body: Commission, db: DB, actor: Admin):
     throttle(db, "orders:" + actor.id, 20)
     internal = body.source == "internal"
+    check(not internal or not body.inquiry, "内部自用不计入咨询转化")
     check(
         body.verified and (body.amount == 0 if internal else body.amount > 0),
         "请核实来源和实收金额，自用单不记录收入",
@@ -69,6 +72,7 @@ def commission(body: Commission, db: DB, actor: Admin):
             source=body.source,
             status="internal" if internal else "paid",
         )
+        attribute(t, body.inquiry, body.service, oid)
         t.insert(
             "trade_events",
             id=uid("T-"),

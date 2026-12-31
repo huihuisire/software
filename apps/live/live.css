@@ -308,6 +308,13 @@
 .service-sheet li svg {
   color: #14755d;
 }
+.service-sheet .guide-route {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  min-height: 44px;
+}
 .service-result {
   background: #f3f6ff;
   align-self: center;

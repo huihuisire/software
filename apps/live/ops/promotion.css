@@ -1,0 +1,78 @@
+.promotion-content {
+  display: grid;
+  grid-template-columns: minmax(245px, 0.75fr) minmax(0, 1.25fr);
+  align-items: start;
+  gap: 20px;
+}
+.campaign-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 13px;
+  max-width: 405px;
+  margin: auto;
+}
+.promo-preview {
+  position: sticky;
+  top: 20px;
+}
+.promo-text {
+  white-space: pre-wrap;
+  background: #f5f7fc;
+  color: #283655;
+  border-radius: 13px;
+  padding: 18px 20px;
+  font-size: 15px;
+  line-height: 1.7;
+  user-select: text;
+}
+.promo-metrics {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.promo-metrics strong {
+  display: block;
+  font-size: 18px;
+}
+@media (max-width: 890px) {
+  .promotion-content {
+    grid-template-columns: 1fr;
+  }
+  .promo-preview {
+    position: static;
+  }
+  .desk-navigation nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .desk-navigation {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-bottom: 8px;
+  }
+}
+@media (max-width: 610px) {
+  .desk-navigation nav button {
+    font-size: 13px;
+    min-height: 52px;
+    flex-direction: column;
+    gap: 4px;
+    line-height: 1.4;
+  }
+  .promotion-content .row .btn {
+    flex-grow: 1;
+  }
+  .promo-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 360px) {
+  .desk-navigation nav {
+    gap: 3px;
+  }
+  .desk-navigation nav button {
+    font-size: 12px;
+  }
+}

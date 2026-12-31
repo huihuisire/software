@@ -167,3 +167,78 @@ def test_expired_approvals_and_recovery_clear_pending_codes(live, tmp_path):
         t.execute("UPDATE live_resets SET expires=1")
     body = {"code": code, "reset": pending, "password": secrets.token_urlsafe(20)}
     assert http.post("/api/auth/customer/reset", json=body).status_code == 401
+
+
+def test_guide_has_no_customer_data_and_tracks_only_chosen_scope(live, monkeypatch):
+    db, http, staff = live
+    monkeypatch.setenv("YEZHOU_SHOP_HOSTS", "shop.example.org")
+    guide = "/api/public/guides/manual"
+    manage = "/api/ops/guides"
+    public = http.get(guide).json()
+    assert public == {"service": "manual", "enabled": True, "shop": ""}
+    assert http.get("/api/public/guides/pilot").status_code == 404
+    assert http.get(manage, headers=staff).json()["metrics"] == []
+    shop = "https://shop.example.org/goods?id=234"
+    link = {"shop": shop, "verified": True, "reason": "核对所购服务"}
+    assert http.post(manage + "/manual", json=link, headers=staff).status_code == 200
+    assert http.get(guide).json()["shop"] == shop
+    for invalid in [
+        "http://shop.example.org/goods",
+        "https://other.example.org/goods",
+        shop + "&session=visitor",
+    ]:
+        assert (
+            http.post(manage + "/manual", json={**link, "shop": invalid}, headers=staff).status_code
+            == 422
+        )
+    request = {"channel": "article", "consent": True}
+    assert http.post(guide + "/inquiries", json={**request, "consent": False}).status_code == 422
+    assert http.post(guide + "/inquiries", json={**request, "checks": [1, 2]}).status_code == 422
+    inquiry = http.post(guide + "/inquiries", json=request).json()["code"]
+    assert inquiry.startswith("YQ-")
+    with db.tx(False) as t:
+        assert t.scalar("SELECT COUNT(*) FROM orders") == 0
+        assert t.scalar("SELECT COUNT(*) FROM rights") == 0
+        assert inquiry not in str(t.all("SELECT * FROM live_inquiries"))
+    order = {
+        "shop": "验证店铺",
+        "child": "ORDER-162",
+        "verified": True,
+        "service": "manual",
+        "source": "external",
+        "amount": 100,
+        "inquiry": inquiry,
+    }
+    path = "/api/ops/orders"
+    assert (
+        http.post(path, headers=staff, json={**order, "source": "internal", "amount": 0}).status_code
+        == 422
+    )
+    assert http.post(path, headers=staff, json={**order, "service": "works"}).status_code == 409
+    assert http.get(path, headers=staff).json() == []
+    created = http.post(path, headers=staff, json=order)
+    assert created.status_code == 200
+    assert http.post(path, headers=staff, json={**order, "child": "ORDER-163"}).status_code == 409
+    assert len(http.get(path, headers=staff).json()) == 1
+    assert http.get(manage, headers=staff).json()["metrics"] == [
+        {"service": "manual", "channel": "article", "consultations": 1, "paid": 1}
+    ]
+    assert (
+        http.post(
+            path + "/" + created.json()["id"] + "/refund",
+            json={"reason": "核对原订单退款"},
+            headers=staff,
+        ).status_code
+        == 200
+    )
+    assert http.get(manage, headers=staff).json()["metrics"][0]["paid"] == 0
+    assert (
+        http.post(
+            "/api/ops/packages/manual",
+            headers=staff,
+            json={"issue": False, "deliver": True, "reason": "暂停发码"},
+        ).status_code
+        == 200
+    )
+    assert http.get(guide).json() == {**public, "enabled": False}
+    assert http.post(guide + "/inquiries", json=request).status_code == 409
