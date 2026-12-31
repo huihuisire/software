@@ -3,7 +3,9 @@ Description=Yezhou document worker
 After=local-fs.target
 
 [Service]
-Type=simple
+Type=notify
+NotifyAccess=main
+TimeoutStartSec=45
 User=yezhou
 Group=yezhou
 WorkingDirectory=/opt/yezhou/current

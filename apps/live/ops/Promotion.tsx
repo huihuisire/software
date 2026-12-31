@@ -223,15 +223,24 @@ function ListingPanel({
         service.limitation +
         "\n结尾　查看清单，先完成三项自查。\n" +
         url
-      : service.name +
-        "，下单前先核对三项材料\n\n" +
-        service.materials.map((m, i) => i + 1 + ". " + m).join("\n") +
-        "\n\n交付内容　" +
-        service.outcome +
-        "\n" +
-        service.limitation +
-        "\n材料自查　" +
-        url;
+      : channel === "store"
+        ? "您好，办理" +
+          service.name +
+          "前，请先备好" +
+          service.materials.join("、") +
+          "。\n" +
+          service.limitation +
+          "\n下单后从原订单会话领取服务码，凭码提交资料并查询进度。请勿发送账号密码或验证码。\n自查清单　" +
+          url
+        : service.name +
+          "，下单前先核对三项材料\n\n" +
+          service.materials.map((m, i) => i + 1 + ". " + m).join("\n") +
+          "\n\n交付内容　" +
+          service.outcome +
+          "\n" +
+          service.limitation +
+          "\n材料自查　" +
+          url;
   const samples = report.metrics.filter((row) => row.service === service.id);
   return (
     <div className="promotion-content enter">

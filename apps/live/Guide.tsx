@@ -41,6 +41,34 @@ export function guideUrl(key: string, channel: Channel = "site") {
 }
 export type Listing = { service: string; enabled: boolean; shop: string };
 
+const questions: Record<string, string[]> = {
+  manual: [
+    "涉及多个使用角色时，如何划分说明书范围？",
+    "操作步骤和预期结果需要写到什么程度？",
+    "每一步的截图该保留哪些内容、遮盖哪些信息？",
+  ],
+  software: [
+    "程序和文档要准备哪个版本？",
+    "怎样说明权利归属和 AI 参与情况？",
+    "哪些材料需要本人确认或签署？",
+  ],
+  works: [
+    "作品版本和署名怎么核对？",
+    "创作过程需要保留哪些材料？",
+    "合作或改编的作品需要哪些授权？",
+  ],
+  acceptance: [
+    "项目版本和变更条款如何对应？",
+    "可以按合同约定选择哪些文档？",
+    "缺少实测证据的条款怎样记录？",
+  ],
+  app: [
+    "同一版本的图标和截图有什么要求？",
+    "所选市场需要哪些测试路径？",
+    "怎样列出权限、SDK 和数据用途？",
+  ],
+};
+
 export function Guide({ item }: { item: Service }) {
   const index = publicServices.indexOf(item);
   const channel = new URLSearchParams(location.search).get("from") as Channel;
@@ -48,16 +76,14 @@ export function Guide({ item }: { item: Service }) {
   const listing = useData<Listing>("/public/guides/" + item.id, 60000);
   const [inquiry, save] = useState<{ code: string; expires: number }>();
   const action = useAction();
-  const missing = item.checks.filter((_, i) => !ready.includes(i));
+  const missing = questions[item.id].filter((_, i) => !ready.includes(i));
   const shop = listing.data?.shop;
   const brief =
     "您好，我想咨询" +
     item.name +
     "。" +
-    (missing.length
-      ? "请帮我确认以下材料要求：" + missing.join("、") + "。"
-      : "我已按清单自查，想确认办理条件。") +
-    "预期交付为" +
+    (missing.length ? missing.join("") : "我已按清单自查，想确认办理条件。") +
+    "我希望了解的交付内容是" +
     item.outcome +
     "。" +
     (inquiry ? " 咨询号 " + inquiry.code : "");

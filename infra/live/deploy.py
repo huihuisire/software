@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 import httpx
 
 from infra.live.bundle import ROOT, bundle
+from services.live.runtime import SERVICES
 
 
 def git(*args):
@@ -52,9 +53,28 @@ def verify(origin, revision):
             expected = (ROOT / "dist-live" / asset).read_bytes()
             if response.content != expected:
                 raise ValueError("在线资源与本次构建不一致")
+        for key in SERVICES:
+            path = "guide/" + key + "/"
+            page = client.get(path).raise_for_status()
+            canonical = f'<link rel="canonical" href="{origin}/yezhou/{path}">'
+            if canonical not in page.text or 'property="og:title"' not in page.text:
+                raise ValueError("售前清单地址或页面标识有误")
+            data = client.get("api/public/guides/" + key).raise_for_status().json()
+            if data["service"] != key or set(data) != {"service", "enabled", "shop"}:
+                raise ValueError("公开清单与服务不匹配")
         if client.get("api/me/requests").status_code != 401:
             raise ValueError("本人订单入口未要求登录")
-        print(json.dumps({**status, "pages": 2, "assets": len(assets), "anonymousOrders": 401}))
+        print(
+            json.dumps(
+                {
+                    **status,
+                    "pages": 2,
+                    "guides": len(SERVICES),
+                    "assets": len(assets),
+                    "anonymousOrders": 401,
+                }
+            )
+        )
 
 
 def deploy(args):
