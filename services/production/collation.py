@@ -2,9 +2,11 @@
 
 import html
 import io
+import re
 from contextlib import closing
 
 import pypdfium2 as pdfium
+import pypdfium2.raw as pdf_api
 from playwright.sync_api import Error as BrowserError
 from pypdf import PdfReader
 
@@ -29,6 +31,7 @@ h1 span { font-size:10.5pt; max-width:40% }
 footer { position:absolute; bottom:11mm; left:17mm; right:17mm; font-size:9pt;
          border-top:0.5pt solid #bfcade; padding-top:3mm; color:#405875 }
 .line { display:grid; grid-template-columns:13mm 1fr; align-items:baseline; font-size:10.5pt; line-height:6.5mm }
+.line .token { display:inline-block; white-space:pre; font-style:normal }
 .line b { padding-right:3mm; text-align:right; border-right:0.5pt solid #d7dfeb;
           font:8pt/1.2 monospace; color:#546880 }
 .line span { padding-left:3mm; white-space:pre-wrap; overflow-wrap:anywhere; tab-size:4;
@@ -43,13 +46,24 @@ def compact(text):
     return "".join(text.split())
 
 
+def format_line(line):
+    # Keep short identifiers readable without substituting a different hyphen.
+    def group(match):
+        token = match.group()
+        return f'<i class="token">{token}</i>' if len(token) <= 24 else token
+
+    return re.sub(r"(?<![\w-])\w+(?:-+\w+)+", group, html.escape(line))
+
+
 def sheet(job, kind, item, total, number, count):
     original = item["text"]
+    if "\x02" in original:
+        raise Review("选取页包含控制字符，请核对原件")
     if not original.strip() or len(original) > 12000:
         raise Review("选取页为空或过长，请核对原始分页")
     # Keep line numbers separate so the exported body can be independently read back.
     content = "".join(
-        f'<div class="line"><b>{n}</b><span>{html.escape(line)}</span></div>'
+        f'<div class="line"><b>{n}</b><span>{format_line(line)}</span></div>'
         for n, line in enumerate(original.split("\n"), item["from"])
     )
     title, version = (html.escape(job.fields[k]) for k in ("title", "version"))
@@ -66,8 +80,47 @@ def sheet(job, kind, item, total, number, count):
     <span>选取 {number} / {count}</span></footer></section>"""
 
 
+def matches_body(text, page, top, expected):
+    """Confirm literal ASCII hyphens at PDFium's detected line breaks."""
+    actual = compact(text.get_text_bounded(left=89, top=top, bottom=62))
+    if actual == expected:
+        return True
+    # PDFium reports U+0002 for a hyphen it treats as a line break. Only
+    # consider that exact mismatch. No punctuation or CJK folding is allowed.
+    if "\x02" not in actual or actual.replace("\x02", "-") != expected:
+        return False
+    markers = 0
+    for i in range(text.count_chars()):
+        if pdf_api.FPDFText_GetUnicode(text, i) == 2:
+            left, bottom, _, _ = text.get_charbox(i)
+            if left >= 89 and 62 < bottom <= top:
+                if pdf_api.FPDFText_IsHyphen(text, i) != 1:
+                    return False
+                markers += 1
+    if markers != actual.count("\x02"):
+        return False
+
+    # Independently inspect the original PDF text operators in the same
+    # rectangle. pypdf can map some CJK glyphs to radicals. PDFium above
+    # checks every other character, pypdf confirms all ASCII hyphen positions.
+    parts = []
+
+    def visit(value, cm, tm, font, size):
+        x = tm[4] * cm[0] + tm[5] * cm[2] + cm[4]
+        y = tm[4] * cm[1] + tm[5] * cm[3] + cm[5]
+        if x >= 89 and 62 < y <= top:
+            parts.append(value)
+
+    page.extract_text(visitor_text=visit)
+    original = compact("".join(parts))
+    return len(original) == len(expected) and all(
+        (a == "-") == (b == "-") for a, b in zip(original, expected, strict=True)
+    )
+
+
 def verify(data, job, kind, pages, total, bounds):
-    if len(PdfReader(io.BytesIO(data)).pages) != len(pages):
+    reader = PdfReader(io.BytesIO(data))
+    if len(reader.pages) != len(pages):
         raise Review("核对稿页数不符，请核对原件")
     with pdfium.PdfDocument(data) as doc:
         if len(doc) != len(pages):
@@ -82,8 +135,7 @@ def verify(data, job, kind, pages, total, bounds):
                 numbers = text.get_text_bounded(right=82, top=start + 2, bottom=62).split()
                 if numbers != [str(n) for n in range(item["from"], item["to"] + 1)]:
                     raise Review("核对稿原文行号不符，请核对原始分页")
-                body = text.get_text_bounded(left=89, top=start + 2, bottom=62)
-                if compact(body) != compact(item["text"]):
+                if not matches_body(text, reader.pages[i], start + 2, compact(item["text"])):
                     raise Review("核对稿正文与选取行不一致，请核对原件或字体")
                 heading = compact(text.get_text_bounded(bottom=start))
                 if job.policy.get("collation") == SOFTWARE_COLLATION:

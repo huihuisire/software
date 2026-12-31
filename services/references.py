@@ -17,7 +17,12 @@ from services.security import require, reveal
 
 BOOK = json.loads((ROOT / "packages/contracts/document-sources.json").read_text("utf8"))
 EDITIONS = json.loads((ROOT / "packages/contracts/document-editions.json").read_text("utf8"))
-FILING_EDITION = "cn-20261231.2"
+
+
+def requires_filing(verified_reference):
+    """Only pre-catalogue orders and the first edition predate the filing packet."""
+    # Call after stamp(): new editions still require explicit per-service approval.
+    return verified_reference is not None and verified_reference["version"] != "cn-20261231.1"
 
 
 def snapshot(service, markets=()):
@@ -136,7 +141,7 @@ def require_proof(t, req, *, channel="", candidates=None):
                 message,
                 409,
             )
-        if req["service"] in REGISTRATION and expected and expected["version"] == FILING_EDITION:
+        if req["service"] in REGISTRATION and requires_filing(expected):
             require_packet(t, rid, item, actual)
     except (Review, InvalidTag, BadZipFile, KeyError, TypeError, ValueError) as exc:
         raise HTTPException(409, message) from exc

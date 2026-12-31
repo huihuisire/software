@@ -1,0 +1,432 @@
+{
+  "scope": "本机回环列表与详情查询，独立演练账号，20 个会话持续 1,200 秒，无额外重试。两组旧版带被动诊断，正式启动的修复后版本未改客户端。时间窗口与其他并行任务不同，仅比较是否出现同类错误，不外推吞吐量。",
+  "results": [
+    {
+      "label": "原版",
+      "clientSeconds": 5,
+      "serverSeconds": 5,
+      "commit": "c3ef432",
+      "concurrency": 20,
+      "duration": 1200.003,
+      "requests": 24000,
+      "errors": 3,
+      "errorRate": 0.000125,
+      "p50ms": 42.11,
+      "p95ms": 107.11,
+      "p99ms": 207.18,
+      "maxMs": 1008.48,
+      "failures": [
+        {
+          "round": 5,
+          "type": "ReadError"
+        },
+        {
+          "round": 270,
+          "type": "ReadError"
+        },
+        {
+          "round": 883,
+          "type": "ReadError"
+        }
+      ],
+      "observations": [
+        {
+          "seconds": 60,
+          "requests": 1200,
+          "p95ms": 63.69,
+          "errors": 1
+        },
+        {
+          "seconds": 120,
+          "requests": 2400,
+          "p95ms": 65.43,
+          "errors": 1
+        },
+        {
+          "seconds": 180,
+          "requests": 3600,
+          "p95ms": 63.27,
+          "errors": 1
+        },
+        {
+          "seconds": 240,
+          "requests": 4800,
+          "p95ms": 80.37,
+          "errors": 1
+        },
+        {
+          "seconds": 300,
+          "requests": 6000,
+          "p95ms": 126.63,
+          "errors": 2
+        },
+        {
+          "seconds": 360,
+          "requests": 7200,
+          "p95ms": 134.13,
+          "errors": 2
+        },
+        {
+          "seconds": 420,
+          "requests": 8400,
+          "p95ms": 151.78,
+          "errors": 2
+        },
+        {
+          "seconds": 480,
+          "requests": 9600,
+          "p95ms": 153.57,
+          "errors": 2
+        },
+        {
+          "seconds": 540,
+          "requests": 10800,
+          "p95ms": 150.03,
+          "errors": 2
+        },
+        {
+          "seconds": 600,
+          "requests": 12000,
+          "p95ms": 143.42,
+          "errors": 2
+        },
+        {
+          "seconds": 660,
+          "requests": 13200,
+          "p95ms": 138.19,
+          "errors": 2
+        },
+        {
+          "seconds": 720,
+          "requests": 14400,
+          "p95ms": 133.21,
+          "errors": 2
+        },
+        {
+          "seconds": 780,
+          "requests": 15600,
+          "p95ms": 130.16,
+          "errors": 2
+        },
+        {
+          "seconds": 840,
+          "requests": 16800,
+          "p95ms": 125.13,
+          "errors": 2
+        },
+        {
+          "seconds": 900,
+          "requests": 18000,
+          "p95ms": 121.14,
+          "errors": 3
+        },
+        {
+          "seconds": 960,
+          "requests": 19200,
+          "p95ms": 118.0,
+          "errors": 3
+        },
+        {
+          "seconds": 1020,
+          "requests": 20400,
+          "p95ms": 114.37,
+          "errors": 3
+        },
+        {
+          "seconds": 1080,
+          "requests": 21600,
+          "p95ms": 111.84,
+          "errors": 3
+        },
+        {
+          "seconds": 1140,
+          "requests": 22800,
+          "p95ms": 109.24,
+          "errors": 3
+        },
+        {
+          "seconds": 1200,
+          "requests": 24000,
+          "p95ms": 107.11,
+          "errors": 3
+        }
+      ]
+    },
+    {
+      "label": "原版临时调整客户端",
+      "clientSeconds": 3,
+      "serverSeconds": 5,
+      "commit": "c3ef432",
+      "concurrency": 20,
+      "duration": 1200.002,
+      "requests": 24000,
+      "errors": 0,
+      "errorRate": 0.0,
+      "p50ms": 40.75,
+      "p95ms": 118.37,
+      "p99ms": 226.38,
+      "maxMs": 621.14,
+      "failures": [],
+      "observations": [
+        {
+          "seconds": 60,
+          "requests": 1200,
+          "p95ms": 68.95,
+          "errors": 0
+        },
+        {
+          "seconds": 120,
+          "requests": 2400,
+          "p95ms": 65.52,
+          "errors": 0
+        },
+        {
+          "seconds": 180,
+          "requests": 3600,
+          "p95ms": 59.55,
+          "errors": 0
+        },
+        {
+          "seconds": 240,
+          "requests": 4800,
+          "p95ms": 90.88,
+          "errors": 0
+        },
+        {
+          "seconds": 300,
+          "requests": 6000,
+          "p95ms": 137.3,
+          "errors": 0
+        },
+        {
+          "seconds": 360,
+          "requests": 7200,
+          "p95ms": 148.66,
+          "errors": 0
+        },
+        {
+          "seconds": 420,
+          "requests": 8400,
+          "p95ms": 177.42,
+          "errors": 0
+        },
+        {
+          "seconds": 480,
+          "requests": 9600,
+          "p95ms": 177.23,
+          "errors": 0
+        },
+        {
+          "seconds": 540,
+          "requests": 10800,
+          "p95ms": 169.11,
+          "errors": 0
+        },
+        {
+          "seconds": 600,
+          "requests": 12000,
+          "p95ms": 161.03,
+          "errors": 0
+        },
+        {
+          "seconds": 660,
+          "requests": 13200,
+          "p95ms": 154.49,
+          "errors": 0
+        },
+        {
+          "seconds": 720,
+          "requests": 14400,
+          "p95ms": 148.63,
+          "errors": 0
+        },
+        {
+          "seconds": 780,
+          "requests": 15600,
+          "p95ms": 142.5,
+          "errors": 0
+        },
+        {
+          "seconds": 840,
+          "requests": 16800,
+          "p95ms": 136.77,
+          "errors": 0
+        },
+        {
+          "seconds": 900,
+          "requests": 18000,
+          "p95ms": 132.47,
+          "errors": 0
+        },
+        {
+          "seconds": 960,
+          "requests": 19200,
+          "p95ms": 129.01,
+          "errors": 0
+        },
+        {
+          "seconds": 1020,
+          "requests": 20400,
+          "p95ms": 125.9,
+          "errors": 0
+        },
+        {
+          "seconds": 1080,
+          "requests": 21600,
+          "p95ms": 122.97,
+          "errors": 0
+        },
+        {
+          "seconds": 1140,
+          "requests": 22800,
+          "p95ms": 121.02,
+          "errors": 0
+        },
+        {
+          "seconds": 1200,
+          "requests": 24000,
+          "p95ms": 118.37,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "label": "修复后",
+      "clientSeconds": 5,
+      "serverSeconds": 10,
+      "commit": "55317c0",
+      "concurrency": 20,
+      "duration": 1200.003,
+      "requests": 24000,
+      "errors": 0,
+      "errorRate": 0.0,
+      "p50ms": 41.11,
+      "p95ms": 89.33,
+      "p99ms": 164.07,
+      "maxMs": 469.29,
+      "failures": [],
+      "observations": [
+        {
+          "seconds": 60,
+          "requests": 1200,
+          "p95ms": 224.5,
+          "errors": 0
+        },
+        {
+          "seconds": 120,
+          "requests": 2400,
+          "p95ms": 161.27,
+          "errors": 0
+        },
+        {
+          "seconds": 180,
+          "requests": 3600,
+          "p95ms": 145.23,
+          "errors": 0
+        },
+        {
+          "seconds": 240,
+          "requests": 4800,
+          "p95ms": 146.1,
+          "errors": 0
+        },
+        {
+          "seconds": 300,
+          "requests": 6000,
+          "p95ms": 142.63,
+          "errors": 0
+        },
+        {
+          "seconds": 360,
+          "requests": 7200,
+          "p95ms": 140.27,
+          "errors": 0
+        },
+        {
+          "seconds": 420,
+          "requests": 8400,
+          "p95ms": 134.45,
+          "errors": 0
+        },
+        {
+          "seconds": 480,
+          "requests": 9600,
+          "p95ms": 128.33,
+          "errors": 0
+        },
+        {
+          "seconds": 540,
+          "requests": 10800,
+          "p95ms": 122.49,
+          "errors": 0
+        },
+        {
+          "seconds": 600,
+          "requests": 12000,
+          "p95ms": 117.89,
+          "errors": 0
+        },
+        {
+          "seconds": 660,
+          "requests": 13200,
+          "p95ms": 111.99,
+          "errors": 0
+        },
+        {
+          "seconds": 720,
+          "requests": 14400,
+          "p95ms": 107.88,
+          "errors": 0
+        },
+        {
+          "seconds": 780,
+          "requests": 15600,
+          "p95ms": 104.0,
+          "errors": 0
+        },
+        {
+          "seconds": 840,
+          "requests": 16800,
+          "p95ms": 100.94,
+          "errors": 0
+        },
+        {
+          "seconds": 900,
+          "requests": 18000,
+          "p95ms": 98.49,
+          "errors": 0
+        },
+        {
+          "seconds": 960,
+          "requests": 19200,
+          "p95ms": 97.08,
+          "errors": 0
+        },
+        {
+          "seconds": 1020,
+          "requests": 20400,
+          "p95ms": 94.91,
+          "errors": 0
+        },
+        {
+          "seconds": 1080,
+          "requests": 21600,
+          "p95ms": 92.84,
+          "errors": 0
+        },
+        {
+          "seconds": 1140,
+          "requests": 22800,
+          "p95ms": 91.44,
+          "errors": 0
+        },
+        {
+          "seconds": 1200,
+          "requests": 24000,
+          "p95ms": 89.33,
+          "errors": 0
+        }
+      ]
+    }
+  ]
+}

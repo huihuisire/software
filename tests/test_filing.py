@@ -334,3 +334,39 @@ def test_recheck_the_actual_issued_file_at_release_even_if_comparison_was_positi
         t.execute("UPDATE results SET blob_id=? WHERE request_id=?", (bad, rid))
     api.release(rid, status=409)
     assert "results" not in api.get("/me/requests/" + rid)
+
+
+@pytest.mark.parametrize("service", ["software", "works"])
+def test_new_catalogue_cannot_silently_remove_filing_checks(api, monkeypatch, service):
+    from services.references import EDITIONS
+
+    # Simulate an approved editorial change, without adding a real edition.
+    edition = "test-next"
+    monkeypatch.setitem(BOOK, "version", edition)
+    key = BOOK["profiles"][service][0]
+    monkeypatch.setitem(BOOK["sources"][key], "note", "仅在本次测试中更改说明")
+    reference = snapshot(service)
+    with pytest.raises(Review, match="文档依据"):
+        stamp(service, {"reference": reference})
+    monkeypatch.setitem(EDITIONS, edition, {service: reference["digest"]})
+
+    fields, files = (SOFT, SOFT_FILES) if service == "software" else work("小说")
+    rid = request(api, service, fields, files)
+    row = api.get("/ops/requests/" + rid, "复核")
+    assert row["state"] == "case"
+    proof = row["runs"][0]["evidence"]
+    assert proof["reference"]["version"] == edition
+    assert proof["filing"]["name"] == "内部填表对照.txt"
+    assert proof["packetDigest"]
+    assert "filing" not in api.get("/me/requests/" + rid)
+
+    # Even this approved new version cannot record a receipt after losing its packet.
+    with api.db.tx() as t:
+        rec = t.one("SELECT * FROM runs WHERE request_id=?", rid)
+        stored = json.loads(reveal(t.cfg, rec["id"], rec["evidence"]))
+        stored.pop("packetDigest")
+        t.execute(
+            "UPDATE runs SET evidence=? WHERE id=?",
+            (protect_json(t.cfg, rec["id"], stored), rec["id"]),
+        )
+    emit(api, rid, "submitted", status=409)

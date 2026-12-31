@@ -167,7 +167,7 @@ def report(sources, targets, observations):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="核对本地依据、离线索引与 PDF。默认不联网。")
     parser.add_argument(
-        "--online", action="store_true", help="另用独立无窗口浏览器复读原始网页及已列案例附件"
+        "--online", action="store_true", help="另用独立无窗口浏览器重新读取原始网页及已列案例附件"
     )
     parser.add_argument(
         "--only", choices=list(BOOK["sources"]), action="append", help="限定联网条目，可重复"
@@ -195,7 +195,9 @@ def main(argv=None):
     path = ROOT / "output/reference-check.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", "utf8")
-    print(f"复读 {len(selected)} 项，待核 {len(summary['review'])} 项。报告见 {path.relative_to(ROOT)}")
+    print(
+        f"已检查 {len(selected)} 项，待核 {len(summary['review'])} 项。报告见 {path.relative_to(ROOT)}"
+    )
     if summary["review"]:
         raise SystemExit(1)
 

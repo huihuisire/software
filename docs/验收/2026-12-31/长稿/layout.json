@@ -1,0 +1,806 @@
+{
+  "source": "a052c4e58e883022",
+  "scope": "按公开仓库 services/api 下 15 个 Python 文件的路径顺序提取原始行，包括空行。此样本只演示内部核对稿的排版与页序，模块源码不构成完整软件项目或可直接提交的申请材料。没有办理过真实登记。",
+  "profile": "a4-demo-2",
+  "order": [
+    {
+      "path": "services/api/__init__.py",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "first": 1,
+      "last": 1
+    },
+    {
+      "path": "services/api/app.py",
+      "sha256": "23e1f99b484135eaf5cb4380ffe37d06e49d46e89800baebaafb63c5acee1db5",
+      "first": 2,
+      "last": 158
+    },
+    {
+      "path": "services/api/auth.py",
+      "sha256": "c57655c087d2e0faa92d76b89508c5619afcd04b577dfc06887ab218b773959a",
+      "first": 159,
+      "last": 350
+    },
+    {
+      "path": "services/api/campaigns.py",
+      "sha256": "024684f016b0afaae4b19bde7b965cbd00f216d96ca735296b6b771b5a15af91",
+      "first": 351,
+      "last": 628
+    },
+    {
+      "path": "services/api/commerce.py",
+      "sha256": "88544bdbfc80ad22ea421c237aa8a64b384424293a12697becbeaff24063d665",
+      "first": 629,
+      "last": 742
+    },
+    {
+      "path": "services/api/demo.py",
+      "sha256": "306858a890326fe89eb6c09c39920a4a3770d28e335d34c57d329e8730489cd9",
+      "first": 743,
+      "last": 826
+    },
+    {
+      "path": "services/api/facts.py",
+      "sha256": "4dd53ebb10938d436f01a83424f77e7c77dea941c077f4def516ba17e0d96b60",
+      "first": 827,
+      "last": 885
+    },
+    {
+      "path": "services/api/files.py",
+      "sha256": "2234833ee4edf20326967dd9048cc1addbc35a19242c791d903254dcd9c829fd",
+      "first": 886,
+      "last": 1111
+    },
+    {
+      "path": "services/api/growth.py",
+      "sha256": "d90cf745b00878afdc69f6e3dad4a8079aae9987b01ce4731798bb41296562bb",
+      "first": 1112,
+      "last": 1409
+    },
+    {
+      "path": "services/api/markets.py",
+      "sha256": "72ad66b55909aead246366543cabb0b9bea57f80edbb8d3e40e31f13e878ca4e",
+      "first": 1410,
+      "last": 1557
+    },
+    {
+      "path": "services/api/operations.py",
+      "sha256": "b3368cab1896a0a222ec79a69f822056cbbc92d12a4d45cab1b5f37bee2345ec",
+      "first": 1558,
+      "last": 2054
+    },
+    {
+      "path": "services/api/registration.py",
+      "sha256": "5e8d92f498389f993075615d5a3ad0d9431da48c99c40697902dd727435c8031",
+      "first": 2055,
+      "last": 2405
+    },
+    {
+      "path": "services/api/reporting.py",
+      "sha256": "a2721b4463b659b6642d64980646deb3047dae2333f820bcf6b12d171bc09c09",
+      "first": 2406,
+      "last": 2593
+    },
+    {
+      "path": "services/api/requests.py",
+      "sha256": "e3476b98996d76cd13198e7572a1f935efa244731ed15e2bf85caf57c89685fa",
+      "first": 2594,
+      "last": 3027
+    },
+    {
+      "path": "services/api/trade.py",
+      "sha256": "71cfa90823a51d0f0971ae5629ed1e646a39ce3df54de5496d2d6269b4282821",
+      "first": 3028,
+      "last": 3517
+    }
+  ],
+  "doc": {
+    "name": "程序/核对稿.pdf",
+    "kind": "程序",
+    "lines": 3517,
+    "perPage": 50,
+    "total": 71,
+    "selected": 60,
+    "ranges": [
+      [
+        1,
+        30
+      ],
+      [
+        42,
+        71
+      ]
+    ],
+    "digest": "1200cc75eb58d25c0e89f8ff232cfab6c285744e0b323c02c9754ed8e81d65a9",
+    "attention": [
+      {
+        "page": 1,
+        "lines": 50,
+        "nonempty": 43
+      },
+      {
+        "page": 2,
+        "lines": 50,
+        "nonempty": 45
+      },
+      {
+        "page": 3,
+        "lines": 50,
+        "nonempty": 43
+      },
+      {
+        "page": 4,
+        "lines": 50,
+        "nonempty": 37
+      },
+      {
+        "page": 5,
+        "lines": 50,
+        "nonempty": 39
+      },
+      {
+        "page": 6,
+        "lines": 50,
+        "nonempty": 46
+      },
+      {
+        "page": 7,
+        "lines": 50,
+        "nonempty": 36
+      },
+      {
+        "page": 8,
+        "lines": 50,
+        "nonempty": 35
+      },
+      {
+        "page": 9,
+        "lines": 50,
+        "nonempty": 42
+      },
+      {
+        "page": 10,
+        "lines": 50,
+        "nonempty": 46
+      },
+      {
+        "page": 11,
+        "lines": 50,
+        "nonempty": 40
+      },
+      {
+        "page": 13,
+        "lines": 50,
+        "nonempty": 36
+      },
+      {
+        "page": 14,
+        "lines": 50,
+        "nonempty": 48
+      },
+      {
+        "page": 15,
+        "lines": 50,
+        "nonempty": 44
+      },
+      {
+        "page": 16,
+        "lines": 50,
+        "nonempty": 41
+      },
+      {
+        "page": 17,
+        "lines": 50,
+        "nonempty": 42
+      },
+      {
+        "page": 18,
+        "lines": 50,
+        "nonempty": 45
+      },
+      {
+        "page": 19,
+        "lines": 50,
+        "nonempty": 42
+      },
+      {
+        "page": 20,
+        "lines": 50,
+        "nonempty": 46
+      },
+      {
+        "page": 21,
+        "lines": 50,
+        "nonempty": 46
+      },
+      {
+        "page": 22,
+        "lines": 50,
+        "nonempty": 44
+      },
+      {
+        "page": 23,
+        "lines": 50,
+        "nonempty": 42
+      },
+      {
+        "page": 24,
+        "lines": 50,
+        "nonempty": 40
+      },
+      {
+        "page": 25,
+        "lines": 50,
+        "nonempty": 44
+      },
+      {
+        "page": 26,
+        "lines": 50,
+        "nonempty": 46
+      },
+      {
+        "page": 28,
+        "lines": 50,
+        "nonempty": 42
+      },
+      {
+        "page": 29,
+        "lines": 50,
+        "nonempty": 45
+      },
+      {
+        "page": 30,
+        "lines": 50,
+        "nonempty": 46
+      },
+      {
+        "page": 42,
+        "lines": 50,
+        "nonempty": 44
+      },
+      {
+        "page": 43,
+        "lines": 50,
+        "nonempty": 44
+      },
+      {
+        "page": 47,
+        "lines": 50,
+        "nonempty": 46
+      },
+      {
+        "page": 48,
+        "lines": 50,
+        "nonempty": 44
+      },
+      {
+        "page": 49,
+        "lines": 50,
+        "nonempty": 38
+      },
+      {
+        "page": 52,
+        "lines": 50,
+        "nonempty": 44
+      },
+      {
+        "page": 53,
+        "lines": 50,
+        "nonempty": 46
+      },
+      {
+        "page": 54,
+        "lines": 50,
+        "nonempty": 48
+      },
+      {
+        "page": 55,
+        "lines": 50,
+        "nonempty": 40
+      },
+      {
+        "page": 56,
+        "lines": 50,
+        "nonempty": 48
+      },
+      {
+        "page": 57,
+        "lines": 50,
+        "nonempty": 49
+      },
+      {
+        "page": 58,
+        "lines": 50,
+        "nonempty": 42
+      },
+      {
+        "page": 59,
+        "lines": 50,
+        "nonempty": 46
+      },
+      {
+        "page": 60,
+        "lines": 50,
+        "nonempty": 48
+      },
+      {
+        "page": 61,
+        "lines": 50,
+        "nonempty": 42
+      },
+      {
+        "page": 62,
+        "lines": 50,
+        "nonempty": 41
+      },
+      {
+        "page": 63,
+        "lines": 50,
+        "nonempty": 42
+      },
+      {
+        "page": 64,
+        "lines": 50,
+        "nonempty": 48
+      },
+      {
+        "page": 67,
+        "lines": 50,
+        "nonempty": 40
+      },
+      {
+        "page": 68,
+        "lines": 50,
+        "nonempty": 44
+      },
+      {
+        "page": 69,
+        "lines": 50,
+        "nonempty": 46
+      },
+      {
+        "page": 70,
+        "lines": 50,
+        "nonempty": 42
+      },
+      {
+        "page": 71,
+        "lines": 17,
+        "nonempty": 17
+      }
+    ]
+  },
+  "pages": [
+    {
+      "page": 1,
+      "from": 1,
+      "to": 50,
+      "nonBlank": 43,
+      "sha256": "96d965be2e234308c4652b6b5c6d31b2bbe2e6769c322d4269d25426fb1e6137"
+    },
+    {
+      "page": 2,
+      "from": 51,
+      "to": 100,
+      "nonBlank": 45,
+      "sha256": "4bf5b3c48093dbe2be0ba52e0de45c255dc8bf6455e61a2b7b496b8ecccbaf4e"
+    },
+    {
+      "page": 3,
+      "from": 101,
+      "to": 150,
+      "nonBlank": 43,
+      "sha256": "bc91e0295da0ad83c11f132dfc2c0f7fbc77fa42557c3561447347c0d0dd330e"
+    },
+    {
+      "page": 4,
+      "from": 151,
+      "to": 200,
+      "nonBlank": 37,
+      "sha256": "e9eca82d83209acfbb6300156353cfa746919521cc2e2821b687352db01344f2"
+    },
+    {
+      "page": 5,
+      "from": 201,
+      "to": 250,
+      "nonBlank": 39,
+      "sha256": "ab720fb4714f041f4aa9152e340114c3a64229e29eeb6541d92cc0cbeed5dbaf"
+    },
+    {
+      "page": 6,
+      "from": 251,
+      "to": 300,
+      "nonBlank": 46,
+      "sha256": "6caf1e94c9be03f8688e06e39660ad1e55f877644bc6645ecbc1a0caaf78ed3d"
+    },
+    {
+      "page": 7,
+      "from": 301,
+      "to": 350,
+      "nonBlank": 36,
+      "sha256": "ebc0434459ffdb18befc41efa58cc85049409e775ae0d7d797491766c8e8ea37"
+    },
+    {
+      "page": 8,
+      "from": 351,
+      "to": 400,
+      "nonBlank": 35,
+      "sha256": "e0aef8ed70a6bc4c08e0ab229feb5bc754ee2182c88bf2c4e4f7bf303eee6be5"
+    },
+    {
+      "page": 9,
+      "from": 401,
+      "to": 450,
+      "nonBlank": 42,
+      "sha256": "188e4d4e79c26f2cd30ff9f460fbb94b83e76ceaa7bbb29d9329cb20e19e9f47"
+    },
+    {
+      "page": 10,
+      "from": 451,
+      "to": 500,
+      "nonBlank": 46,
+      "sha256": "e61980eee0e7a73fb818cac3eb74c19e94b3ce3a8245cafc57de238b84256546"
+    },
+    {
+      "page": 11,
+      "from": 501,
+      "to": 550,
+      "nonBlank": 40,
+      "sha256": "ed2f2aff2567f25c1992bda539050ea122cd132b980c234117a46fec5106f73d"
+    },
+    {
+      "page": 12,
+      "from": 551,
+      "to": 600,
+      "nonBlank": 50,
+      "sha256": "7900df372addfbdfe3034d8c607a35b94a2816f4f521e46f75380bb6a2ef4dc9"
+    },
+    {
+      "page": 13,
+      "from": 601,
+      "to": 650,
+      "nonBlank": 36,
+      "sha256": "8acbc3cd8c65b12827f0e24e440b6df8c3f840c5c239cdfdda8ddfd7364844a7"
+    },
+    {
+      "page": 14,
+      "from": 651,
+      "to": 700,
+      "nonBlank": 48,
+      "sha256": "24c512063e68362e70433a4ee3001a8ce6a316f11dd9da0282486268a619b7bd"
+    },
+    {
+      "page": 15,
+      "from": 701,
+      "to": 750,
+      "nonBlank": 44,
+      "sha256": "c732187c57ddb032d304454f067c7099d9cb9b4a11a8f34862bfeffd238990cd"
+    },
+    {
+      "page": 16,
+      "from": 751,
+      "to": 800,
+      "nonBlank": 41,
+      "sha256": "61cc11737a4a8d27d5e4db7f8a9d475e51fde0530cccf9ed05cd70f3b0fe4003"
+    },
+    {
+      "page": 17,
+      "from": 801,
+      "to": 850,
+      "nonBlank": 42,
+      "sha256": "51de26e515cbd0c5e7448d47829b68646a2389cca9e1d6133c2068036f90c91a"
+    },
+    {
+      "page": 18,
+      "from": 851,
+      "to": 900,
+      "nonBlank": 45,
+      "sha256": "a88158d3f79c891550aecf1b6a3114dd6fa9adff30e9c7a3002ca30ef6deb88a"
+    },
+    {
+      "page": 19,
+      "from": 901,
+      "to": 950,
+      "nonBlank": 42,
+      "sha256": "5116351b042a060edab01bfcb65d61296fa945e51040cf8bc7c6cc4e1bf64e93"
+    },
+    {
+      "page": 20,
+      "from": 951,
+      "to": 1000,
+      "nonBlank": 46,
+      "sha256": "1294b55deb9ddb5b4d98dc4dbb9f3f87253f408e5ff1e13a2a4e05ef80e390ce"
+    },
+    {
+      "page": 21,
+      "from": 1001,
+      "to": 1050,
+      "nonBlank": 46,
+      "sha256": "7f504a7d0149a805a465df7584825c04b211fa1b876ac3ed41e40440f9eef634"
+    },
+    {
+      "page": 22,
+      "from": 1051,
+      "to": 1100,
+      "nonBlank": 44,
+      "sha256": "51d072d8738319ed65e58511c3538e1da2a12079ae6fbd8899a9e37290a92a25"
+    },
+    {
+      "page": 23,
+      "from": 1101,
+      "to": 1150,
+      "nonBlank": 42,
+      "sha256": "8822bab7c2a2222114fe7b2e8118a59c1e0c8b789cf9dba0884c535a3abf2e3e"
+    },
+    {
+      "page": 24,
+      "from": 1151,
+      "to": 1200,
+      "nonBlank": 40,
+      "sha256": "6c6a2f9f977c6cef9e60cfb9ee2b930043d24f0d4b866f7d247cae4c1b6054f1"
+    },
+    {
+      "page": 25,
+      "from": 1201,
+      "to": 1250,
+      "nonBlank": 44,
+      "sha256": "fd6d52962a8321f1afb663cfd1fd16e627355d2fda70b54949bf675f1bd94e2c"
+    },
+    {
+      "page": 26,
+      "from": 1251,
+      "to": 1300,
+      "nonBlank": 46,
+      "sha256": "b69e0c8d7318d3f29ce445ea7a71ee78d3f5315e24200b81a91efd1ab43e42e1"
+    },
+    {
+      "page": 27,
+      "from": 1301,
+      "to": 1350,
+      "nonBlank": 50,
+      "sha256": "33982d7dc70a5c6de7bff44fad3abae9589ad5c15254c73df43101c074458185"
+    },
+    {
+      "page": 28,
+      "from": 1351,
+      "to": 1400,
+      "nonBlank": 42,
+      "sha256": "4d0c3c812885aadbf8d67598c4c8b8e3670febd53d8848cbd6a50aa87051d6d8"
+    },
+    {
+      "page": 29,
+      "from": 1401,
+      "to": 1450,
+      "nonBlank": 45,
+      "sha256": "5418fe3316d45ace4c5639d6695ea084b748d268cd43e6e2c21d8a994e8452a4"
+    },
+    {
+      "page": 30,
+      "from": 1451,
+      "to": 1500,
+      "nonBlank": 46,
+      "sha256": "03d68be2770a3247a7b3e51ae3f40da51f8c2137a0ad81e66df8c8ac536869fd"
+    },
+    {
+      "page": 42,
+      "from": 2051,
+      "to": 2100,
+      "nonBlank": 44,
+      "sha256": "5b9632fbd672ce69bb9d0bd28ef9a70edaa0e083793144cee328681e5c7902db"
+    },
+    {
+      "page": 43,
+      "from": 2101,
+      "to": 2150,
+      "nonBlank": 44,
+      "sha256": "ae5986f6a1c7c4bd29047d886a0d3a1c406525a62ce486cf0ef6272978fa8de4"
+    },
+    {
+      "page": 44,
+      "from": 2151,
+      "to": 2200,
+      "nonBlank": 50,
+      "sha256": "2da03ad3275b505cb87ef1d2bde7a9393766a95a0c0eb463ec764c14b1f5aeeb"
+    },
+    {
+      "page": 45,
+      "from": 2201,
+      "to": 2250,
+      "nonBlank": 50,
+      "sha256": "9c32ba9d0067ede13f1d1abe8875b2eb7d485d708bfb09efe7dae806e40a3436"
+    },
+    {
+      "page": 46,
+      "from": 2251,
+      "to": 2300,
+      "nonBlank": 50,
+      "sha256": "29c10bdfe0adaf73a366d60974553cafede19ed36edf6031e1d8839840c83d2d"
+    },
+    {
+      "page": 47,
+      "from": 2301,
+      "to": 2350,
+      "nonBlank": 46,
+      "sha256": "9c730b926ea88f622b6f070d97ee84197192df8f656992ebf4a7a416f4aa201a"
+    },
+    {
+      "page": 48,
+      "from": 2351,
+      "to": 2400,
+      "nonBlank": 44,
+      "sha256": "2f2365b247646728b06e592dcff37a5f9c515329d51d3bea96bd702d181cfd84"
+    },
+    {
+      "page": 49,
+      "from": 2401,
+      "to": 2450,
+      "nonBlank": 38,
+      "sha256": "ca334830f59332ed613c3ba70c9940353ef7350af2dcbfc0e2fefeaeecd45cc5"
+    },
+    {
+      "page": 50,
+      "from": 2451,
+      "to": 2500,
+      "nonBlank": 50,
+      "sha256": "3ba1d57095890ac5a189876d957ff3a6fcdf8c81d4c73d9e966da889325edb7c"
+    },
+    {
+      "page": 51,
+      "from": 2501,
+      "to": 2550,
+      "nonBlank": 50,
+      "sha256": "5ef6ddda97eeffa9547d5b19759f0dd381c1719878e0d1f29eda125f9fc80af2"
+    },
+    {
+      "page": 52,
+      "from": 2551,
+      "to": 2600,
+      "nonBlank": 44,
+      "sha256": "f9900c9f9d65d754db93feac823820e9cfcbb87f79482bd4a687a5df894fd7aa"
+    },
+    {
+      "page": 53,
+      "from": 2601,
+      "to": 2650,
+      "nonBlank": 46,
+      "sha256": "f505ae943368aee5e98abace77b5722203c9aceb8dbf5d9bbd7c599c4114c79b"
+    },
+    {
+      "page": 54,
+      "from": 2651,
+      "to": 2700,
+      "nonBlank": 48,
+      "sha256": "2d3022c3c3029555ee5b98b4470a5a52e27fec61fd99f53e5a6a42fd591316f7"
+    },
+    {
+      "page": 55,
+      "from": 2701,
+      "to": 2750,
+      "nonBlank": 40,
+      "sha256": "8569baa621c5e6ec9a84879906471aef5ba08405b0b5cd296766bfd86cd2cb80"
+    },
+    {
+      "page": 56,
+      "from": 2751,
+      "to": 2800,
+      "nonBlank": 48,
+      "sha256": "15592f1d8c036130ca5071fd3d12fb897220d309cbaa9bfba7230b47fa89045c"
+    },
+    {
+      "page": 57,
+      "from": 2801,
+      "to": 2850,
+      "nonBlank": 49,
+      "sha256": "b10f1aa2ac7b699f5625fd90b1d7f83823a8d1e24395831d3e9208fd30882930"
+    },
+    {
+      "page": 58,
+      "from": 2851,
+      "to": 2900,
+      "nonBlank": 42,
+      "sha256": "522c1e0e58ab6091242f2de3c398db4322ad9245226359b36e830733b3b2b835"
+    },
+    {
+      "page": 59,
+      "from": 2901,
+      "to": 2950,
+      "nonBlank": 46,
+      "sha256": "b83579494b03503f64aa13917db7690c3762fefc329704b8e44bbd0c257d1d52"
+    },
+    {
+      "page": 60,
+      "from": 2951,
+      "to": 3000,
+      "nonBlank": 48,
+      "sha256": "0cd09921d92d396da402222457393eb69142c76c87a444b60f5a60f063cc65c1"
+    },
+    {
+      "page": 61,
+      "from": 3001,
+      "to": 3050,
+      "nonBlank": 42,
+      "sha256": "193e366a68f39c27d23c751c578ab7b04a2e4b5d834893a1ebcecb6b911a39d4"
+    },
+    {
+      "page": 62,
+      "from": 3051,
+      "to": 3100,
+      "nonBlank": 41,
+      "sha256": "23bf7744e6e9c13945871d8cd5012c20f36723cc62236b8f06a8fefd80d73f3c"
+    },
+    {
+      "page": 63,
+      "from": 3101,
+      "to": 3150,
+      "nonBlank": 42,
+      "sha256": "c1b3031ec37ad3dd5b58ebaf4ed1a2adefd66de670c1c72b6f8e3a2e3c3681fd"
+    },
+    {
+      "page": 64,
+      "from": 3151,
+      "to": 3200,
+      "nonBlank": 48,
+      "sha256": "13590001c8736d353e2608a1bcf24231f0d9a427cd2c9e5cd34b24719b000435"
+    },
+    {
+      "page": 65,
+      "from": 3201,
+      "to": 3250,
+      "nonBlank": 50,
+      "sha256": "0f107c80e8123e3d8370b8c0f1b740e8a3e74df5ac8598a0d1d02cfb585e0aea"
+    },
+    {
+      "page": 66,
+      "from": 3251,
+      "to": 3300,
+      "nonBlank": 50,
+      "sha256": "b63afca064286c786d84b78b9d8282cfd4edb24130bec19e338a559d5b656eb0"
+    },
+    {
+      "page": 67,
+      "from": 3301,
+      "to": 3350,
+      "nonBlank": 40,
+      "sha256": "d1449511d620d2803ff248481138d62e0bf597bc81edfa4dad0a10dd3769312a"
+    },
+    {
+      "page": 68,
+      "from": 3351,
+      "to": 3400,
+      "nonBlank": 44,
+      "sha256": "52d1c72612cec4f701d474c095d4ce65d3c8b23027924b5895d61ecc4ed4ea05"
+    },
+    {
+      "page": 69,
+      "from": 3401,
+      "to": 3450,
+      "nonBlank": 46,
+      "sha256": "312b3ec565d22832199a69a6cc576aadcd6d9907c44f0a02cb1dc69cc0f5f64e"
+    },
+    {
+      "page": 70,
+      "from": 3451,
+      "to": 3500,
+      "nonBlank": 42,
+      "sha256": "b4f82bcb5e21572731b828b171858adbd5d37effeb4d24e0800ea60c1f98369a"
+    },
+    {
+      "page": 71,
+      "from": 3501,
+      "to": 3517,
+      "nonBlank": 17,
+      "sha256": "3d759ac86efb7446ea3a60c64d5a72c8061cd9a5e14947798a809eac3c5235b8"
+    }
+  ],
+  "inputCommit": "55317c02076cb6fdaf76b2b33dd4c58eec0528ae",
+  "checks": {
+    "pdfium": "A4 版面、标题、行号、正文、连续页码及原页",
+    "pypdf": "页数、链接与表单",
+    "poppler": "逐页独立渲染 60 页并验证非空",
+    "unverified": "真实权属、原始打印分页、提交适用性及机构审核"
+  },
+  "artifacts": {
+    "程序长稿.pdf": "1200cc75eb58d25c0e89f8ff232cfab6c285744e0b323c02c9754ed8e81d65a9",
+    "衔接处.jpg": "4e9171a13bb9a515de95bc3ee578fffb91d7096d63de09314bbccf43e39933d9"
+  }
+}

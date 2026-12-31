@@ -14,7 +14,7 @@ from services.catalog import PREVIOUS_COLLATION, SOFTWARE_COLLATION
 from services.db import pack, sha
 from services.production import filing
 from services.production.types import Job, Missing, Output, Product, Review
-from services.references import FILING_EDITION, stamp
+from services.references import requires_filing, stamp
 from services.security import sensitive
 from services.storage import IMAGE, extension, members
 
@@ -139,7 +139,7 @@ def match(text, fields, required=(), *, agreement=False, proof=False, source=Fal
     return found
 
 
-def check_rights(job):
+def check_rights(job, *, filing_required):
     fields = job.fields
     if fields["ai"] != "未使用" or fields["truthful"] != "可以":
         raise Review("需人工核实实际开发、AI 参与和签署条件")
@@ -150,8 +150,7 @@ def check_rights(job):
     # These labels only identify a text original for collation. A human still checks
     # the legal scope, author signatures and authenticity before a receipt is recorded.
     required = {"rights": ("owner",), "draft": (), "agreement": ("title", "owner", "author")}
-    updated = job.policy.get("reference", {}).get("version") == FILING_EDITION
-    if updated and job.service == "software":
+    if filing_required and job.service == "software":
         if fields["development"] in ("合作开发", "委托开发", "下达任务开发"):
             required["developmentProof"] = ("title", "owner", "development")
         if fields.get("softwareNature") == "修改他人软件":
@@ -169,7 +168,7 @@ def check_rights(job):
                 fields,
                 required[key],
                 agreement=key == "agreement",
-                proof=updated and key != "draft",
+                proof=filing_required and key != "draft",
             )
         elif key in job.files and key != "draft":
             raise Review("非文本权属文件，请人工核对原件与授权")
@@ -196,13 +195,11 @@ def program_lines(job, mapping):
         raise Review("程序缺少名称或版本，请核对原件")
 
 
-def software(job, archive):
+def software(job, archive, *, filing_required):
     profile = job.policy.get("collation")
     if profile not in (None, PREVIOUS_COLLATION, SOFTWARE_COLLATION):
         raise Review("未识别的登记排版规则，请核实原版本")
-    if (profile == SOFTWARE_COLLATION) != (
-        job.policy.get("reference", {}).get("version") == FILING_EDITION
-    ):
+    if (profile == SOFTWARE_COLLATION) != filing_required:
         raise Review("登记排版规则与文档依据版本不一致")
     mapping = []
     program = paginate(program_lines(job, mapping), 50)
@@ -349,7 +346,9 @@ def checklist(job, index):
 
 
 def produce(job: Job):
-    check_rights(job)
+    reference = stamp(job.service, job.policy)
+    filing_required = requires_filing(reference)
+    check_rights(job, filing_required=filing_required)
     index = {
         "rule": job.policy["rule"]["id"],
         "source": "委托人提供，办理前复核原件与授权",
@@ -362,12 +361,15 @@ def produce(job: Job):
     }
     dest = io.BytesIO()
     with ZipFile(dest, "w", ZIP_DEFLATED) as archive:
-        index.update((software if job.service == "software" else works)(job, archive))
+        if job.service == "software":
+            index.update(software(job, archive, filing_required=filing_required))
+        else:
+            index.update(works(job, archive))
         if "collation" in index:
             index["checks"].extend(["原文页序与行号", "核对稿正文回读", "标题版本与版心"])
-        if "reference" in job.policy:
-            index["reference"] = stamp(job.service, job.policy)
-            if index["reference"]["version"] == FILING_EDITION:
+        if reference is not None:
+            index["reference"] = reference
+            if filing_required:
                 index["inputVersion"] = job.version
                 index["filing"] = filing.review(job, index, archive)
             notes = checklist(job, index).encode("utf8")
