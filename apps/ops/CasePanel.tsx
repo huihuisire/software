@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { Feedback } from "../../packages/ui/common";
-import { post, stamp, useAction, useData } from "../../packages/ui/api";
+import {
+  download,
+  post,
+  stamp,
+  useAction,
+  useData,
+} from "../../packages/ui/api";
 import { Approve, Flag, Reason, Reload, type Update } from "./controls";
 import type { CaseRow } from "./Queue";
 
@@ -21,6 +27,77 @@ const labels: Record<string, string> = {
   caseNo: "办件号",
   kind: "事件",
 };
+function Collation({ item, done }: { item: CaseRow; done: Update }) {
+  const artifact = item.files?.find((file) => file.slot === "collation");
+  if (!artifact) return null;
+  const run = item.runs?.find(
+    (r) =>
+      r.version === item.version &&
+      r.state === "succeeded" &&
+      r.evidence?.artifacts.some((f) => f.file === artifact.id),
+  );
+  const copy = run?.evidence?.collation;
+  if (!copy) return null;
+  const available =
+    !!item.authority &&
+    item.state !== "closed" &&
+    artifact.expires > Date.now();
+  return (
+    <section className="collation" aria-labelledby="collation-heading">
+      <div className="between">
+        <h4 id="collation-heading">登记材料核对稿</h4>
+        <span className="tag">输入 v{item.version}</span>
+      </div>
+      <dl>
+        {copy.documents.map((doc) => (
+          <div key={doc.kind}>
+            <dt>
+              {doc.kind}
+              <small>{doc.lines} 行</small>
+            </dt>
+            <dd>
+              <span>
+                选取 <strong>{doc.selected}</strong> / {doc.total} 页
+              </span>
+              <small>
+                {doc.selected === doc.total
+                  ? "全部原页"
+                  : "原页 " +
+                    doc.ranges
+                      .map(([first, last]) =>
+                        first === last ? String(first) : first + "–" + last,
+                      )
+                      .join("、")}{" "}
+                · 每页 {doc.perPage} 行
+              </small>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="small">
+        仅供内部演练核对。包内含 PDF、逐页原文和来源索引。
+      </p>
+      {available ? (
+        <Approve
+          label="下载核对包"
+          subject={item.id + " · 输入 v" + item.version}
+          impact="包内含委托人原始资料，仅限本单复核。下载会记录操作者与原因，使用后请清理。"
+          action={(reason) =>
+            download(
+              "/ops/requests/" + item.id + "/files/" + artifact.id,
+              artifact.name,
+              { reason },
+            )
+          }
+          done={done}
+        />
+      ) : (
+        <small className="muted">当前核对包已不可领取</small>
+      )}
+    </section>
+  );
+}
+
 export function CasePanel({ item, done }: { item: CaseRow; done: Update }) {
   const [caseNo, setNo] = useState(
     item.receipts?.find(
@@ -67,6 +144,7 @@ export function CasePanel({ item, done }: { item: CaseRow; done: Update }) {
   return (
     <section className="case-panel stack">
       <h3>登记办件</h3>
+      {item.service === "software" && <Collation item={item} done={done} />}
       {rule && (
         <div className="small muted">
           {rule.agency}　{rule.version}　有效至 {stamp(rule.valid_until)}

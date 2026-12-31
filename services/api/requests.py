@@ -10,7 +10,15 @@ from services import storage
 from services.api.auth import DB, Customer
 from services.api.files import attach, fields_for, owned, task_options
 from services.api.trade import stage
-from services.catalog import CATALOG, DAY, MARKETS, REGISTRATION, active, validate_fields
+from services.catalog import (
+    CATALOG,
+    DAY,
+    MARKETS,
+    REGISTRATION,
+    SOFTWARE_COLLATION,
+    active,
+    validate_fields,
+)
 from services.db import now, pack, sha, uid
 from services.security import Body, check, protect, protect_json, require, reveal
 
@@ -173,6 +181,8 @@ def snapshot(t, req):
                 409,
             )
             policy["rule"] = rule
+            if svc == "software":
+                policy["collation"] = SOFTWARE_COLLATION
         if svc == "app":
             for channel in policy["markets"]:
                 t.insert(

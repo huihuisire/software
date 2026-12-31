@@ -3,6 +3,7 @@
 import json
 import re
 import time
+from contextlib import closing
 from io import BytesIO
 from zipfile import ZipFile
 
@@ -10,7 +11,9 @@ from playwright.sync_api import expect
 
 from infra import samples
 from infra.browser_case import Portal, advance, claim, login, submit
+from infra.pdf_checks import checked_pdf
 from infra.visual import OUT, WIDTHS, grid, shot
+from services.db import sha
 from services.runner.browser import browser
 
 ART = OUT / "flows"
@@ -150,6 +153,35 @@ def event(ops, name, bad=False):
         expect(ops.get_by_role("combobox", name="办理事件")).to_have_value("")
 
 
+def registration_copies(ops):
+    """Only the fixed software sample may produce documentation screenshots."""
+    box = ops.get_by_role("region", name="登记材料核对稿")
+    expect(box).to_contain_text("123 行")
+    expect(box).to_contain_text("4 行")
+    widths(ops, "collation", False, center=box)
+    with ops.expect_download() as download:
+        approval(ops, "下载核对包", "对照合成样本的页序和文字")
+    assert download.value.suggested_filename == "内部登记核对.zip"
+    images = []
+    with ZipFile(download.value.path()) as z:
+        index = json.loads(z.read("对照索引.json"))
+        assert index["inputVersion"] == 1
+        for i, (kind, pages) in enumerate([("程序", 3), ("文档", 1)]):
+            item = index["collation"]["documents"][i]
+            raw = z.read(item["name"])
+            assert item["kind"] == kind and item["digest"] == sha(raw)
+            words = [["青竹", "V1.0", f"原页 {p} / {pages}"] for p in range(1, pages + 1)]
+            with (
+                checked_pdf(raw, words, kind) as doc,
+                closing(doc[0]) as page,
+                closing(page.render(scale=1.25)) as bitmap,
+            ):
+                path = ART / f"deposit-{i}.png"
+                bitmap.to_pil().save(path)
+                images.append(path)
+    grid(images, ART / "collation.jpg", w=520, h=750, cols=2)
+
+
 def capture_order(
     portal, page, ops, url, service, values, files, *, case=None, missing=False, other=None
 ):
@@ -176,6 +208,7 @@ def capture_order(
     open_order(ops, url, rid)
     if reg:
         if service == "software" and case != "rejected":
+            registration_copies(ops)
             button(ops, "发起待办").click()
             prompt = ops.get_by_role("dialog", name="发起待办")
             prompt.get_by_label("指定事项").select_option("sign")

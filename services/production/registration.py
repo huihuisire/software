@@ -2,32 +2,74 @@
 
 import io
 import re
+from collections import deque
+from itertools import batched
 from pathlib import PurePosixPath
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from docx import Document
+from docx.oxml.ns import qn
 
+from services.catalog import SOFTWARE_COLLATION
 from services.db import pack, sha
 from services.production.types import Job, Missing, Output, Product, Review
 from services.security import sensitive
 from services.storage import IMAGE, extension, members
 
+# Paragraph text cannot reproduce these elements. Keep the original for review.
+COMPLEX_WORD = {
+    qn("w:" + name)
+    for name in (
+        "tbl",
+        "drawing",
+        "pict",
+        "object",
+        "headerReference",
+        "footerReference",
+        "footnoteReference",
+        "endnoteReference",
+        "commentReference",
+        "altChunk",
+        "ins",
+        "del",
+        "moveFrom",
+        "moveTo",
+        "fldSimple",
+        "fldChar",
+        "sdt",
+        "vanish",
+        "numPr",
+        "pageBreakBefore",
+    )
+}
+
+
+def original_lines(text):
+    """Match str.splitlines without allocating a list for every row of a large archive."""
+    start = 0
+    for br in re.finditer(r"\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]", text):
+        yield text[start : br.start()]
+        start = br.end()
+    if start < len(text):
+        yield text[start:]
+
 
 def paginate(lines, per_page):
     """演练版普通交存。仅选择已有行，不补行、不改写。"""
-    if per_page < 1 or not lines:
+    if per_page < 1:
         raise Review("缺少可分页内容")
-    total = (len(lines) + per_page - 1) // per_page
-    indexes = range(total) if total <= 60 else [*range(30), *range(total - 30, total)]
-    return [
-        {
+    first, last = [], deque(maxlen=30)
+    for i, batch in enumerate(batched(lines, per_page)):
+        page = {
             "page": i + 1,
             "from": i * per_page + 1,
-            "to": min((i + 1) * per_page, len(lines)),
-            "text": "\n".join(lines[i * per_page : (i + 1) * per_page]),
+            "to": i * per_page + len(batch),
+            "text": "\n".join(batch),
         }
-        for i in indexes
-    ]
+        (first if i < 30 else last).append(page)
+    if not first:
+        raise Review("缺少可分页内容")
+    return [*first, *last]
 
 
 def match(text, fields, required=()):
@@ -41,9 +83,10 @@ def match(text, fields, required=()):
         "署名": "author",
     }
     found = set()
-    for label, value in re.findall(
-        r"(?m)^\s*(名称|软件全称|标题|版本|权利人|作者|署名)\s*[:：]([^\r\n]*)", text
+    for pair in re.finditer(
+        r"(?m)^[^\S\r\n]*(名称|软件全称|标题|版本|权利人|作者|署名)[^\S\r\n]*[:：]([^\r\n]*)", text
     ):
+        label, value = pair.groups()
         key = names[label]
         found.add(key)
         if key in fields and value.strip() != fields[key]:
@@ -70,41 +113,66 @@ def check_rights(job):
             raise Review("非文本权属文件，请人工核对原件与授权")
 
 
-def software(job, archive):
+def program_lines(job, mapping):
     raw = job.files["program"]
     source = (
         list(members(raw)) if extension(job.names["program"]) == "zip" else [(job.names["program"], raw)]
     )
-    lines = []
-    mapping = []
+    count = 0
     labels = set()
     for name, content in sorted(source, key=lambda x: x[0].casefold()):
         if extension(name) in IMAGE:
             raise Review("程序包含非文本文件，请核对文件范围")
         text = content.decode("utf-8-sig")
         labels.update(match(text, job.fields))
-        begin = len(lines) + 1
-        lines.extend(text.splitlines())
-        mapping.append({"file": name, "digest": sha(content), "from": begin, "to": len(lines)})
+        begin = count + 1
+        for line in original_lines(text):
+            count += 1
+            yield line
+        mapping.append({"file": name, "digest": sha(content), "from": begin, "to": count})
     if not {"title", "version"} <= labels:
         raise Review("程序缺少名称或版本，请核对原件")
+
+
+def software(job, archive):
+    profile = job.policy.get("collation")
+    if profile is not None and profile != SOFTWARE_COLLATION:
+        raise Review("未识别的登记排版规则，请核实原版本")
+    mapping = []
+    program = paginate(program_lines(job, mapping), 50)
     document = job.files["document"]
     if extension(job.names["document"]) == "docx":
         doc = Document(io.BytesIO(document))
         if doc.core_properties.author == "页舟":
             raise Review("不能使用平台生成的说明书进行登记")
-        if doc.tables or doc.inline_shapes:
-            raise Review("原始文档含图表，需人工按原始分页核对")
+        if any(
+            node.tag in COMPLEX_WORD
+            or (node.tag == qn("w:br") and node.get(qn("w:type")) in ("page", "column"))
+            for node in doc.element.body.iter()
+        ):
+            raise Review("原始文档含图表、修订或复杂排版，请人工按原件核对")
         text = "\n".join(p.text for p in doc.paragraphs)
     else:
         text = document.decode("utf-8-sig")
     match(text, job.fields, ("title", "version", "owner"))
-    result = {"sourceIndex": mapping}
-    for key, content, per_page in (("程序", lines, 50), ("文档", text.splitlines(), 30)):
-        pages = paginate(content, per_page)
-        result[key] = [{k: v for k, v in p.items() if k != "text"} for p in pages]
+    result = {"sourceIndex": mapping, "inputVersion": job.version}
+    selections = []
+    for key, pages, per_page in (
+        ("程序", program, 50),
+        ("文档", paginate(original_lines(text), 30), 30),
+    ):
+        selections.append((key, pages[-1]["to"], per_page, pages))
+        result[key] = []
         for page in pages:
-            archive.writestr(f"{key}/{page['page']:04d}.txt", page["text"])
+            data = page["text"].encode("utf8")
+            archive.writestr(f"{key}/{page['page']:04d}.txt", data)
+            result[key].append(
+                {"page": page["page"], "from": page["from"], "to": page["to"], "digest": sha(data)}
+            )
+    if profile:
+        from services.production.collation import print_copies
+
+        result["collation"] = print_copies(job, archive, selections)
     return result
 
 
@@ -173,5 +241,7 @@ def produce(job: Job):
     dest = io.BytesIO()
     with ZipFile(dest, "w", ZIP_DEFLATED) as archive:
         index.update((software if job.service == "software" else works)(job, archive))
+        if "collation" in index:
+            index["checks"].extend(["原文页序与行号", "核对稿正文回读", "标题版本与版心"])
         archive.writestr("对照索引.json", pack(index))
     return Product([], index, [Output("内部登记核对.zip", "collation", dest.getvalue())], steps=5)

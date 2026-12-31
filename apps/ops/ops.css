@@ -608,3 +608,39 @@ button.queue-row:hover {
   color: var(--primary);
   font-weight: 600;
 }
+
+.collation {
+  padding: 16px;
+  background: #f6f8ff;
+  border-radius: var(--control);
+}
+.collation h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+.collation dl {
+  margin-block: 8px;
+}
+.collation dl > div {
+  display: grid;
+  grid-template-columns: minmax(60px, 28%) 1fr;
+  align-items: baseline;
+  gap: 6px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.collation dt {
+  font-weight: 600;
+}
+.collation dl small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+.collation dd strong {
+  font-size: 1.04rem;
+  color: var(--primary);
+}
+.collation > .btn {
+  margin-top: 12px;
+}

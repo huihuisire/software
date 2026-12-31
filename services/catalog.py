@@ -12,6 +12,7 @@ CATALOG = {p["id"]: p for p in json.loads((ROOT / "packages/contracts/catalog.js
 OPERATIONS = CATALOG["manual"]["operations"]
 STAGES = json.loads((ROOT / "packages/contracts/status.json").read_text("utf8"))
 REGISTRATION = {"works", "software"}
+SOFTWARE_COLLATION = "a4-demo-1"
 DAY = 86400000
 MARKETS = {
     "小米演练": {"width": 1080, "height": 1920, "icon": 512, "count": 3, "version": "mi-demo-1"},

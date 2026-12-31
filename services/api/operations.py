@@ -90,6 +90,22 @@ def decode_run(t, row):
     }
 
 
+def current_collation(t, req):
+    """Never fall back to an old packet while a corrected input or retry is in flight."""
+    if req["service"] not in REGISTRATION or not req["authority"] or req["state"] == "closed":
+        return set()
+    run = t.one(
+        """SELECT id,state,evidence FROM runs WHERE request_id=? AND version=? AND channel=''
+           ORDER BY generation DESC LIMIT 1""",
+        req["id"],
+        req["version"],
+    )
+    if not run or run["state"] != "succeeded" or not run["evidence"]:
+        return set()
+    evidence = json.loads(reveal(t.cfg, run["id"], run["evidence"]))
+    return {a["file"] for a in evidence.get("artifacts", [])}
+
+
 def review_token(rows):
     # The approval must refer to the specific files displayed to the reviewer.
     return sha(pack(sorted((r["id"], r["blob_id"], r["kind"], r["name"]) for r in rows)).encode())
@@ -145,6 +161,7 @@ def detail(rid: str, db: DB, actor: QueueUser):
         if snapshot:
             result.update(policy=json.loads(snapshot["policy"]), digest=snapshot["digest"])
             originals = {item["id"] for item in json.loads(snapshot["manifest"]).values()}
+        packets = current_collation(t, req)
         result.update(
             fields=fields if req["submitted"] else {},
             runs=[
@@ -167,7 +184,8 @@ def detail(rid: str, db: DB, actor: QueueUser):
                              AND area!='final' ORDER BY created DESC""",
                     rid,
                 )
-                if b["area"] != "original" or b["id"] in originals
+                if (b["area"] != "original" or b["id"] in originals)
+                and (b["slot"] != "collation" or b["id"] in packets)
             ]
             if req["submitted"]
             else [],
@@ -305,6 +323,8 @@ def inspect_file(rid: str, key: str, body: Reason, db: DB, actor: ReviewUser):
                 "SELECT manifest FROM inputs WHERE request_id=? AND version=?", rid, req["version"]
             )
             require(manifest and json.loads(manifest).get(blob["slot"], {}).get("id") == key)
+        elif blob["slot"] == "collation":
+            require(key in current_collation(t, req))
         data = storage.get(t, rid, key, "original", "staging", "pilot")
         touch(t, req, actor, "复核文件 " + key, body.reason)
         return attachment(data, blob["name"])

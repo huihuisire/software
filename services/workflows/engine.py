@@ -40,7 +40,7 @@ def schedule(t, req, channel="", *, retry=False):
         "template": policy["template"],
         "rule": policy.get("rule", {}).get("id", policy["rules"]),
         "model": policy.get("model", "disabled"),
-        "tool": "local-1",
+        "tool": policy.get("collation", "local-1"),
     }
     t.insert(
         "runs",

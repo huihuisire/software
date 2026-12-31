@@ -41,6 +41,17 @@ interface Artifact {
   expires: number;
 }
 interface Proof {
+  collation?: {
+    profile: string;
+    documents: {
+      kind: string;
+      lines: number;
+      perPage: number;
+      total: number;
+      selected: number;
+      ranges: [number, number][];
+    }[];
+  };
   steps?: {
     index: number;
     title: string;
