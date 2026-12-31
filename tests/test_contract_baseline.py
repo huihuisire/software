@@ -66,6 +66,20 @@ def test_test_report_contains_observation_and_excludes_signatures():
     assert "验收合格" not in opinion
 
 
+def test_compact_evidence_and_its_citation_stay_together_without_linking_every_clause():
+    product = produce(make_job())
+    with ZipFile(io.BytesIO(product.outputs[0].data)) as folder:
+        paragraphs = Document(io.BytesIO(folder.read("07-测试.docx"))).paragraphs
+    run = next(i for i, p in enumerate(paragraphs) if "记录状态" in p.text)
+    end = next(i for i, p in enumerate(paragraphs) if p.text.startswith("测试基线"))
+    assert all(p.paragraph_format.keep_with_next for p in paragraphs[run - 2 : end])
+    assert paragraphs[end].paragraph_format.keep_with_next is False
+    for index, p in enumerate(paragraphs):
+        if "据记录通过" in p.text or "未验证" in p.text:
+            assert paragraphs[index - 1].paragraph_format.keep_with_next
+            assert p.paragraph_format.keep_with_next is False
+
+
 @pytest.mark.parametrize(
     ("patch", "why"),
     [

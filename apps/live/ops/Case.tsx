@@ -56,6 +56,7 @@ interface Detail extends Summary {
   }[];
   candidates: { blob_id: string; name: string; size: number; digest: string }[];
   reviewToken?: string;
+  reviewDownloads: Record<string, number | null>;
   tasks: { id: string; label: string; state: string; due: number }[];
   options: { key: string; label: string }[];
   markets: { channel: string; state: string }[];
@@ -403,6 +404,10 @@ export function Case({
     );
   const service = byId(item.service);
   const ready = item.state === "review";
+  const downloads = item.reviewDownloads ?? {};
+  const required = Object.keys(downloads).length;
+  const remaining = Object.values(downloads).filter((at) => !at).length;
+  const needsDownload = !required || remaining > 0;
   const canAct = !["draft", "closed", "released", "waiting"].includes(
     item.state,
   );
@@ -425,13 +430,12 @@ export function Case({
         key={key}
         disabled={action.busy}
         onClick={() =>
-          action.run(
-            () =>
-              download("/ops/requests/" + rid + "/files/" + key, name, {
-                reason: "逐件核对本单资料与版本",
-              }),
-            "已交给浏览器下载，请打开文件核对。",
-          )
+          action.run(async () => {
+            await download("/ops/requests/" + rid + "/files/" + key, name, {
+              reason: "逐件核对本单资料与版本",
+            });
+            await remote.reload();
+          }, "已交给浏览器下载，请打开文件核对。")
         }
       >
         <span>
@@ -439,6 +443,13 @@ export function Case({
           <small>
             {kb(size)} · SHA-256 {digest.slice(0, 12)}…
           </small>
+          {key in downloads && (
+            <small className={downloads[key] ? "review-done" : "review-todo"}>
+              {downloads[key]
+                ? "本账号已下载　" + stamp(downloads[key])
+                : "待下载核对"}
+            </small>
+          )}
         </span>
         <Download size={18} />
       </button>
@@ -448,7 +459,7 @@ export function Case({
     return (
       <button
         className={"btn " + (featured ? "primary" : "secondary")}
-        disabled={action.busy}
+        disabled={action.busy || (featured && needsDownload)}
         onClick={() => set({ order: item!, verb })}
       >
         {featured && <ClipboardCheck size={17} />}
@@ -562,6 +573,15 @@ export function Case({
               </p>
             )}
             <Feedback {...action} />
+            {(ready || item.state === "case") && (
+              <p className="muted small" role="status">
+                {!required
+                  ? "未找到当前版本的复核文件，请先检查处理记录。"
+                  : remaining
+                    ? `请用本账号下载并核对${ready ? "上方文件" : "下方的登记核对包"}，还差 ${remaining} 件。下载记录 24 小时内有效。`
+                    : "已下载本版所需文件。请打开文件核实内容后再确认。"}
+              </p>
+            )}
             {ready && button("release", true)}
             {item.state === "case" && button("receipts", true)}
             {canAct && (

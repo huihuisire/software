@@ -16,6 +16,22 @@ SECTIONS = {
 }
 
 
+def keep_record(paragraphs):
+    """Keep compact records and their citations together without pinning long evidence to a page."""
+    if (
+        sum(len(p.text) for p in paragraphs) <= 600
+        and sum(1 + p.text.count("\n") for p in paragraphs) <= 14
+    ):
+        for paragraph in paragraphs[:-1]:
+            paragraph.paragraph_format.keep_with_next = True
+        for paragraph in paragraphs:
+            paragraph.paragraph_format.keep_together = True
+    else:
+        paragraphs[0].paragraph_format.keep_with_next = True
+    # Word templates may set this on the Caption style. Never chain adjacent records.
+    paragraphs[-1].paragraph_format.keep_with_next = False
+
+
 def write(job, title, position, source, matrix):
     doc = word_base()
     f = job.fields
@@ -56,11 +72,16 @@ def write(job, title, position, source, matrix):
         line = doc.add_paragraph()
         line.add_run(fact.id + "　").bold = True
         line.add_run(fact.value)
-        doc.add_paragraph(f"出处　{fact.source}　　条款　{'、'.join(fact.clauses)}", "Caption")
+        record = [
+            line,
+            doc.add_paragraph(f"出处　{fact.source}　　条款　{'、'.join(fact.clauses)}", "Caption"),
+        ]
         run = fact.execution
         if run and title == "测试":
-            doc.add_paragraph(
-                f"用例　{run.case}　　{run.type}　　记录状态　{run.status}　　{run.at.isoformat()}"
+            record.append(
+                doc.add_paragraph(
+                    f"用例　{run.case}　　{run.type}　　记录状态　{run.status}　　{run.at.isoformat()}"
+                )
             )
             for label, value in [
                 ("环境", run.environment),
@@ -69,26 +90,30 @@ def write(job, title, position, source, matrix):
                 ("观察", run.observed),
                 ("未决问题", run.issue),
             ]:
-                doc.add_paragraph(label + "　" + (value or "未提供"))
+                record.append(doc.add_paragraph(label + "　" + (value or "未提供")))
             for code, basis in run.against.items():
-                doc.add_paragraph(f"测试基线　{code}　{basis}", "Caption")
+                record.append(doc.add_paragraph(f"测试基线　{code}　{basis}", "Caption"))
+        keep_record(record)
     if title in ("需求", "测试", "验收"):
         doc.add_heading("03　合同条款核对", 1)
         for row in matrix:
             original = row.get("original")
             if original:
-                doc.add_paragraph(
+                previous = doc.add_paragraph(
                     f"{original['basis']}　{row['id']}　{original['requirement']}（已变更）", "Caption"
                 )
+                previous.paragraph_format.keep_with_next = True
             line = doc.add_paragraph()
             line.add_run(f"{row['id']}　{row['type']}　").bold = True
             line.add_run(row["requirement"])
-            doc.add_paragraph(f"{row['basis']}　{row['status']}　{row['source']}", "Caption")
+            citation = doc.add_paragraph(f"{row['basis']}　{row['status']}　{row['source']}", "Caption")
+            keep_record([line, citation])
     if title == "验收":
         doc.add_heading("04　未决事项与签署", 1)
         gaps = [r["id"] for r in matrix if r["status"] != "据记录通过"]
-        doc.add_paragraph(
+        pending = doc.add_paragraph(
             "待核对条款　" + "、".join(gaps) if gaps else "已逐项列出所附运行记录，仍需双方核对。"
         )
+        pending.paragraph_format.keep_with_next = True
         doc.add_paragraph("验收日期、验收组、最终意见及签署由合同双方在正式验收时确认。")
     return doc_bytes(doc)

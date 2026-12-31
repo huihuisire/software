@@ -222,6 +222,14 @@ def detail(rid: str, db: DB, actor: QueueUser):
         )
         if result["candidates"]:
             result["reviewToken"] = review_token(result["candidates"])
+        if not t.cfg.demo:
+            from services.live.receipts import downloads_for_review
+
+            downloaded = downloads_for_review(t, actor.id, rid)
+            required = (
+                packets if req["state"] == "case" else {row["blob_id"] for row in result["candidates"]}
+            )
+            result["reviewDownloads"] = {key: downloaded.get(key) for key in required if key}
         return result
 
 

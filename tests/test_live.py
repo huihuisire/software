@@ -79,6 +79,13 @@ def test_live_entry_and_private_restore(live, tmp_path):
     assert not view["test"] and view["draft"]["fields"]["source"] == "上传截图"
     assert "audit" not in view and "candidates" not in view
     assert http.get("/api/ops/status", headers=staff).json()["sales"] == 0
+    order = http.get("/api/ops/orders", headers=staff).json()[0]
+    assert (
+        http.post(
+            "/api/ops/orders/" + order["id"] + "/refund", json={"reason": "无收款"}, headers=staff
+        ).status_code
+        == 409
+    )
     with db.tx() as t:
         storage.put(t, rid, "original", "sample", "source.txt", "业务原件".encode())
     made = snapshot(db)

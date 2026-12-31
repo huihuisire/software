@@ -306,6 +306,12 @@
 .inspect small {
   font-weight: 450;
 }
+.inspect .review-done {
+  color: #087653;
+}
+.inspect .review-todo {
+  color: #925210;
+}
 .values {
   display: grid;
   gap: 0;

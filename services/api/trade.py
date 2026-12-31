@@ -305,6 +305,7 @@ def cancel(oid: str, body: Reason, actor: Finance, db: DB):
     with db.tx() as t:
         order = t.one("SELECT * FROM orders WHERE id=?", oid)
         require(order)
+        require(t.cfg.demo or order["source"] == "external", "内部自用委托没有外部付款", 409)
         refund(t, order, actor.id, body.reason)
         t.execute(
             """INSERT INTO trade_events(id,shop,child,kind,fingerprint,at,actor)

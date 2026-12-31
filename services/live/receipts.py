@@ -27,18 +27,24 @@ STEPS = {
 }
 
 
-def require_read(t, actor, rid, key):
-    require(
-        t.one(
-            """SELECT b.id FROM blobs b JOIN live_reviews v ON v.blob_id=b.id AND v.request_id=b.request_id
-            AND v.digest=b.digest WHERE b.id=? AND b.request_id=? AND v.account=? AND b.scan='clean'
+def downloads_for_review(t, actor, rid):
+    return {
+        row["id"]: row["at"]
+        for row in t.all(
+            """SELECT b.id,v.at FROM blobs b JOIN live_reviews v ON v.blob_id=b.id AND v.request_id=b.request_id
+            AND v.digest=b.digest WHERE b.request_id=? AND v.account=? AND b.scan='clean'
             AND b.deleted IS NULL AND b.expires>? AND v.at>?""",
-            key,
             rid,
             actor,
             now(),
             now() - DAY,
-        ),
+        )
+    }
+
+
+def require_read(t, actor, rid, key):
+    require(
+        key in downloads_for_review(t, actor, rid),
         "请先下载并核对本次放行的全部文件，复核记录保留 24 小时。",
         409,
     )
