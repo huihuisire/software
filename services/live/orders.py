@@ -1,5 +1,6 @@
 """Issue one entitlement for one externally verified order or an internal commission."""
 
+import re
 import shutil
 from typing import Literal
 
@@ -35,7 +36,7 @@ def commission(body: Commission, db: DB, actor: Admin):
         "请核实来源和实收金额，自用单不记录收入",
     )
     check(
-        not sensitive(body.shop) and not body.child.startswith("YZ-"),
+        not sensitive(body.shop) and not re.fullmatch(r"YZ-[a-zA-Z0-9_-]{32}", body.child),
         "请勿在店铺或单号中填写个人信息或服务码",
     )
     check(
