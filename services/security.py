@@ -37,7 +37,7 @@ class Reason(Body):
 
 def sensitive(text):
     return re.search(
-        r"(?i)(?:YZ-[A-Z0-9_-]{20,}|(?:password|passwd|api[_-]?key|token|secret|密码|密钥)\s*[=:：]\s*\S+|"
+        r"(?i)(?:Y[ZR]-[A-Z0-9_-]{20,}|(?:password|passwd|api[_-]?key|token|secret|密码|密钥)\s*[=:：]\s*\S+|"
         r"BEGIN (?:RSA )?PRIVATE KEY|\b1[3-9]\d{9}\b|(?<![\w.+-])[\w.+-]+@[\w.-]+\.\w+|\b\d{17}[0-9Xx]\b)",
         text,
     )

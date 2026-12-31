@@ -12,12 +12,22 @@ from typing import Literal
 
 import pyotp
 from fastapi import APIRouter, Request
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, StrictBool
 
 from services.api.auth import DB, Admin
 from services.catalog import DAY
 from services.db import now, uid
-from services.security import Body, check, digest, protect, protect_json, require, reveal, throttle
+from services.security import (
+    Body,
+    Reason,
+    check,
+    digest,
+    protect,
+    protect_json,
+    require,
+    reveal,
+    throttle,
+)
 
 router = APIRouter()
 _slots = BoundedSemaphore(2)
@@ -149,6 +159,83 @@ def customer(body: CustomerLogin, request: Request, db: DB):
             rid = t.scalar("SELECT id FROM requests WHERE right_id=? AND owner=?", row["id"], account)
             require(rid, INVALID, 401)
         return {**issue(t, account, "customer", row["epoch"] or 1), "request": rid}
+
+
+class AuthorizeReset(Reason):
+    child: str = Field(pattern=r"^[A-Za-z0-9_-]{3,64}$")
+    verified: StrictBool
+
+
+def recoverable(t, right):
+    return t.one(
+        """SELECT e.owner,e.digest,a.epoch,c.verifier,r.id,o.child
+        FROM rights e JOIN orders o ON o.id=e.order_id
+        JOIN accounts a ON a.id=e.owner JOIN live_credentials c ON c.account=a.id
+        JOIN requests r ON r.right_id=e.id AND r.owner=a.id
+        WHERE e.id=? AND e.state='bound' AND e.digest IS NOT NULL
+        AND o.status IN ('internal','paid') AND o.refunded IS NULL
+        AND a.role='customer' AND a.enabled=1 AND r.state!='closed' AND r.authority=1""",
+        right,
+    )
+
+
+@router.post("/ops/rights/{right}/reset")
+def authorize_reset(right: str, body: AuthorizeReset, db: DB, actor: Admin):
+    check(body.verified, "请先通过原订单确认购买人身份")
+    throttle(db, "reset-approval:" + actor.id, 10, 300)
+    with db.tx() as t:
+        row = recoverable(t, right)
+        require(row and row["child"] == body.child, "请核对原订单或确认该需求仍可办理", 409)
+        # The supplementary code alone cannot log in or redeem an order.
+        value = "YR-" + secrets.token_urlsafe(24)
+        expires = now() + 15 * 60000
+        t.execute(
+            """INSERT INTO live_resets(right_id,digest,expires) VALUES (?,?,?)
+            ON CONFLICT(right_id) DO UPDATE SET digest=excluded.digest,expires=excluded.expires""",
+            (right, digest(db.cfg, "reset", value), expires),
+        )
+        t.audit(row["id"], actor.id, "经原订单核验签发限时重置码", body.reason)
+        return {"code": value, "expires": expires}
+
+
+class ResetPassword(Body):
+    code: str = Field(pattern=r"^YZ-[a-zA-Z0-9_-]{32}$")
+    reset: str = Field(pattern=r"^YR-[a-zA-Z0-9_-]{32}$")
+    password: SecretStr
+
+
+def reset_target(t, claim, token):
+    right = t.scalar(
+        """SELECT r.right_id FROM live_resets r JOIN rights e ON e.id=r.right_id
+        WHERE r.digest=? AND r.expires>? AND e.digest=?""",
+        token,
+        now(),
+        claim,
+    )
+    row = recoverable(t, right) if right else None
+    require(row, "服务码或重置码不正确，或已失效。请联系原店铺核实。", 401)
+    return right, row
+
+
+@router.post("/auth/customer/reset")
+def reset_password(body: ResetPassword, request: Request, db: DB):
+    password = password_of(body)
+    claim = digest(db.cfg, "claim", body.code)
+    token = digest(db.cfg, "reset", body.reset)
+    rate_limit(db, request, "reset:" + claim)
+    with db.tx(False) as t:
+        right, row = reset_target(t, claim, token)
+    check(not verify(password, row["verifier"]), "请设置与原查询密码不同的新密码")
+    encoded = verifier(password)
+    with db.tx() as t:
+        require(reset_target(t, claim, token) == (right, row), INVALID, 401)
+        t.execute("DELETE FROM live_resets WHERE right_id=?", (right,))
+        account = row["owner"]
+        t.execute("UPDATE live_credentials SET verifier=? WHERE account=?", (encoded, account))
+        t.execute("UPDATE accounts SET epoch=epoch+1 WHERE id=?", (account,))
+        t.execute("DELETE FROM sessions WHERE account=?", (account,))
+        t.audit(row["id"], account, "重置本单查询密码并撤销旧会话")
+        return {**issue(t, account, "customer", row["epoch"] + 1), "request": row["id"]}
 
 
 class StaffLogin(Body):

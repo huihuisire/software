@@ -70,6 +70,10 @@ def initialize():
             account TEXT NOT NULL, request_id TEXT NOT NULL, blob_id TEXT NOT NULL,
             digest TEXT NOT NULL, at BIGINT NOT NULL, PRIMARY KEY(account, request_id, blob_id)
         )""")
+        t.execute("""CREATE TABLE IF NOT EXISTS live_resets (
+            right_id TEXT PRIMARY KEY REFERENCES rights(id),
+            digest TEXT UNIQUE NOT NULL, expires BIGINT NOT NULL
+        )""")
         if t.scalar(
             "SELECT COUNT(*) FROM accounts a LEFT JOIN live_credentials c ON c.account=a.id WHERE c.account IS NULL"
         ):

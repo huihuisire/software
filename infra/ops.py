@@ -158,6 +158,8 @@ def restore(source, target, key_path=None, *, live=False):
                 if live:
                     t.execute("DELETE FROM settings WHERE key IN ('worker','snapshotAt')")
                     t.execute("DELETE FROM live_reviews")
+                    if t.scalar("SELECT 1 FROM sqlite_master WHERE type='table' AND name='live_resets'"):
+                        t.execute("DELETE FROM live_resets")
                     t.execute("""UPDATE accounts SET enabled=0,factor=NULL,epoch=epoch+1 WHERE role='admin' AND
                           id IN (SELECT account FROM live_credentials WHERE expires IS NOT NULL)""")
                 t.execute("DELETE FROM sessions")

@@ -48,6 +48,10 @@ const help = [
     "选择「查询进度」，输入原服务码和首次核销时设置的查询密码。页面仅显示这一笔需求，结果就绪后可直接下载。",
   ],
   [
+    "忘记查询密码怎么办？",
+    "请在原订单会话中联系店铺核实身份，拿到有效期为 15 分钟的重置码。选择「查询进度」下方的「忘记查询密码」，用原服务码和重置码设置新密码。店铺无需知道你的查询密码。",
+  ],
+  [
     "提交后还能修改资料吗？",
     "提交前可以保存草稿。提交后需求锁定，如需补充材料或完成本人手续，办理页会列出具体待办。",
   ],
@@ -58,6 +62,8 @@ const help = [
 ];
 function Access() {
   const [activate, mode] = useState(true);
+  const [reset, recover] = useState(false);
+  const setting = activate || reset;
   const [visible, reveal] = useState(false);
   const action = useAction();
   const password = useRef<HTMLInputElement>(null);
@@ -71,15 +77,21 @@ function Access() {
         throw new ApiError(422, "请粘贴店铺发来的完整服务码，包含开头的 YZ-。");
       if (secret.trim() !== secret || new Set(secret).size < 5)
         throw new ApiError(422, "请避免重复字符和首尾空格。");
-      if (activate && values.get("repeat") !== secret) {
+      if (setting && values.get("repeat") !== secret) {
         password.current?.focus();
         throw new ApiError(422, "两次输入的查询密码不一致。");
       }
-      const user = await post<User>("/auth/customer", {
-        code,
-        password: secret,
-        action: activate ? "activate" : "login",
-      });
+      const user = reset
+        ? await post<User>("/auth/customer/reset", {
+            code,
+            reset: String(values.get("reset")).trim(),
+            password: secret,
+          })
+        : await post<User>("/auth/customer", {
+            code,
+            password: secret,
+            action: activate ? "activate" : "login",
+          });
       setSession(user);
       window.scrollTo(0, 0);
     });
@@ -95,6 +107,7 @@ function Access() {
             disabled={action.busy}
             onClick={() => {
               mode(i === 0);
+              recover(false);
               reveal(false);
               action.setError("");
             }}
@@ -104,6 +117,11 @@ function Access() {
         ))}
       </div>
       <form onSubmit={enter}>
+        {reset && (
+          <p className="reset-guide enter">
+            在原订单会话中向店铺申请重置码。重置后本单的其他设备将退出，办理进度和结果不受影响。
+          </p>
+        )}
         <label>
           服务码
           <span className="field-wrap">
@@ -119,21 +137,39 @@ function Access() {
             />
           </span>
         </label>
+        {reset && (
+          <label className="enter">
+            限时重置码
+            <span className="field-wrap">
+              <BadgeCheck size={19} />
+              <input
+                name="reset"
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                maxLength={80}
+                required
+                placeholder="粘贴以 YR- 开头的重置码"
+              />
+            </span>
+          </label>
+        )}
         <label>
-          {activate ? "设置查询密码" : "查询密码"}
+          {reset ? "设置新查询密码" : activate ? "设置查询密码" : "查询密码"}
           <span className="field-wrap">
             <KeyRound size={19} />
             <input
+              key={reset ? "reset" : activate ? "first" : "query"}
               name="password"
               ref={password}
               required
               type={visible ? "text" : "password"}
               placeholder={
-                activate ? "至少 10 位，请妥善保管" : "输入核销时设置的密码"
+                setting ? "至少 10 位，请妥善保管" : "输入本单查询密码"
               }
               minLength={10}
               maxLength={128}
-              autoComplete={activate ? "new-password" : "current-password"}
+              autoComplete={setting ? "new-password" : "current-password"}
             />
             <button
               type="button"
@@ -145,7 +181,7 @@ function Access() {
             </button>
           </span>
         </label>
-        {activate && (
+        {setting && (
           <label className="enter">
             再次输入密码
             <span className="field-wrap">
@@ -169,17 +205,35 @@ function Access() {
         >
           {action.busy
             ? "正在验证…"
-            : activate
-              ? "核销并填写需求"
-              : "查看我的需求"}
+            : reset
+              ? "重置密码并查看本单"
+              : activate
+                ? "核销并填写需求"
+                : "查看我的需求"}
           <ArrowRight size={19} />
         </button>
       </form>
+      {!activate && (
+        <button
+          type="button"
+          className="link reset-link"
+          disabled={action.busy}
+          onClick={() => {
+            recover(!reset);
+            reveal(false);
+            action.setError("");
+          }}
+        >
+          {reset ? "返回密码查询" : "忘记查询密码"}
+        </button>
+      )}
       <p className="login-caption">
         <ShieldCheck size={16} />{" "}
         {activate
           ? "核销后请保留服务码和密码，用于查询和领取。"
-          : "仅可查看本服务码对应的办理记录。"}
+          : reset
+            ? "重置码 15 分钟内有效，仅能使用一次。"
+            : "仅可查看本服务码对应的办理记录。"}
       </p>
     </section>
   );

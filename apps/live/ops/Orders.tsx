@@ -27,27 +27,40 @@ interface Order {
   amount: number;
   request_id: string | null;
   stage: string;
+  can_reset: number;
 }
 type Issued = { code: string; expires?: number };
 function Reveal({ result, close }: { result: Issued; close: () => void }) {
   const action = useAction();
+  const reset = result.code.startsWith("YR-");
+  const kind = reset ? "重置码" : "服务码";
   return (
-    <Modal close={close} title="服务码已生成">
+    <Modal close={close} title={kind + "已生成"}>
       <div className="stack">
         <p>明文只显示这一次。请在原订单会话中交给购买人，切勿发至公共渠道。</p>
         <code className="issued-code">{result.code}</code>
-        {result.expires && <small>请在 {stamp(result.expires)} 前核销。</small>}
+        {reset && (
+          <p>
+            请购买人在「查询进度 → 忘记查询密码」中配合原服务码使用。15
+            分钟内有效，重新签发会使上一枚重置码失效。
+          </p>
+        )}
+        {result.expires && (
+          <small>
+            请在 {stamp(result.expires)} 前{reset ? "使用" : "核销"}。
+          </small>
+        )}
         <Feedback {...action} />
         <button
           className="btn primary"
           onClick={() =>
             action.run(
               () => navigator.clipboard.writeText(result.code),
-              "服务码已复制，请核对接收人。",
+              kind + "已复制，请核对接收人。",
             )
           }
         >
-          {action.notice ? <Check size={18} /> : <Copy size={18} />}复制服务码
+          {action.notice ? <Check size={18} /> : <Copy size={18} />}复制{kind}
         </button>
         <button className="btn secondary" onClick={close}>
           已保存，关闭
@@ -195,7 +208,7 @@ export function Orders({
   const [result, reveal] = useState<Issued>();
   const [choice, choose] = useState<{
     item: Order;
-    action: "reissue" | "void" | "refund";
+    action: "reissue" | "void" | "refund" | "reset";
   }>();
   const action = useAction();
   const data = list.data?.filter((o) =>
@@ -215,6 +228,7 @@ export function Orders({
     reissue: "重新发码",
     void: "作废服务码",
     refund: "登记已退款",
+    reset: "签发重置码",
   };
   return (
     <section className="stack enter">
@@ -273,19 +287,24 @@ export function Orders({
                   {stages[o.stage]} ›
                 </button>
               )}
-              {(["reissue", "void", "refund"] as const).map((a) => {
+              {(["reissue", "void", "reset", "refund"] as const).map((a) => {
                 if (
-                  a === "refund"
-                    ? o.source !== "external" || o.status === "refunded"
-                    : a === "void"
-                      ? o.state !== "available"
-                      : !["available", "void"].includes(o.state)
+                  a === "reset"
+                    ? !o.can_reset
+                    : a === "refund"
+                      ? o.source !== "external" || o.status === "refunded"
+                      : a === "void"
+                        ? o.state !== "available"
+                        : !["available", "void"].includes(o.state)
                 )
                   return null;
                 return (
                   <button
                     key={a}
-                    className={"link " + (a === "reissue" ? "" : "danger-text")}
+                    className={
+                      "link " +
+                      (a === "reissue" || a === "reset" ? "" : "danger-text")
+                    }
                     onClick={() => {
                       action.setError("");
                       choose({ item: o, action: a });
@@ -311,7 +330,8 @@ export function Orders({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              const reason = new FormData(e.currentTarget).get("reason");
+              const fields = new FormData(e.currentTarget);
+              const reason = fields.get("reason");
               action.run(async () => {
                 const target =
                   choice.action === "refund"
@@ -319,7 +339,13 @@ export function Orders({
                     : "rights/" + choice.item.right_id;
                 const res = await post<Issued>(
                   "/ops/" + target + "/" + choice.action,
-                  { reason },
+                  choice.action === "reset"
+                    ? {
+                        reason,
+                        child: fields.get("child"),
+                        verified: fields.has("verified"),
+                      }
+                    : { reason },
                 );
                 refresh(res.code ? res : undefined);
               });
@@ -331,8 +357,28 @@ export function Orders({
             <p>
               {choice.action === "refund"
                 ? "仅在已从原平台退款后登记。将停止办理并关闭领取，本操作不会发起退款。"
-                : "原服务码将立即失效。请先核对购买人和订单信息。"}
+                : choice.action === "reset"
+                  ? "请先在原订单会话核对购买人。仅限本人忘记查询密码时使用，不要向客户索取原密码或验证码。"
+                  : "原服务码将立即失效。请先核对购买人和订单信息。"}
             </p>
+            {choice.action === "reset" && (
+              <>
+                <label>
+                  重新输入原订单编号
+                  <input
+                    name="child"
+                    required
+                    maxLength={64}
+                    autoComplete="off"
+                    placeholder="核对上方店铺与编号"
+                  />
+                </label>
+                <label className="check">
+                  <input type="checkbox" name="verified" required />
+                  已通过原订单核实购买人，仅在原会话中交付。
+                </label>
+              </>
+            )}
             <label>
               操作原因
               <input name="reason" minLength={2} maxLength={160} required />

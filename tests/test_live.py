@@ -113,3 +113,57 @@ def test_live_settings_fail_closed(live, monkeypatch):
     monkeypatch.setenv("YEZHOU_MODE", "demo")
     with pytest.raises(RuntimeError, match="生产配置"):
         LiveSettings()
+
+
+def test_reset_preserves_one_order_and_closes_other_sessions(live):
+    db, http, staff = live
+    number = "RESET-102"
+    code = commission(http, staff, number)
+    credentials = {"code": code, "password": secrets.token_urlsafe(20), "action": "activate"}
+    session = http.post("/api/auth/customer", json=credentials).json()
+    original = {"Authorization": "Bearer " + session["token"]}
+    order = http.get("/api/ops/orders", headers=staff).json()[0]
+    assert order["can_reset"] and session["request"] == order["request_id"]
+    path = "/api/ops/rights/" + order["right_id"] + "/reset"
+    params = {"child": number, "verified": True, "reason": "原订单本人找回"}
+    assert http.post(path, headers=staff, json={**params, "verified": False}).status_code == 422
+    assert http.post(path, headers=staff, json={**params, "child": "OTHER"}).status_code == 409
+    first = http.post(path, headers=staff, json=params).json()["code"]
+    current = http.post(path, headers=staff, json=params).json()["code"]
+    assert current.startswith("YR-") and first != current
+    reset = "/api/auth/customer/reset"
+    data = {"password": secrets.token_urlsafe(20), "code": code, "reset": current}
+    assert http.post(reset, json={**data, "reset": first}).status_code == 401
+    assert http.get("/api/me/requests", headers=original).status_code == 200
+    result = http.post(reset, json=data)
+    assert result.status_code == 200 and result.json()["request"] == session["request"]
+    assert result.json()["account"] == session["account"]
+    assert http.get("/api/me/requests", headers=original).status_code == 401
+    assert http.post(reset, json=data).status_code == 401
+    new = {"Authorization": "Bearer " + result.json()["token"]}
+    assert http.get("/api/me/requests", headers=new).json()[0]["id"] == session["request"]
+    with db.tx(False) as t:
+        assert t.scalar("SELECT COUNT(*) FROM requests") == 1
+        assert t.scalar("SELECT COUNT(*) FROM live_resets") == 0
+        for value in (current, code, data["password"]):
+            assert value not in str(t.all("SELECT * FROM audit"))
+
+
+def test_expired_approvals_and_recovery_clear_pending_codes(live, tmp_path):
+    db, http, staff = live
+    number = "RESET-103"
+    code = commission(http, staff, number)
+    credentials = {"code": code, "password": secrets.token_urlsafe(20), "action": "activate"}
+    assert http.post("/api/auth/customer", json=credentials).status_code == 200
+    order = http.get("/api/ops/orders", headers=staff).json()[0]
+    path = "/api/ops/rights/" + order["right_id"] + "/reset"
+    params = {"child": number, "verified": True, "reason": "原订单本人找回"}
+    pending = http.post(path, headers=staff, json=params).json()["code"]
+    target = tmp_path / "backup-check"
+    recover(db.cfg.home / "snapshots" / snapshot(db)["snapshot"], target)
+    with closing(sqlite3.connect(target / "business.sqlite")) as con:
+        assert con.execute("SELECT COUNT(*) FROM live_resets").fetchone()[0] == 0
+    with db.tx() as t:
+        t.execute("UPDATE live_resets SET expires=1")
+    body = {"code": code, "reset": pending, "password": secrets.token_urlsafe(20)}
+    assert http.post("/api/auth/customer/reset", json=body).status_code == 401

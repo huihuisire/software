@@ -92,8 +92,12 @@ def decode_run(t, row):
 
 
 def current_collation(t, req):
+    return current_artifacts(t, req) if req["service"] in REGISTRATION else set()
+
+
+def current_artifacts(t, req):
     """Never fall back to an old packet while a corrected input or retry is in flight."""
-    if req["service"] not in REGISTRATION or not req["authority"] or req["state"] == "closed":
+    if not req["authority"] or req["state"] == "closed":
         return set()
     run = t.one(
         """SELECT id,state,evidence FROM runs WHERE request_id=? AND version=? AND channel=''
@@ -105,6 +109,29 @@ def current_collation(t, req):
         return set()
     evidence = json.loads(reveal(t.cfg, run["id"], run["evidence"]))
     return {a["file"] for a in evidence.get("artifacts", [])}
+
+
+def live_staging(t, req):
+    """Use the same file list for the desk and individual downloads."""
+    if t.cfg.demo or not req["authority"] or req["state"] == "closed":
+        return set()
+    if req["service"] == "app":
+        return current_market_files(t, req)
+    visible = current_artifacts(t, req)
+    visible.update(
+        row["blob_id"]
+        for row in t.all(
+            "SELECT blob_id FROM results WHERE request_id=? AND status='candidate'", req["id"]
+        )
+    )
+    if req["service"] in REGISTRATION:
+        visible.update(
+            row["evidence"]
+            for row in t.all(
+                "SELECT evidence FROM case_events WHERE request_id=? AND status='confirmed'", req["id"]
+            )
+        )
+    return visible
 
 
 def current_market_files(t, req):
@@ -183,6 +210,7 @@ def detail(rid: str, db: DB, actor: QueueUser):
             originals = {item["id"] for item in json.loads(snapshot["manifest"]).values()}
         packets = current_collation(t, req)
         market_files = current_market_files(t, req)
+        permitted = live_staging(t, req)
         result.update(
             fields=fields if req["submitted"] else {},
             runs=[
@@ -206,6 +234,7 @@ def detail(rid: str, db: DB, actor: QueueUser):
                     rid,
                 )
                 if (b["area"] != "original" or b["id"] in originals)
+                and (t.cfg.demo or b["area"] != "staging" or b["id"] in permitted)
                 and (b["slot"] != "collation" or b["id"] in packets)
                 and (req["service"] != "app" or b["area"] != "staging" or b["id"] in market_files)
             ]
@@ -348,6 +377,8 @@ def inspect_file(rid: str, key: str, body: Reason, db: DB, actor: ReviewUser):
         require(req["submitted"] and req["authority"] and req["state"] != "closed")
         blob = t.one("SELECT * FROM blobs WHERE id=? AND request_id=?", key, rid)
         require(blob)
+        if not t.cfg.demo and blob["area"] == "staging":
+            require(key in live_staging(t, req))
         if blob["area"] == "original":
             manifest = t.scalar(
                 "SELECT manifest FROM inputs WHERE request_id=? AND version=?", rid, req["version"]

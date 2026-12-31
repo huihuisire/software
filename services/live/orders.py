@@ -36,7 +36,7 @@ def commission(body: Commission, db: DB, actor: Admin):
         "请核实来源和实收金额，自用单不记录收入",
     )
     check(
-        not sensitive(body.shop) and not re.fullmatch(r"YZ-[a-zA-Z0-9_-]{32}", body.child),
+        not sensitive(body.shop) and not re.fullmatch(r"Y[ZR]-[a-zA-Z0-9_-]{32}", body.child),
         "请勿在店铺或单号中填写个人信息或服务码",
     )
     check(
@@ -106,7 +106,9 @@ def commission(body: Commission, db: DB, actor: Admin):
 def ledger(db: DB, actor: Admin):
     with db.tx(False) as t:
         return t.all("""SELECT o.id,o.child,o.shop,o.service,o.amount,o.source,o.status,
-                 e.id AS right_id,e.state,e.created,e.expires,r.id AS request_id,r.stage
+                 e.id AS right_id,e.state,e.created,e.expires,r.id AS request_id,r.stage,
+                 CASE WHEN e.state='bound' AND r.state!='closed' AND r.authority=1 AND e.digest IS NOT NULL
+                      THEN 1 ELSE 0 END AS can_reset
                  FROM orders o JOIN rights e ON o.id=e.order_id LEFT JOIN requests r ON r.right_id=e.id
                  ORDER BY e.created DESC,o.id DESC""")
 

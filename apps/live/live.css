@@ -203,6 +203,22 @@
 .gate-submit:hover svg {
   transform: translateX(4px);
 }
+.gate .reset-link {
+  display: flex;
+  margin: 8px auto 0;
+  font-size: 14px;
+  min-height: 44px;
+}
+.reset-guide {
+  font-size: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: #38497c;
+  background: #f1f4ff;
+}
+.reset-link + .login-caption {
+  margin-top: 0;
+}
 .login-caption {
   margin: 18px 0 0;
   gap: 7px;

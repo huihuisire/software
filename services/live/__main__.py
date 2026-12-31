@@ -29,6 +29,9 @@ def work(db):
             pool.step()
             if time.monotonic() >= next_cleanup:
                 maintenance(db)
+                with db.tx() as t:
+                    t.execute("DELETE FROM live_resets WHERE expires<=?", (now(),))
+                    t.execute("DELETE FROM live_reviews WHERE at<=?", (now() - 86400000,))
                 next_cleanup = time.monotonic() + 60
             if time.monotonic() >= next_beat:
                 with db.tx() as t:
