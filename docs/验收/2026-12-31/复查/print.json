@@ -1,8 +1,8 @@
 {
   "scope": "A4 打印回读，四边各 15 mm。目录版与单文件版分别输出五个服务和跨服务查询，用 PDFium 比对像素，核对段落名和每条原文链接。仅检查本机无窗口 Chromium。",
   "files": {
-    "文档规范与样本.html": "0cc5b5d2e6bcc210a7d1d1bd72f5222ba7e7a4e8ba68e1c2e0039229481d24d2",
-    "页舟-文档规范与样本-2026-12-31.html": "d843539cf76a784908b135ad6bfecc93c3f5015772a665afac75b084fcdc51bc"
+    "文档规范与样本.html": "fda73917d48ddff5d1926b57d7b690ef61fb62d65ac650ed565e944429a28f65",
+    "页舟-文档规范与样本-2026-12-31.html": "bb6200484cb1e734d67808db3f0bf987ac7328eb080f943efa753df27a8d94e9"
   },
   "checks": {
     "manual": {

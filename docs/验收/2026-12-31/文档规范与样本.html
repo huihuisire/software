@@ -477,6 +477,7 @@
         font-size: 0.9rem;
       }
       #scope {
+        height: max(46px, 2.875em);
         padding: 0 12px;
       }
       .search {
@@ -2162,11 +2163,7 @@
             const a = el("a", label, "file");
             a.href = asset(path);
             const filename = name || path.split("/").pop();
-            if (
-              !blobs[path] &&
-              location.protocol === "file:" &&
-              !path.endsWith(".docx")
-            ) {
+            if (!blobs[path] && location.protocol === "file:") {
               a.target = "_blank";
               a.rel = "noopener noreferrer";
               a.title = "打开 " + filename;

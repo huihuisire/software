@@ -2,14 +2,18 @@
 
 import base64
 import json
+import os
+from pathlib import Path
 
 import pytest
+from playwright.sync_api import expect, sync_playwright
 
 from infra import reference_check as check
 from infra.reference_reader import SHEET, asset_file, verified_reader
 from services.config import ROOT
 from services.db import sha
 from services.references import BOOK
+from services.runner.browser import browser
 
 FOLDER = ROOT / "docs/验收" / BOOK["checked"]
 
@@ -18,6 +22,83 @@ def inputs():
     return (FOLDER / "文档规范与样本.html").read_text("utf8"), json.loads(
         (FOLDER / "reader.json").read_text("utf8")
     )
+
+
+@pytest.fixture
+def reader_browser():
+    if os.getenv("YEZHOU_TEST_WEBKIT") == "1":
+        with sync_playwright() as driver, driver.webkit.launch(headless=True) as engine:
+            yield engine
+    else:
+        with browser() as engine:
+            yield engine
+
+
+@pytest.mark.parametrize("portable", [False, True], ids=["directory", "portable"])
+def test_offline_reader_keeps_the_index_open_and_filters_at_phone_width(
+    tmp_path, reader_browser, portable
+):
+    html, record = inputs()
+    if portable:
+        verified_reader(FOLDER, html, record, tmp_path)
+        target = next(tmp_path.glob("*.html"))
+    else:
+        target = FOLDER / "文档规范与样本.html"
+    problems = []
+    with reader_browser.new_context(
+        viewport={"width": 360, "height": 860}, offline=True, reduced_motion="reduce"
+    ) as context:
+        page = context.new_page()
+        page.on("pageerror", lambda error: problems.append(str(error)))
+        context.on(
+            "request",
+            lambda req: problems.append(req.url) if req.url.startswith(("http:", "https:")) else None,
+        )
+        page.goto(target.as_uri())
+        scope = page.get_by_label("检索范围")
+        expect(scope).to_be_visible()
+        assert scope.evaluate("s => s.offsetHeight >= 44")
+        groups = page.evaluate("Object.fromEntries(services.map(s => [s.id, s.files]))")
+        assert groups.keys() == BOOK["profiles"].keys()
+        seen = set()
+
+        def check_link(link, path, name):
+            assert path in record["assets"] and path not in seen
+            if portable:
+                assert link.get_attribute("download") == name
+                # Check each payload, but avoid a burst of automatic downloads in Chromium.
+                if path == SHEET or path.endswith(".docx"):
+                    with page.expect_download() as event:
+                        link.click()
+                    assert event.value.suggested_filename == name
+                    digest = sha(event.value.path().read_bytes())
+                else:
+                    data = link.get_attribute("href").split(";base64,", 1)[1]
+                    digest = sha(base64.b64decode(data, validate=True))
+                assert digest == record["assets"][path]
+            else:
+                # Browsers may ignore download for local files of a different origin.
+                expect(link).to_have_attribute("target", "_blank")
+                assert "noopener" in link.get_attribute("rel").split()
+                assert link.get_attribute("href") == path
+            seen.add(path)
+
+        check_link(page.locator("#sheet"), SHEET, SHEET)
+        for key, files in groups.items():
+            page.locator("#tab-" + key).click()
+            expect(page.locator(".source")).to_have_count(len(BOOK["profiles"][key]))
+            for link, (title, path, *alias) in zip(
+                page.locator("#downloads a").all(), files, strict=True
+            ):
+                expect(link).to_have_text(title)
+                check_link(link, path, alias[0] if alias else Path(path).name)
+        assert len(seen) == record["checks"][0]["comparisons"]
+        scope.select_option("all")
+        expect(page.locator(".source")).to_have_count(len(BOOK["sources"]))
+        page.get_by_role("searchbox").fill("起算日")
+        expect(page.locator(".source details[open]")).to_have_count(2)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert page.url == target.as_uri() and not problems
 
 
 def test_export_reproduces_the_verified_portable_reader_with_every_sample(tmp_path, monkeypatch):

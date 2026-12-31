@@ -389,6 +389,10 @@ textarea {
   border-radius: var(--control);
   line-height: 1.5;
 }
+/* WebKit gives native dropdowns a smaller intrinsic minimum than the form field. */
+select:where(:not([multiple], [size])) {
+  height: max(46px, 2.875em);
+}
 textarea {
   resize: vertical;
 }

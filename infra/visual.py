@@ -68,7 +68,7 @@ def shot(page, root, suffix, full=True):
     assert page.evaluate("document.documentElement.scrollWidth<=window.innerWidth"), (file, overflow)
     if width <= 390:
         small = page.locator(
-            ".btn,.icon-button,.file-area,.queue-row:not(.queue-head),[role=tab]"
+            ".btn,.icon-button,.file-area,.queue-row:not(.queue-head),[role=tab],select"
         ).evaluate_all(
             """els=>els.filter(e=>{const r=e.getBoundingClientRect();return r.width && (r.width<43.99 || r.height<43.99)})
               .map(e=>[e.tagName,e.className,e.clientWidth,e.clientHeight])"""

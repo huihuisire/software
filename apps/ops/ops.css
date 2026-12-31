@@ -106,6 +106,9 @@
   font-size: 0.89rem;
   padding-block: 7px;
 }
+.filters select {
+  height: max(40px, 2.8em);
+}
 .filters > input:only-child {
   width: min(100%, 24rem);
 }
@@ -393,6 +396,9 @@ button.queue-row:hover {
   .filters input:not([type="checkbox"]),
   .filters select {
     min-height: 44px;
+  }
+  .filters select {
+    height: max(44px, 2.8em);
   }
   .ops-top .brand span {
     display: none;

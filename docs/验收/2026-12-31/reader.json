@@ -9,7 +9,7 @@
   "checks": [
     {
       "file": "文档规范与样本.html",
-      "sha256": "0cc5b5d2e6bcc210a7d1d1bd72f5222ba7e7a4e8ba68e1c2e0039229481d24d2",
+      "sha256": "fda73917d48ddff5d1926b57d7b690ef61fb62d65ac650ed565e944429a28f65",
       "comparisons": 20,
       "views": 20,
       "links": 26,
@@ -21,7 +21,7 @@
     },
     {
       "file": "页舟-文档规范与样本-2026-12-31.html",
-      "sha256": "d843539cf76a784908b135ad6bfecc93c3f5015772a665afac75b084fcdc51bc",
+      "sha256": "bb6200484cb1e734d67808db3f0bf987ac7328eb080f943efa753df27a8d94e9",
       "comparisons": 20,
       "views": 20,
       "links": 26,
