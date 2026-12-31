@@ -10,7 +10,7 @@ from services.catalog import DAY
 from services.db import now, pack, uid
 from services.production.content import check_copy
 from services.security import Reason, check, require
-from services.workflows.publications import subscribed
+from services.workflows.publications import LIVE, PUBLICATION_TABLES, subscribed
 from services.workflows.topics import DAYS, THRESHOLD, draft, overview
 
 router = APIRouter()
@@ -251,17 +251,18 @@ def reply(key: str, body: Receipt, db: DB, actor: Marketing):
 
 
 def feed(t, channel, target):
+    ts = now()
     return t.all(
-        """SELECT p.id,m.service,m.kind,m.title,m.body,p.confirmed FROM publications p
-                  JOIN materials m ON p.material=m.id JOIN packages g ON g.id=m.service JOIN channels c ON c.id=p.channel
-                  WHERE p.state='published' AND p.channel=? AND p.target=? AND m.status='approved'
-                  AND m.expires>? AND g.mode!='paused' AND g.valid_until>? AND c.enabled=1 AND c.expires>?
-                  ORDER BY p.confirmed DESC LIMIT 100""",
+        "SELECT p.id,m.service,m.kind,m.title,m.body,p.confirmed "
+        + PUBLICATION_TABLES
+        + " WHERE "
+        + LIVE
+        + " AND p.channel=? AND p.target=? ORDER BY p.confirmed DESC LIMIT 100",
+        ts,
+        ts,
+        ts,
         channel,
         target,
-        now(),
-        now(),
-        now(),
     )
 
 

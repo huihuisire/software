@@ -156,6 +156,19 @@ def active(service, section, fields):
     return items
 
 
+def pilot_exceptions(fields):
+    reasons = []
+    if fields.get("roles") and "管理员" not in fields["roles"]:
+        reasons.append("角色")
+    if fields.get("modules") and "记录管理" not in fields["modules"]:
+        reasons.append("业务模块")
+    if fields.get("rights") == "需另行商议":
+        reasons.append("权属")
+    if fields.get("delivery") == "其他交付形态，需核价":
+        reasons.append("交付形态")
+    return reasons
+
+
 def validate_fields(service, fields, final=False):
     valid = {i["key"]: i for i in active(service, "fields", fields)}
     allowed = {*valid, "consent"}
@@ -209,8 +222,6 @@ def validate_fields(service, fields, final=False):
             check(fields["role"] == "项目管理员", "自有测试站仅提供项目管理员角色，其他角色请上传截图")
         if service == "pilot":
             check(
-                fields["rights"] == "已确认约定"
-                and "管理员" in fields["roles"]
-                and "记录管理" in fields["modules"],
-                "试点至少需要管理员、记录管理和权属确认，其他需求请转售前",
+                not pilot_exceptions(fields),
+                "试点仅支持 Web 部署包，需要管理员、记录管理和权属确认，其他需求请转售前",
             )

@@ -1,6 +1,7 @@
 """Customer projections and the immutable input boundary."""
 
 import json
+from typing import Literal
 from urllib.parse import quote
 
 from fastapi import APIRouter, Response
@@ -17,11 +18,13 @@ from services.catalog import (
     REGISTRATION,
     SOFTWARE_COLLATION,
     active,
+    pilot_exceptions,
     validate_fields,
 )
 from services.db import now, pack, sha, uid
 from services.references import snapshot as reference_snapshot
 from services.security import Body, check, protect, protect_json, require, reveal
+from services.workflows import quotes
 
 router = APIRouter()
 
@@ -52,6 +55,8 @@ def projection(t, req, *, detail=True):
             "markets": json.loads(req["policy"])["markets"],
             "agency": json.loads(req["policy"])["agency"],
         }
+        if service == "pilot" and (entry := quotes.current(t, rid)):
+            item["draft"]["quote"] = entry
         return item
     if service == "app":
         public_states = {
@@ -141,6 +146,37 @@ def save(rid: str, body: Draft, actor: Customer, db: DB):
             (protect_json(db.cfg, rid, body.fields), now(), rid),
         )
         return {"revision": req["revision"] + 1}
+
+
+class Quote(Body):
+    revision: int = Field(ge=0, strict=True)
+    action: Literal["request", "cancel"]
+    previous: str | None = Field(default=None, pattern=r"^Q-[0-9a-f]{20}$")
+
+
+@router.post("/requests/{rid}/quote")
+def quote_request(rid: str, body: Quote, actor: Customer, db: DB):
+    with db.tx() as t:
+        req = owned(t, rid, actor.id)
+        require(req["service"] == "pilot", "此套餐未开放范围核价", 409)
+        require(
+            req["stage"] == req["state"] == "draft"
+            and req["entitlement"] == "bound"
+            and req["authority"],
+            "该草稿已锁定或关闭",
+            409,
+        )
+        require(req["revision"] == body.revision, "草稿已更新，请刷新确认", 409)
+        if body.action == "cancel":
+            entry = quotes.current(t, rid)
+            require(entry and entry["id"] == body.previous, "核价记录已更新，请刷新确认", 409)
+            require(entry["state"] != "resolved", "本次核价已结束", 409)
+            if entry["state"] == "pending":
+                t.audit(rid, actor.id, "撤回试点售前核价")
+            return quotes.cancel(t, rid)
+        reasons = pilot_exceptions(fields_for(t, req))
+        check(reasons, "当前选项无需另行核价")
+        return quotes.request(t, rid, actor.id, body.previous, reasons)
 
 
 def snapshot(t, req):
@@ -238,6 +274,8 @@ def submit(rid: str, body: Submit, actor: Customer, db: DB):
         if req["stage"] == "draft":
             require(body.revision == req["revision"], "草稿已更新，请刷新确认", 409)
             snapshot(t, req)
+            if req["service"] == "pilot":
+                quotes.cancel(t, rid)
             stage(t, rid, "received")
             t.audit(rid, actor.id, "锁定需求")
         return {"id": rid, "submitted": True}

@@ -12,6 +12,7 @@ from services.api.auth import DB, Admin, Customer, Finance
 from services.catalog import DAY, MARKETS
 from services.db import now, pack, sha, uid
 from services.security import Body, Reason, check, digest, protect, protect_json, require, throttle
+from services.workflows import quotes
 
 router = APIRouter()
 Token = str
@@ -55,6 +56,7 @@ def stage(t, rid, key, notice=None):
 
 
 def stop(t, rid, status, explanation):
+    quotes.cancel(t, rid)
     t.execute("UPDATE tasks SET state='cancelled' WHERE request_id=? AND state='pending'", (rid,))
     t.cancel_runs(rid)
     t.execute("UPDATE events SET status='cancelled' WHERE ref=? AND status='pending'", (rid,))

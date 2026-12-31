@@ -15,6 +15,7 @@ import {
   post,
   publicServices,
   price,
+  session,
   useAction,
   useData,
   type Service,
@@ -26,38 +27,50 @@ import { Guides } from "./Guides";
 import { queryId } from "./Home";
 
 const requests = new Map<string, Promise<string>>();
+window.addEventListener("session", () => {
+  requests.clear();
+  if (session()) return;
+  for (const { id } of publicServices) {
+    sessionStorage.removeItem("visitor." + id);
+    sessionStorage.removeItem("visitor." + id + ".campaign");
+  }
+});
 export function visit(service: string) {
   const incoming = new URLSearchParams(location.search).get("source");
   const campaign =
-    incoming && /^(guide|direct|store|search|P-[0-9a-f]{20})$/.test(incoming)
+    service === queryId &&
+    incoming &&
+    /^(guide|direct|store|search|P-[0-9a-f]{20})$/.test(incoming)
       ? incoming
       : null;
   const key = "visitor." + service;
   const stored = sessionStorage.getItem(key);
   const previous = sessionStorage.getItem(key + ".campaign");
   const source = campaign || previous || "direct";
+  const path =
+    source.startsWith("P-") && session() ? "/me/visit" : "/public/visit";
   const reuse =
     stored && /^v-[a-f0-9]{20}$/.test(stored) && source === previous
       ? stored
       : undefined;
   if (!requests.has(key)) {
-    requests.set(
-      key,
-      post<{ visitor: string }>("/public/visit", {
-        service,
-        campaign: source,
-        visitor: reuse,
-      })
-        .then((r) => {
+    const result = post<{ visitor: string }>(path, {
+      service,
+      campaign: source,
+      visitor: reuse,
+    })
+      .then((r) => {
+        if (requests.get(key) === result) {
           sessionStorage.setItem(key, r.visitor);
           sessionStorage.setItem(key + ".campaign", source);
-          return r.visitor;
-        })
-        .catch((error) => {
-          requests.delete(key);
-          throw error;
-        }),
-    );
+        }
+        return r.visitor;
+      })
+      .catch((error) => {
+        if (requests.get(key) === result) requests.delete(key);
+        throw error;
+      });
+    requests.set(key, result);
   }
   return requests.get(key)!;
 }
@@ -193,6 +206,9 @@ function LocalCheck() {
 }
 export function Check() {
   const [id, choose] = useState(queryId);
+  useEffect(() => {
+    visit(id).catch(() => {});
+  }, [id]);
   const list = useData<Offer[]>("/catalog");
   const s = byId(id);
   const [items, set] = useState<number[]>([]);

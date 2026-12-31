@@ -5,6 +5,43 @@ from services.db import now
 from services.production.content import check_copy
 from services.workflows.topics import refresh
 
+# The display and attribution paths must agree even between scheduler ticks.
+PUBLICATION_TABLES = """
+    FROM publications p JOIN materials m ON m.id=p.material
+    JOIN packages g ON g.id=m.service JOIN channels c ON c.id=p.channel
+"""
+LIVE = """
+    p.state='published' AND p.confirmed IS NOT NULL AND m.status='approved'
+    AND m.approved_by IS NOT NULL AND m.expires>? AND g.mode!='paused'
+    AND g.valid_until>? AND c.enabled=1 AND c.expires>?
+"""
+
+
+def source(t, campaign, service, account=None):
+    if campaign in ("guide", "direct", "store", "search"):
+        return campaign
+    if not campaign.startswith("P-"):
+        return "unknown"
+    ts = now()
+    row = t.one(
+        "SELECT p.channel,p.target "
+        + PUBLICATION_TABLES
+        + " WHERE "
+        + LIVE
+        + " AND p.id=? AND m.service=?",
+        ts,
+        ts,
+        ts,
+        campaign,
+        service,
+    )
+    if not row:
+        return "unknown"
+    if row["channel"] == "站内营销":
+        # A private placement would identify the recipient. Retain only the channel.
+        return "inbox" if account and row["target"] == account and subscribed(t, account) else "unknown"
+    return campaign if not row["target"] else "unknown"
+
 
 def subscribed(t, account):
     return (

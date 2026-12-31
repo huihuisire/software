@@ -540,6 +540,67 @@ def document_limits(portal, page, url):
     }
 
 
+def pilot_quote(portal, page, ops, url):
+    print("browser pilot opt-in and withdrawal", flush=True)
+    resize(page, 390)
+    page.goto(url + "/claim")
+    rid = claim(page, portal.order("pilot")["code"])
+    values, _ = samples.pilot()
+    basics(page, {**values, "rights": "需另行商议", "title": "专用试点草稿"})
+    expect(button(page, "下一步")).to_be_disabled()
+    card = page.locator(".scope-box")
+    widths(page, "pilot-scope", False, center=card)
+    button(page, "申请售前核价").click()
+    expect(page.get_by_role("heading", name="已转售前，等待核价")).to_be_focused()
+    number = card.locator("code").inner_text()
+    button(page, "撤回核价").click()
+    expect(page.get_by_role("heading", name="已撤回核价")).to_be_visible()
+    button(page, "申请售前核价").click()
+    expect(page.get_by_role("heading", name="已转售前，等待核价")).to_be_visible()
+    next_number = card.locator("code").inner_text()
+    assert number != next_number
+    page.reload()
+    expect(card.locator("code")).to_have_text(next_number)
+    widths(page, "pilot-quote", False, center=card)
+    page.locator("#field-delivery").select_option(label="其他交付形态，需核价")
+    expect(card).to_contain_text("请撤回后再按新类别申请")
+    expect(card.locator(".scope-code")).not_to_contain_text("交付形态")
+    expect(button(page, "申请售前核价")).to_have_count(0)
+    expect(page.get_by_text("已保存", exact=True)).to_be_visible()
+    ops.goto(url + "/ops/campaigns")
+    button(ops, "售前转接").click()
+    row = ops.locator(".entry").filter(has_text=next_number)
+    expect(row).to_contain_text("权属")
+    expect(row).to_contain_text("待人工核对")
+    expect(ops.locator(".entry").filter(has_text=number)).to_contain_text("核价已停止")
+    assert not ops.get_by_text("专用试点草稿").count() and rid not in row.inner_text()
+    widths(ops, "pilot-handoff", False, center=row)
+    approval(ops, "结束核对", within=row)
+    expect(row).to_contain_text("人工已核对")
+    page.reload()
+    expect(page.get_by_role("heading", name="售前已核对范围")).to_be_visible()
+    expect(button(page, "下一步")).to_be_disabled()
+    expect(card).to_contain_text("可按新类别重新申请")
+    button(page, "申请售前核价").click()
+    expect(card.locator(".scope-code")).to_contain_text("权属、交付形态")
+    assert card.locator("code").inner_text() != next_number
+    page.locator("#field-delivery").select_option(label="Web 源码与部署包")
+    page.locator("#field-rights").select_option(label="已确认约定")
+    advance(page)
+    advance(page)
+    submit(page)
+    wait_state(portal, rid, "review", page)
+    visible = portal.call("me/requests/" + rid, account="甲")
+    assert not {"draft", "quote", "results"} & set(visible) and next_number not in str(visible)
+    return {
+        "service": "pilot",
+        "keys": sorted(visible),
+        "quote": True,
+        "withdrawn": True,
+        "explicit": True,
+    }
+
+
 def suite(url, cfg):
     ART.mkdir(parents=True, exist_ok=True)
     portal = Portal(url)
@@ -583,6 +644,7 @@ def suite(url, cfg):
             additional(portal, user, ops, url, completed, cfg)
             consultation_topics(b, ops, url)
             completed.append(document_limits(portal, user, url))
+            completed.append(pilot_quote(portal, user, ops, url))
             assert not errors, errors
         except Exception:
             for i, p in enumerate((user, other, ops)):
@@ -873,9 +935,26 @@ def marketing(page, ops, url):
     expect(page.get_by_role("heading", name="服务指南")).to_be_visible()
     page.locator(".guides summary").click()
     widths(page, "published")
+    title = page.locator(".guides summary").inner_text().split("　")[0]
+    page.get_by_role("link", name="去做资料自查").click()
+    expect(page.get_by_role("heading", name="免费资料自查")).to_be_visible()
+    checks = page.locator(".check-list input")
+    expect(checks).to_have_count(3)
+    for check in checks.all():
+        check.check()
+    button(page, "查看自查结果").click()
+    button(page, "前往演练店铺").click()
+    expect(page.get_by_role("heading", name="演练店铺", exact=True)).to_be_visible()
+    ops.goto(url + "/ops/funnel")
+    source = ops.locator("section").filter(has=ops.locator(".funnel-source")).filter(has_text=title)
+    expect(source.get_by_text("已确认发布", exact=True)).to_be_visible()
+    expect(source.locator("dd")).to_have_text(["1", "1", "0", "1", "0", "0", "0", "0"])
+    widths(ops, "attribution", False, center=source)
+    ops.goto(url + "/ops/campaigns")
+    button(ops, "发布日历").click()
     approval(ops, "撤回")
     expect(ops.get_by_text("已撤回", exact=True)).to_be_visible()
-    page.reload()
+    page.goto(url + "/")
     expect(page.get_by_role("heading", name="软件操作说明书")).to_be_visible()
     assert page.locator(".guides summary").count() == 0
     button(ops, "素材库").click()

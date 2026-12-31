@@ -406,11 +406,13 @@ export function Marketing() {
                 <b>
                   {byId(l.service).short}　{l.deadline}　{l.readiness}
                 </b>
-                <p>
-                  {l.id}　{stamp(l.created)}
+                <p className="lead-time">
+                  <span>{l.id}</span>
+                  <span>{stamp(l.created)}</span>
                 </p>
                 <small>
-                  {l.basis}　匹配付款 {l.conversions} 笔
+                  {l.basis}
+                  {l.service !== "pilot" && <>　匹配付款 {l.conversions} 笔</>}
                 </small>
               </div>
               <div className="row">
@@ -418,7 +420,9 @@ export function Marketing() {
                   ? "待人工核对"
                   : l.state === "resolved"
                     ? "人工已核对"
-                    : "套餐已答复"}
+                    : l.state === "cancelled"
+                      ? "核价已停止"
+                      : "套餐已答复"}
                 {l.ticket && (
                   <Approve
                     label="结束核对"
@@ -443,7 +447,7 @@ export function Marketing() {
   );
 }
 
-const steps: Record<string, string> = {
+const steps = {
   visit: "访问",
   check: "自查",
   consult: "咨询",
@@ -452,6 +456,12 @@ const steps: Record<string, string> = {
   claimed: "已核销",
   collected: "已领取",
   repeat: "复购",
+} as const;
+type FunnelRow = Record<keyof typeof steps, number> & {
+  campaign: string;
+  publication?: Pick<Publication, "title" | "channel" | "state" | "kind"> & {
+    live: boolean;
+  };
 };
 const names: Record<string, string> = {
   direct: "直接访问",
@@ -459,17 +469,17 @@ const names: Record<string, string> = {
   store: "店铺",
   guide: "指南",
   search: "搜索",
+  inbox: "站内营销",
 };
 export function Funnel() {
-  const list =
-    useData<(Record<string, number> & { campaign: string })[]>("/ops/funnel");
+  const list = useData<FunnelRow[]>("/ops/funnel");
   return (
     <>
       <div className="page-title between">
         <div>
           <h1>获客漏斗</h1>
           <p>
-            前四项按访客和服务去重，成交后按付费权益去重。仅含本机演练数据。
+            访问到进店按访客和服务去重，成交后按付费权益去重。撤回后保留历史数据。仅含本机演练。
           </p>
         </div>
         <Reload load={list.reload} busy={list.loading} />
@@ -477,18 +487,38 @@ export function Funnel() {
       <Feedback error={list.error} retry={() => list.reload()} />
       {list.data?.map((row) => (
         <section className="sheet entry stack" key={row.campaign}>
-          <h2>{names[row.campaign] ?? row.campaign}</h2>
+          {row.publication ? (
+            <div className="funnel-source">
+              <div className="between">
+                <h2>{row.publication.title}</h2>
+                <Flag value={row.publication.state} />
+              </div>
+              <p className="lead-time">
+                <span>
+                  {row.publication.channel} · {row.publication.kind}
+                </span>
+                <span>{row.campaign}</span>
+                {!row.publication.live && <span>已停止新增归因</span>}
+              </p>
+            </div>
+          ) : (
+            <h2>{names[row.campaign] ?? row.campaign}</h2>
+          )}
           <dl className="funnel">
-            {Object.entries(steps).map(([k, label]) => (
+            {(Object.keys(steps) as (keyof typeof steps)[]).map((k) => (
               <div key={k}>
-                <dt>{label}</dt>
+                <dt>{steps[k]}</dt>
                 <dd>{row[k]}</dd>
               </div>
             ))}
           </dl>
         </section>
       ))}
-      {!list.data?.length && <Empty />}
+      {list.loading && !list.data ? (
+        <Loading />
+      ) : (
+        !list.error && !list.data?.length && <Empty />
+      )}
     </>
   );
 }

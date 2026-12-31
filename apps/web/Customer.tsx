@@ -36,6 +36,7 @@ import {
 } from "../../packages/ui/api";
 import { Back, Feedback, Loading, Modal } from "../../packages/ui/common";
 import { FieldInput, OperationList } from "./Fields";
+import { PilotQuote, exceptions, type Quote } from "./PilotQuote";
 
 interface Summary {
   id: string;
@@ -46,6 +47,7 @@ interface Summary {
   notice: string | null;
 }
 interface Draft {
+  quote?: Quote;
   fields: Values;
   revision: number;
   files: { slot: string; name: string; size: number }[];
@@ -416,6 +418,7 @@ function Form({
   const editing = useRef(last.current);
   const timer = useRef<number | undefined>(undefined);
   const nextFocus = useRef("");
+  const outOfScope = service === "pilot" ? exceptions(v) : [];
   const mi = service === "app" && draft.markets.includes("小米演练");
   const description = Array.from(String(v.description || "").trim()).length;
   const fields = s.fields
@@ -568,6 +571,22 @@ function Form({
       });
     } else apply();
   }
+  function askQuote(intent: "request" | "cancel") {
+    action.run(async () => {
+      await persist(v);
+      try {
+        await post<Quote>("/requests/" + rid + "/quote", {
+          revision: revision.current,
+          action: intent,
+          previous: draft.quote?.id,
+        });
+        done();
+      } catch (e) {
+        checkConflict(e);
+        throw e;
+      }
+    });
+  }
   function move(to: number) {
     const bad: Record<string, string> = {};
     if (to > step && step === 0) {
@@ -701,6 +720,14 @@ function Form({
                 />
               ))}
             </div>
+            {service === "pilot" && (
+              <PilotQuote
+                reasons={outOfScope}
+                quote={draft.quote}
+                locked={locked}
+                act={askQuote}
+              />
+            )}
             {operations.length > 0 && s.operations && (
               <OperationList
                 operations={operations}
@@ -949,7 +976,7 @@ function Form({
         {step < 2 ? (
           <button
             className="btn primary"
-            disabled={locked}
+            disabled={locked || outOfScope.length > 0}
             onClick={() => move(step + 1)}
           >
             下一步

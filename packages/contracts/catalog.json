@@ -573,7 +573,7 @@
       {
         "key": "delivery",
         "label": "交付形态",
-        "choices": ["Web 源码与部署包"]
+        "choices": ["Web 源码与部署包", "其他交付形态，需核价"]
       },
       {
         "key": "rights",

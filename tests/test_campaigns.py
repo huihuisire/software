@@ -114,3 +114,134 @@ def test_risky_scheduled_material_does_not_block_other_work(api):
     assert len(live) == 1 and live[0]["title"] == second["title"]
     broken = next(p for p in api.get("/ops/publications", "营销") if p["material"] == first["id"])
     assert broken["state"] == "failed" and api.get("/ops/tickets", "营销")[0]["ref"] == broken["id"]
+
+
+def publish(api, channel="本站", target=""):
+    material = create(api)[0]
+    approve(api, material)
+    placement = schedule(api, material, channel, target)
+    tick(api.db)
+    return placement["id"]
+
+
+def test_public_guide_to_download_keeps_history_on_withdrawal(api):
+    from infra import samples
+
+    key = publish(api)
+    (guide,) = api.get("/public/guides", None)
+    assert guide["id"] == key
+    source = {"campaign": key, "service": "manual"}
+    visit = api.post("/public/visit", source, None)
+    assert api.post("/public/visit", {**source, **visit}, None) == visit
+    for action in ["check", "check", "shop", "shop"]:
+        api.post("/public/track", {**visit, "service": "manual", "action": action}, None)
+    payment = {**visit, "nonce": "fe" * 10}
+    order = api.post("/demo/orders", payment)
+    api.post("/demo/orders", payment, status=409)
+    rid = api.submit(order["code"], *samples.manual())
+    api.run()
+    api.release(rid)
+    for item in api.get("/me/requests/" + rid)["results"]:
+        for _ in range(2):
+            assert api.get("/me/results/" + item["id"] + "/download", binary=True)
+    (row,) = api.get("/ops/funnel", "营销")
+    assert row == {
+        "campaign": key,
+        "visit": 1,
+        "check": 1,
+        "shop": 1,
+        "consult": 0,
+        "paid": 1,
+        "claimed": 1,
+        "collected": 1,
+        "repeat": 0,
+        "publication": {
+            "title": guide["title"],
+            "kind": guide["kind"],
+            "channel": "本站",
+            "state": "published",
+            "live": True,
+        },
+    }
+    assert rid not in str(row) and visit["visitor"] not in str(row)
+    api.get("/ops/funnel", "甲", 403)
+    api.post(f"/ops/publications/{key}/withdraw", {"reason": "结束本次演练"}, "营销")
+    assert api.get("/public/guides", None) == []
+    assert api.post("/public/visit", {**source, **visit}, None) != visit
+    history, unknown = api.get("/ops/funnel", "营销")
+    assert history == {**row, "publication": {**row["publication"], "state": "withdrawn", "live": False}}
+    assert unknown["campaign"] == "unknown" and unknown["visit"] == 1
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "UPDATE channels SET enabled=0 WHERE id='本站'",
+        "UPDATE channels SET expires=0 WHERE id='本站'",
+        "UPDATE materials SET status='withdrawn'",
+        "UPDATE materials SET expires=0",
+        "UPDATE packages SET mode='paused' WHERE id='manual'",
+        "UPDATE packages SET valid_until=0 WHERE id='manual'",
+        "UPDATE publications SET confirmed=NULL",
+    ],
+)
+def test_stale_links_and_open_pages_do_not_create_new_attribution(api, sql):
+    key = publish(api)
+    visit = {"campaign": key, "service": "manual"}
+    opened = api.post("/public/visit", visit, None)
+    with api.db.tx() as t:
+        t.execute(sql)
+    assert not api.get("/public/guides", None)
+    api.post("/public/track", {**opened, "service": "manual", "action": "check"}, None)
+    assert api.post("/public/visit", {**visit, **opened}, None) != opened
+    prior, other = api.get("/ops/funnel", "营销")
+    assert prior["visit"] == 1 and prior["check"] == 0 and prior["publication"]["live"] is False
+    assert other["campaign"] == "unknown" and other["visit"] == other["check"] == 1
+
+
+def test_consent_and_recipient_checked_before_private_attribution(api):
+    consent = {"purpose": "marketing", "allowed": True}
+    api.post("/me/consents", consent)
+    api.post("/me/consents", consent, "乙")
+    key = publish(api, "站内营销", "甲")
+    assert api.get("/me/promotions")[0]["id"] == key
+    assert not api.get("/me/promotions", "乙")
+    source = {"campaign": key, "service": "manual"}
+    api.post("/public/visit", source, None)
+    api.post("/me/visit", source, "乙")
+    api.post("/me/visit", source, "营销", 403)
+    customer = api.post("/me/visit", source)
+    assert api.post("/me/visit", {**source, **customer}) == customer
+    api.post("/me/consents", {**consent, "allowed": False})
+    assert not api.get("/me/promotions")
+    assert api.post("/me/visit", {**source, **customer}) != customer
+    data = api.get("/ops/funnel", "营销")
+    assert {row["campaign"]: row["visit"] for row in data} == {"inbox": 1, "unknown": 3}
+    assert all(s not in str(data) for s in [key, "target", "甲", "乙", "publication"])
+    with api.db.tx(False) as t:
+        assert not t.one("SELECT id FROM funnel WHERE campaign=?", key)
+
+
+def test_only_confirmed_matching_public_channel_can_receive_a_visit(api):
+    material = create(api)[0]
+    approve(api, material)
+    key = schedule(api, material, "图文平台")["id"]
+    visit = {"campaign": key, "service": "manual"}
+    api.post("/public/visit", visit, None)
+    with api.db.tx() as t:
+        t.execute("UPDATE channels SET enabled=1 WHERE id='图文平台'")
+        t.execute("UPDATE publications SET state='sent',sent=? WHERE id=?", (now(), key))
+    api.post("/public/visit", visit, None)
+    api.post(
+        f"/ops/publications/{key}/receipt",
+        {"state": "published", "receipt": "DEMO-MATCH-01", "reason": "发布结果已核实"},
+        "营销",
+    )
+    api.post("/public/visit", {**visit, "service": "software"}, None)
+    api.post("/me/visit", visit)
+    with api.db.tx() as t:
+        t.execute("UPDATE channels SET enabled=0 WHERE id='图文平台'")
+    api.post("/public/visit", visit, None)
+    matched, unknown = api.get("/ops/funnel", "营销")
+    assert (matched["campaign"], matched["visit"], unknown["visit"]) == (key, 1, 4)
+    assert matched["publication"]["live"] is False

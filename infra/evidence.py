@@ -54,6 +54,11 @@ ILLUSTRATIONS = [
             "390-quick-quote.png",
             "768-topics-dashboard.png",
             "1440-topic-drafts.png",
+            "360-pilot-scope.png",
+            "390-pilot-quote.png",
+            "1440-pilot-handoff.png",
+            "360-attribution.png",
+            "1440-attribution.png",
             "390-work-agreement.png",
             "360-market-count.png",
             "360-references.png",
@@ -264,6 +269,10 @@ def checks():
     ensure(
         any(x.get("agreement") and x.get("shortIntroBlocked") and x.get("countChecked") for x in fields),
         "作品协议与市场资料范围",
+    )
+    ensure(
+        any(x.get("quote") and x.get("withdrawn") and x.get("explicit") for x in fields),
+        "试点核价与撤回",
     )
     ensure(
         set(x["service"] for x in fields) == set(CATALOG)

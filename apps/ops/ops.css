@@ -531,6 +531,18 @@ button.queue-row:hover {
   white-space: pre-wrap;
   line-height: 1.9;
 }
+.lead-time {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+}
+.funnel-source h2 {
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+.funnel-source p {
+  margin-top: 6px;
+}
 .funnel {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));

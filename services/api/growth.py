@@ -11,6 +11,7 @@ from services.catalog import CATALOG
 from services.db import now, uid
 from services.production.content import SOURCES
 from services.security import Body, check, require, sensitive, throttle
+from services.workflows.publications import LIVE, PUBLICATION_TABLES, source
 from services.workflows.topics import record_choice
 
 router = APIRouter()
@@ -32,6 +33,10 @@ def track(t, visitor, service, action):
         "SELECT campaign FROM funnel WHERE visitor=? AND action='visit' AND service=?", visitor, service
     )
     require(campaign, "来源记录无效，请重新打开自查页", 422)
+    # Keep historical visits and shop clicks. A new action in an already open
+    # page cannot create a new conversion for a withdrawn public placement.
+    if campaign.startswith("P-"):
+        campaign = source(t, campaign, service)
     t.execute(
         """INSERT INTO funnel(id,visitor,campaign,service,action,at) VALUES (?,?,?,?,?,?)
                ON CONFLICT DO NOTHING""",
@@ -47,19 +52,20 @@ class Visit(Body):
 
 @router.post("/public/visit")
 def visit(body: Visit, request: Request, db: DB):
+    return record_visit(body, request, db)
+
+
+@router.post("/me/visit")
+def customer_visit(body: Visit, request: Request, db: DB, actor: Customer):
+    return record_visit(body, request, db, actor.id)
+
+
+def record_visit(body, request, db, account=None):
     throttle(db, "visit:" + request.client.host, 200)
     check(body.service in CATALOG and body.service != "pilot", "未知服务")
     with db.tx() as t:
         vid = uid("v-")
-        campaign = body.campaign
-        if campaign not in ("guide", "direct", "store", "search") and not t.one(
-            """SELECT p.id FROM publications p JOIN materials m ON m.id=p.material
-                          WHERE p.id=? AND p.state='published' AND m.service=? AND m.expires>?""",
-            campaign,
-            body.service,
-            now(),
-        ):
-            campaign = "unknown"
+        campaign = source(t, body.campaign, body.service, account)
         if body.visitor and t.one(
             """SELECT id FROM funnel WHERE visitor=? AND action='visit'
                AND campaign=? AND service=?""",
@@ -100,9 +106,32 @@ def hit(body: Hit, db: DB):
 def funnel(db: DB, actor: Marketing):
     with db.tx(False) as t:
         grouped = {}
+        ts = now()
+        placements = {}
+        private = set()
+        for item in t.all(
+            "SELECT p.id,p.channel,m.kind,m.title,p.state,CASE WHEN "
+            + LIVE
+            + " THEN 1 ELSE 0 END AS live "
+            + PUBLICATION_TABLES
+            + " WHERE EXISTS (SELECT 1 FROM funnel f WHERE f.campaign=p.id)",
+            ts,
+            ts,
+            ts,
+        ):
+            key = item.pop("id")
+            if item["channel"] == "站内营销":
+                private.add(key)
+            else:
+                item["live"] = bool(item["live"])
+                placements[key] = item
 
         def add(campaign, action, n=1):
+            if campaign in private:
+                campaign = "inbox"
             entry = grouped.setdefault(campaign, {"campaign": campaign, **dict.fromkeys(ACTIONS, 0)})
+            if campaign in placements:
+                entry["publication"] = placements[campaign]
             entry[action] += n
 
         for e in t.all(
