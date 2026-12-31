@@ -156,7 +156,7 @@ def detail(rid: str, db: DB, actor: QueueUser):
                 "SELECT id,kind,slot,label,due,state,done FROM tasks WHERE request_id=? ORDER BY created",
                 rid,
             ),
-            options=task_options(req["service"], fields),
+            options=task_options(t, req, fields),
             taskBlocked=bool(
                 t.one(
                     """SELECT id FROM case_events WHERE request_id=? AND
@@ -223,7 +223,7 @@ def detail(rid: str, db: DB, actor: QueueUser):
 
 
 class Task(Reason):
-    kind: Literal["file", "sign", "authorize", "identity", "correction"]
+    kind: Literal["file", "sign", "authorize", "identity"]
     slot: str = ""
     hours: int = Field(default=72, ge=1, le=168)
 
@@ -235,8 +235,8 @@ def task(rid: str, body: Task, db: DB, actor: QueueUser):
         ensure_resumable(t, req)
         require(
             req["stage"] not in ("submitted", "accepted")
-            or body.kind in ("sign", "authorize", "identity", "correction"),
-            "已送办，仅可处理指定手续",
+            or body.kind in ("sign", "authorize", "identity"),
+            "已送办，材料补正请在登记办件核对通知原件",
             409,
         )
         key = open_task(t, req, body.kind, body.slot, body.hours, actor.id, body.reason)

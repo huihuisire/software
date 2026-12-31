@@ -10,10 +10,11 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from docx import Document
 from docx.oxml.ns import qn
 
-from services.catalog import SOFTWARE_COLLATION
+from services.catalog import PREVIOUS_COLLATION, SOFTWARE_COLLATION
 from services.db import pack, sha
+from services.production import filing
 from services.production.types import Job, Missing, Output, Product, Review
-from services.references import stamp
+from services.references import FILING_EDITION, stamp
 from services.security import sensitive
 from services.storage import IMAGE, extension, members
 
@@ -73,7 +74,7 @@ def paginate(lines, per_page):
     return [*first, *last]
 
 
-def match(text, fields, required=(), *, agreement=False):
+def match(text, fields, required=(), *, agreement=False, proof=False, source=False):
     names = {
         "名称": "title",
         "软件全称": "title",
@@ -91,12 +92,44 @@ def match(text, fields, required=(), *, agreement=False):
             创作方式="creation",
             授权范围="authorization",
         )
+    if source:
+        names.update(软件名称="title", 版本号="version", 软件简称="alias")
+    if proof:
+        names.update(
+            作品名称="title",
+            软件名称="title",
+            软件简称="alias",
+            版本号="version",
+            作者署名="author",
+            原作品权利人="originOwner",
+            原作来源="origin",
+            授权范围="authorization",
+            开发方式="development",
+            创作方式="creation",
+            权利取得方式="acquisition",
+            权利范围="rightsScope",
+            具体权项="rightsItems",
+            完成日期="finished",
+            开发完成日期="finished",
+            创作完成地点="creationPlace",
+            发表情况="published",
+            首次发表日期="publishDate",
+            首次发表地点="publishPlace",
+        )
     found = set()
     labels = "|".join(names)
-    for pair in re.finditer(rf"(?m)^[^\S\r\n]*({labels})[^\S\r\n]*[:：]([^\r\n]*)", text):
+    marker = r"(?:(?://|#|--|\*)[^\S\r\n]*)?" if source else ""
+    for pair in re.finditer(rf"(?m)^[^\S\r\n]*{marker}({labels})[^\S\r\n]*[:：]([^\r\n]*)", text):
         label, value = pair.groups()
         key = names[label]
         found.add(key)
+        if (
+            proof
+            and key in ("publishDate", "publishPlace")
+            and fields.get("published") == "尚未发表"
+            and value.strip()
+        ):
+            raise Review("发表情况与证明不符，需核对原件")
         if key in fields and value.strip() != fields[key]:
             raise Review(label + "与本单不符，需核对原件")
     if sensitive(text) or re.search("涉密|内部机密|绝密", text):
@@ -117,14 +150,28 @@ def check_rights(job):
     # These labels only identify a text original for collation. A human still checks
     # the legal scope, author signatures and authenticity before a receipt is recorded.
     required = {"rights": ("owner",), "draft": (), "agreement": ("title", "owner", "author")}
+    updated = job.policy.get("reference", {}).get("version") == FILING_EDITION
+    if updated and job.service == "software":
+        if fields["development"] in ("合作开发", "委托开发", "下达任务开发"):
+            required["developmentProof"] = ("title", "owner", "development")
+        if fields.get("softwareNature") == "修改他人软件":
+            required["license"] = ("title", "owner")
+        if fields.get("acquisition") in ("受让", "继承", "承受"):
+            required["succession"] = ("title", "owner", "acquisition")
     if fields.get("creation") == "改编":
         required["agreement"] += ("origin",)
     for key in required:
+        if key in ("developmentProof", "license", "succession") and not job.files.get(key):
+            raise Missing(key)
         if key in job.files and extension(job.names[key]) == "txt":
             match(
-                job.files[key].decode("utf-8-sig"), fields, required[key], agreement=key == "agreement"
+                job.files[key].decode("utf-8-sig"),
+                fields,
+                required[key],
+                agreement=key == "agreement",
+                proof=updated and key != "draft",
             )
-        elif key in job.files and key in ("rights", "agreement"):
+        elif key in job.files and key != "draft":
             raise Review("非文本权属文件，请人工核对原件与授权")
 
 
@@ -139,7 +186,7 @@ def program_lines(job, mapping):
         if extension(name) in IMAGE:
             raise Review("程序包含非文本文件，请核对文件范围")
         text = content.decode("utf-8-sig")
-        labels.update(match(text, job.fields))
+        labels.update(match(text, job.fields, source=job.policy.get("collation") == SOFTWARE_COLLATION))
         begin = count + 1
         for line in original_lines(text):
             count += 1
@@ -151,8 +198,12 @@ def program_lines(job, mapping):
 
 def software(job, archive):
     profile = job.policy.get("collation")
-    if profile is not None and profile != SOFTWARE_COLLATION:
+    if profile not in (None, PREVIOUS_COLLATION, SOFTWARE_COLLATION):
         raise Review("未识别的登记排版规则，请核实原版本")
+    if (profile == SOFTWARE_COLLATION) != (
+        job.policy.get("reference", {}).get("version") == FILING_EDITION
+    ):
+        raise Review("登记排版规则与文档依据版本不一致")
     mapping = []
     program = paginate(program_lines(job, mapping), 50)
     document = job.files["document"]
@@ -171,6 +222,10 @@ def software(job, archive):
         text = document.decode("utf-8-sig")
     match(text, job.fields, ("title", "version", "owner"))
     result = {"sourceIndex": mapping, "inputVersion": job.version}
+    offset = 0
+    if profile == SOFTWARE_COLLATION:
+        text, result["documentStart"] = filing.from_contents(text, archive)
+        offset = result["documentStart"]["start"] - 1
     selections = []
     for key, pages, per_page in (
         ("程序", program, 50),
@@ -179,6 +234,9 @@ def software(job, archive):
         selections.append((key, pages[-1]["to"], per_page, pages))
         result[key] = []
         for page in pages:
+            if key == "文档":
+                page["from"] += offset
+                page["to"] += offset
             data = page["text"].encode("utf8")
             archive.writestr(f"{key}/{page['page']:04d}.txt", data)
             result[key].append(
@@ -309,8 +367,14 @@ def produce(job: Job):
             index["checks"].extend(["原文页序与行号", "核对稿正文回读", "标题版本与版心"])
         if "reference" in job.policy:
             index["reference"] = stamp(job.service, job.policy)
+            if index["reference"]["version"] == FILING_EDITION:
+                index["inputVersion"] = job.version
+                index["filing"] = filing.review(job, index, archive)
             notes = checklist(job, index).encode("utf8")
             index["reviewChecklist"] = {"name": "内部核对清单.txt", "digest": sha(notes)}
             archive.writestr("内部核对清单.txt", notes)
         archive.writestr("对照索引.json", pack(index))
-    return Product([], index, [Output("内部登记核对.zip", "collation", dest.getvalue())], steps=5)
+    packet = dest.getvalue()
+    if "filing" in index:
+        index["packetDigest"] = sha(packet)
+    return Product([], index, [Output("内部登记核对.zip", "collation", packet)], steps=5)

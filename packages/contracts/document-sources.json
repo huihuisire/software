@@ -1,5 +1,5 @@
 {
-  "version": "cn-20261231.1",
+  "version": "cn-20261231.2",
   "checked": "2026-12-31",
   "sources": {
     "gb-doc": {
@@ -113,12 +113,101 @@
       "date": "2026-12-16",
       "url": "https://www.law.tsinghua.edu.cn/info/1134/20801.htm",
       "note": "12 月 4 日获证，16 日发布。公开报道将软件全称、简称、著作权人与共同开发团队分开说明。办理核对真实开发与归属关系，报道未公开全套申报原件。"
+    },
+    "r11-notes": {
+      "type": "办理指南",
+      "name": "中国版权保护中心 · 软件登记申请须知",
+      "date": null,
+      "url": "https://www.ccopyright.com.cn/index.php?optionid=1057",
+      "note": "申请确认签章页由官网生成，原比例打印签章后上传清晰的 PDF 扫描件。保留申请文件，按消息中心通知处理补正。电子证书核对原文件及电子签章。"
+    },
+    "r11-files": {
+      "type": "办理指南",
+      "name": "中国版权保护中心 · 软件登记所需文件",
+      "date": null,
+      "url": "https://www.ccopyright.com.cn/index.php?optionid=1080",
+      "note": "申请表、鉴别材料和证明文件分别准备。纵向排版，从左至右。按开发方式核对合同或任务书。修改他人软件、继受权利等情况需另核证明。"
+    },
+    "r11-form": {
+      "type": "办理指南",
+      "name": "中国版权保护中心 · 计算机软件著作权登记申请表填写说明",
+      "date": null,
+      "url": "https://www.ccopyright.com.cn/index.php?optionid=1081",
+      "note": "核对全称、简称、版本、开发与发表、权利取得及范围、鉴别材料、硬件与软件环境、编程语言、源程序量、主要功能和技术特点。简称没有可留空。"
+    },
+    "r11-faq": {
+      "type": "办理指南",
+      "name": "中国版权保护中心 · 软件登记问题问答 · 鉴别材料页眉页脚",
+      "date": null,
+      "url": "https://www.ccopyright.com.cn/index.php?optionid=1087",
+      "note": "建议页眉标注名称及版本，右上角编页。程序从正文、文档从目录开始分别连续编号。保留原文顺序并核对实际分页。"
+    },
+    "r11-integrity": {
+      "type": "机构通知",
+      "name": "中国版权保护中心 · 共同维护计算机软件版权登记良好生态",
+      "date": "2026-03-15",
+      "url": "https://www.ccopyright.com.cn/index.php?optionid=999&method=view&optionid=999&auto_id=1524",
+      "note": "2026 年 3 月 15 日起使用更新后的申请表。重视原创、如实填报及规范代理。通知未给出统一的 AI 生成比例阈值。"
+    },
+    "soft-campus": {
+      "type": "公开案例",
+      "name": "江苏大学 · 关于规范计算机软件著作权登记申请的通知",
+      "date": "2026-03-24",
+      "url": "https://zscq.ujs.edu.cn/info/1201/16131.htm",
+      "note": "本校对师生提出 AI 生成代码和文档限制、承诺及审核要求。用于识别单位差异，不能推广为对所有申请人的统一条款。"
+    },
+    "soft-enterprise": {
+      "type": "公开案例",
+      "name": "江苏省国资委 · 质安快码系统软件登记报道",
+      "date": "2026-12-02",
+      "url": "https://jsgzw.jiangsu.gov.cn/art/2026/12/2/art_61540_11871309.html",
+      "note": "2026 年 11 月 27 日取得登记证书，12 月 2 日报道。按实际资料分列全称、简称、版本和权利人。报道没有公开完整申请表。"
+    },
+    "work-notes": {
+      "type": "办理指南",
+      "name": "中国版权保护中心 · 作品登记申请须知",
+      "date": null,
+      "url": "https://www.ccopyright.com.cn/index.php?optionid=1058",
+      "note": "仅适用于该中心。按实际受理、缴费和补正通知核实时间。作品补正以接到通知为起点，不能照搬软件登记的起算口径。"
+    },
+    "work-files": {
+      "type": "办理指南",
+      "name": "中国版权保护中心 · 作品登记所需材料",
+      "date": null,
+      "url": "https://www.ccopyright.com.cn/index.php?optionid=1060",
+      "note": "申请表、身份证明、权利归属证明、样本及登记承诺书分开核对。实物样本和委托代理另有材料要求。该中心的清单不可直接套用到其他登记机关。"
+    },
+    "work-form": {
+      "type": "办理指南",
+      "name": "中国版权保护中心 · 作品登记填表说明",
+      "date": null,
+      "url": "https://www.ccopyright.com.cn/index.php?optionid=1062",
+      "note": "分别核对作品性质、创作完成日期和地点、发表信息、权属状况、权利范围、作者姓名与署名。再创作需核对原作品及权利人。签章承诺书使用官网模板。"
     }
   },
   "profiles": {
     "manual": ["gb-doc", "manual-jn"],
-    "software": ["soft-law", "soft-thu", "soft-case"],
-    "works": ["works-law", "works-bj", "works-yiyang", "works-case"],
+    "software": [
+      "soft-law",
+      "r11-notes",
+      "r11-files",
+      "r11-form",
+      "r11-faq",
+      "r11-integrity",
+      "soft-thu",
+      "soft-enterprise",
+      "soft-case",
+      "soft-campus"
+    ],
+    "works": [
+      "works-law",
+      "work-notes",
+      "work-files",
+      "work-form",
+      "works-bj",
+      "works-yiyang",
+      "works-case"
+    ],
     "acceptance": ["gb-doc", "gb-test", "contract-jm", "acceptance-hn"],
     "app": ["mi-create", "mi-review", "hw-apk", "app-case"]
   }

@@ -1,6 +1,10 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import type { Field, Operation, Value, Values } from "../../packages/ui/api";
 
+export function todayInChina() {
+  return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+}
+
 export function FieldInput({
   field,
   value,
@@ -77,12 +81,13 @@ export function FieldInput({
               {...props}
               maxLength={field.type === "number" ? 3 : (field.max ?? 64)}
               type={field.type ?? "text"}
+              inputMode={field.key === "sourceSize" ? "numeric" : undefined}
               min={field.type === "number" ? 1 : undefined}
               max={
                 field.type === "number"
                   ? field.max
                   : field.type === "date"
-                    ? new Date().toISOString().slice(0, 10)
+                    ? todayInChina()
                     : undefined
               }
               placeholder={field.placeholder}

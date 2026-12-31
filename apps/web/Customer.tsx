@@ -35,7 +35,8 @@ import {
   type Values,
 } from "../../packages/ui/api";
 import { Back, Feedback, Loading, Modal } from "../../packages/ui/common";
-import { FieldInput, OperationList } from "./Fields";
+import { FieldInput, OperationList, todayInChina } from "./Fields";
+import { RegistrationFields } from "./RegistrationFields";
 import { PilotQuote, exceptions, type Quote } from "./PilotQuote";
 
 interface Summary {
@@ -407,6 +408,7 @@ function Form({
     key: string;
     value: Value;
     title: string;
+    attachments?: string;
     focus: string;
   }>();
   const action = useAction();
@@ -530,7 +532,11 @@ function Form({
     const removed = operations.filter(
       (op) => !nextOps.some((next) => next.id === op.id),
     );
-    const hasFiles = removed.some((op) => files[op.slot.key]);
+    const attachments = s.uploads
+      .filter((f) => files[f.key] && !nextFiles[f.key])
+      .map((f) => f.label)
+      .join("、");
+    const hasFiles = !!attachments || removed.some((op) => files[op.slot.key]);
     if (
       !confirmed &&
       (hasFiles || removed.some((op) => op.fields.some((f) => v[f.key])))
@@ -539,8 +545,13 @@ function Form({
         key,
         value,
         focus,
+        attachments,
         title:
-          key === "source" ? "切换资料方式" : "删除操作 " + removed[0].number,
+          key === "source"
+            ? "切换资料方式"
+            : attachments
+              ? "更改资料选项"
+              : "删除操作 " + removed[0].number,
       });
       return;
     }
@@ -607,8 +618,15 @@ function Form({
           !/^[a-zA-Z]\w*(\.[a-zA-Z]\w*)+$/.test(String(val))
         )
           bad[f.key] = "请填写正确的包名，例如 com.example.app";
-        if (f.type === "date" && Date.parse(String(val)) > Date.now())
+        if (f.type === "date" && String(val) > todayInChina())
           bad[f.key] = "请选择实际日期";
+        if (
+          f.key === "alias" &&
+          ["无", String(v.title).trim()].includes(String(val).trim())
+        )
+          bad.alias = "简称需与全称不同，没有简称请留空。";
+        if (f.key === "sourceSize" && !/^[1-9][0-9]{0,9}$/.test(String(val)))
+          bad.sourceSize = "请填写正整数。";
       }
       if (
         service === "manual" &&
@@ -632,7 +650,10 @@ function Form({
     }
     errors(bad);
     if (Object.keys(bad).length) {
-      document.getElementById("field-" + Object.keys(bad)[0])?.focus();
+      const input = document.getElementById("field-" + Object.keys(bad)[0]);
+      const section = input?.closest("details");
+      if (section) section.open = true;
+      input?.focus();
       return;
     }
     if (to > step && step === 1) {
@@ -709,17 +730,27 @@ function Form({
             {service === "pilot" && (
               <p className="note">{s.limitation} 至少需要管理员和记录管理。</p>
             )}
-            <div className="form-grid">
-              {fields.map((f) => (
-                <FieldInput
-                  key={f.key}
-                  field={f}
-                  value={v[f.key]}
-                  change={(value) => change(f.key, value)}
-                  error={invalid[f.key]}
-                />
-              ))}
-            </div>
+            {service === "software" || service === "works" ? (
+              <RegistrationFields
+                service={service}
+                fields={fields}
+                values={v}
+                change={change}
+                errors={invalid}
+              />
+            ) : (
+              <div className="form-grid">
+                {fields.map((f) => (
+                  <FieldInput
+                    key={f.key}
+                    field={f}
+                    value={v[f.key]}
+                    change={(value) => change(f.key, value)}
+                    error={invalid[f.key]}
+                  />
+                ))}
+              </div>
+            )}
             {service === "pilot" && (
               <PilotQuote
                 reasons={outOfScope}
@@ -780,7 +811,7 @@ function Form({
                 )}
                 {service === "software" && (
                   <p className="note">
-                    演练程序和文档需能核对名称、版本，文档及权属材料还需能核对权利人。请保留原件，无法识别时转人工。
+                    请提供本次软件的程序正文和原始文档，保留已有目录与原始顺序。名称、版本和权属需与本单一致。请勿上传真实签章、证件或涉密资料。
                   </p>
                 )}
                 {service === "works" && (
@@ -873,16 +904,18 @@ function Form({
         {step === 2 && (
           <>
             <dl className="review-lines">
-              {fields.map((f) => (
-                <div key={f.key}>
-                  <dt>{f.label}</dt>
-                  <dd>
-                    {Array.isArray(v[f.key])
-                      ? (v[f.key] as string[]).join("、")
-                      : String(v[f.key])}
-                  </dd>
-                </div>
-              ))}
+              {fields
+                .filter((f) => !f.optional || !!v[f.key])
+                .map((f) => (
+                  <div key={f.key}>
+                    <dt>{f.label}</dt>
+                    <dd>
+                      {Array.isArray(v[f.key])
+                        ? (v[f.key] as string[]).join("、")
+                        : String(v[f.key])}
+                    </dd>
+                  </div>
+                ))}
               {operations.map((op) => (
                 <div key={op.id} className="operation-review">
                   <dt>操作 {op.number}</dt>
@@ -1001,9 +1034,11 @@ function Form({
         >
           <div className="stack">
             <p>
-              {discard.key === "source"
-                ? "切换后会移除整份操作清单和已关联的截图。"
-                : "这项操作的文字和截图将从草稿移除，其他操作会按顺序重新编号。"}
+              {discard.attachments
+                ? "更改后会从草稿移除不再适用的" + discard.attachments + "。"
+                : discard.key === "source"
+                  ? "切换后会移除整份操作清单和已关联的截图。"
+                  : "这项操作的文字和截图将从草稿移除，其他操作会按顺序重新编号。"}
               移除后无法撤销。
             </p>
             <Feedback {...action} />
@@ -1085,10 +1120,11 @@ function Pending({
       <div className="between">
         <span className="tag warn">需要你办理</span>
         <small>
-          <CalendarClock size={15} /> {stamp(task.due)} 前
+          <CalendarClock size={15} /> 北京时间 {stamp(task.due)} 前
         </small>
       </div>
       <h2>{task.label}</h2>
+      {slot && task.content && <small className="muted">{task.content}</small>}
       {slot ? (
         <Upload
           slot={slot}

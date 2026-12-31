@@ -13,6 +13,7 @@ export interface Field {
   type?: string;
   max?: number;
   optional?: boolean;
+  group?: string;
 }
 export interface Slot extends Field {
   types: string[];

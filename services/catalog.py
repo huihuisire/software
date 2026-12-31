@@ -1,6 +1,6 @@
 import json
 import re
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 import pyotp
 
@@ -12,7 +12,9 @@ CATALOG = {p["id"]: p for p in json.loads((ROOT / "packages/contracts/catalog.js
 OPERATIONS = CATALOG["manual"]["operations"]
 STAGES = json.loads((ROOT / "packages/contracts/status.json").read_text("utf8"))
 REGISTRATION = {"works", "software"}
-SOFTWARE_COLLATION = "a4-demo-1"
+SOFTWARE_COLLATION = "a4-demo-2"
+PREVIOUS_COLLATION = "a4-demo-1"
+BEIJING = timezone(timedelta(hours=8))
 DAY = 86400000
 MARKETS = {
     "小米演练": {
@@ -211,13 +213,21 @@ def validate_fields(service, fields, final=False):
             check(value in f["choices"], f"请重新选择{label}")
         if f.get("type") == "date":
             try:
-                check(date.fromisoformat(value) <= date.today(), f"请核对{label}")
+                day = date.fromisoformat(value)
+                check(day.isoformat() == value and day <= datetime.now(BEIJING).date(), f"请核对{label}")
             except ValueError:
                 check(False, f"请核对{label}")
         if key == "package" and final:
             check(re.fullmatch(r"[a-zA-Z][\w]*(?:\.[a-zA-Z][\w]*)+", value, re.ASCII), "请核对应用包名")
+        if key == "sourceSize" and final:
+            check(re.fullmatch(r"[1-9][0-9]{0,9}", value), "源程序总行数应为正整数")
     if final:
         check(fields.get("consent") is True, "请先确认本次资料用途")
+        if service == "software" and fields.get("alias"):
+            check(
+                fields["alias"].strip() not in ("无", fields["title"].strip()),
+                "请填写有区别的软件简称，没有简称请留空",
+            )
         if service == "manual" and fields["source"] == "自有测试站":
             check(fields["role"] == "项目管理员", "自有测试站仅提供项目管理员角色，其他角色请上传截图")
         if service == "pilot":

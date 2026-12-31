@@ -45,7 +45,9 @@
         "label": "使用环境与准备工作",
         "max": 100,
         "optional": true,
-        "when": { "source": "上传截图" },
+        "when": {
+          "source": "上传截图"
+        },
         "placeholder": "例如 使用桌面浏览器，以项目管理员身份进入工作台"
       },
       {
@@ -53,7 +55,9 @@
         "label": "异常处理与求助方式",
         "max": 100,
         "optional": true,
-        "when": { "source": "上传截图" },
+        "when": {
+          "source": "上传截图"
+        },
         "placeholder": "例如 保存失败时先查询记录，再联系项目管理员"
       }
     ],
@@ -118,6 +122,12 @@
         "label": "软件全称"
       },
       {
+        "key": "alias",
+        "label": "软件简称",
+        "optional": true,
+        "placeholder": "没有简称请留空"
+      },
+      {
         "key": "version",
         "label": "版本号",
         "placeholder": "例如 V1.0"
@@ -128,9 +138,55 @@
         "placeholder": "与权属材料一致的姓名或全称"
       },
       {
+        "key": "acquisition",
+        "label": "权利取得方式",
+        "optional": true,
+        "choices": ["原始取得", "受让", "继承", "承受"]
+      },
+      {
+        "key": "rightsScope",
+        "label": "权利范围",
+        "optional": true,
+        "choices": ["全部权利", "部分权利"]
+      },
+      {
+        "key": "rightsItems",
+        "label": "具体权项",
+        "when": {
+          "rightsScope": "部分权利"
+        },
+        "max": 160,
+        "placeholder": "按证明文件填写实际享有的权利"
+      },
+      {
         "key": "development",
         "label": "开发方式",
-        "choices": ["独立开发", "合作开发", "委托开发", "其他"]
+        "choices": ["独立开发", "合作开发", "委托开发", "下达任务开发", "其他"]
+      },
+      {
+        "key": "softwareNature",
+        "label": "软件作品说明",
+        "optional": true,
+        "choices": ["原创软件", "修改本方软件", "修改他人软件"]
+      },
+      {
+        "key": "changes",
+        "label": "修改说明",
+        "when": {
+          "softwareNature": ["修改本方软件", "修改他人软件"]
+        },
+        "type": "textarea",
+        "max": 500,
+        "placeholder": "说明原软件、版本及实际功能或性能改进"
+      },
+      {
+        "key": "previousRegistration",
+        "label": "前期版本原登记号",
+        "optional": true,
+        "when": {
+          "softwareNature": ["修改本方软件", "修改他人软件"]
+        },
+        "placeholder": "前期版本有登记时填写"
       },
       {
         "key": "finished",
@@ -145,6 +201,61 @@
         "max": 1200
       },
       {
+        "key": "purpose",
+        "label": "开发目的",
+        "optional": true,
+        "group": "technology",
+        "max": 120
+      },
+      {
+        "key": "industry",
+        "label": "面向领域或行业",
+        "optional": true,
+        "group": "technology",
+        "max": 80
+      },
+      {
+        "key": "hardware",
+        "label": "开发与运行硬件环境",
+        "optional": true,
+        "group": "technology",
+        "max": 200,
+        "placeholder": "型号、配置与专用设备"
+      },
+      {
+        "key": "environment",
+        "label": "开发与运行软件环境",
+        "optional": true,
+        "group": "technology",
+        "max": 220,
+        "placeholder": "操作系统、支持软件及版本"
+      },
+      {
+        "key": "languages",
+        "label": "编程语言",
+        "optional": true,
+        "group": "technology",
+        "max": 128,
+        "placeholder": "填写实际使用的全部编程语言"
+      },
+      {
+        "key": "sourceSize",
+        "label": "源程序总行数",
+        "optional": true,
+        "group": "technology",
+        "max": 10,
+        "placeholder": "以完整源程序统计为准"
+      },
+      {
+        "key": "features",
+        "label": "技术特点",
+        "optional": true,
+        "group": "technology",
+        "max": 450,
+        "type": "textarea",
+        "placeholder": "按实际实现填写"
+      },
+      {
         "key": "published",
         "label": "发表情况",
         "choices": ["尚未发表", "已发表"]
@@ -156,6 +267,15 @@
         "when": {
           "published": "已发表"
         }
+      },
+      {
+        "key": "publishPlace",
+        "label": "首次发表地点",
+        "optional": true,
+        "when": {
+          "published": "已发表"
+        },
+        "placeholder": "国家和城市"
       },
       {
         "key": "ai",
@@ -189,6 +309,33 @@
       {
         "key": "rights",
         "label": "权属及授权证明",
+        "types": ["pdf", "txt", "docx", "png", "jpg", "jpeg"],
+        "optional": false
+      },
+      {
+        "key": "developmentProof",
+        "label": "开发合同、合作协议或项目任务书",
+        "when": {
+          "development": ["合作开发", "委托开发", "下达任务开发"]
+        },
+        "types": ["pdf", "txt", "docx", "png", "jpg", "jpeg"],
+        "optional": false
+      },
+      {
+        "key": "license",
+        "label": "原软件权利人许可证明",
+        "when": {
+          "softwareNature": "修改他人软件"
+        },
+        "types": ["pdf", "txt", "docx", "png", "jpg", "jpeg"],
+        "optional": false
+      },
+      {
+        "key": "succession",
+        "label": "权利继受证明",
+        "when": {
+          "acquisition": ["受让", "继承", "承受"]
+        },
         "types": ["pdf", "txt", "docx", "png", "jpg", "jpeg"],
         "optional": false
       }
@@ -239,6 +386,27 @@
         "placeholder": "与权属材料一致的姓名或全称"
       },
       {
+        "key": "acquisition",
+        "label": "权利取得方式",
+        "optional": true,
+        "choices": ["原始取得", "受让", "继承", "承受"]
+      },
+      {
+        "key": "rightsScope",
+        "label": "权利范围",
+        "optional": true,
+        "choices": ["全部权利", "部分权利"]
+      },
+      {
+        "key": "rightsItems",
+        "label": "具体权项",
+        "when": {
+          "rightsScope": "部分权利"
+        },
+        "max": 160,
+        "placeholder": "按证明文件填写实际享有的权利"
+      },
+      {
         "key": "creation",
         "label": "创作方式",
         "choices": ["独创", "合作", "改编", "委托", "职务"]
@@ -251,9 +419,23 @@
         }
       },
       {
+        "key": "originOwner",
+        "label": "原作品权利人",
+        "optional": true,
+        "when": {
+          "creation": "改编"
+        }
+      },
+      {
         "key": "finished",
         "label": "完成日期",
         "type": "date"
+      },
+      {
+        "key": "creationPlace",
+        "label": "创作完成地点",
+        "optional": true,
+        "placeholder": "国家和城市"
       },
       {
         "key": "count",
@@ -280,6 +462,15 @@
         "when": {
           "published": "已发表"
         }
+      },
+      {
+        "key": "publishPlace",
+        "label": "首次发表地点",
+        "optional": true,
+        "when": {
+          "published": "已发表"
+        },
+        "placeholder": "国家和城市"
       },
       {
         "key": "ai",

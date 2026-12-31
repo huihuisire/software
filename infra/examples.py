@@ -2,6 +2,7 @@
 
 import json
 import os
+from contextlib import closing
 from datetime import UTC, datetime
 from io import BytesIO
 from zipfile import ZipFile
@@ -10,6 +11,7 @@ from infra.android_check import EXPECTED as MARKET_SIZES
 from infra.android_check import check_pixels
 from infra.browser_case import Portal
 from infra.ops import source_id
+from infra.pdf_checks import checked_pdf
 from infra.verify import isolated, save
 from services.config import ROOT
 from services.db import now, pack, sha
@@ -136,6 +138,61 @@ def inspect_output(rid, kind, content, agency, directory):
                 }
 
 
+def inspect_registration(portal, case, detail):
+    """Check only the bundled synthetic originals. Never run contributed code."""
+    rid = detail["id"]
+    proof = detail["runs"][0]["evidence"]
+    key = proof["artifacts"][0]["file"]
+    path = f"ops/requests/{rid}/files/{key}"
+    for account in ["甲", "乙", "客服"]:
+        portal.call(path, WHY, account, status=403)
+    portal.call(f"me/results/{key}/download", account="甲", status=404)
+    packet = portal.call(path, WHY, "复核", binary=True)
+    assert sha(packet) == proof["packetDigest"]
+    originals = {k: read_file(SAMPLES / case["folder"], name) for k, name in case["uploads"].items()}
+    report = {"customerHttp": 403, "edition": proof["reference"]["version"]}
+    with ZipFile(BytesIO(packet)) as archive:
+        assert archive.testzip() is None
+        index = json.loads(archive.read("对照索引.json"))
+        assert index["digests"] == {k: sha(b) for k, b in originals.items()}
+        for key in ["filing", "reviewChecklist"]:
+            item = index[key]
+            text = archive.read(item["name"])
+            assert sha(text) == item["digest"] and "演练" in text.decode()
+        fields = case["fields"]
+        form = archive.read("内部填表对照.txt").decode()
+        assert fields["title"] in form and fields["owner"] in form
+        if case["service"] == "works":
+            assert "承诺书" in form and "collation" not in index
+            return report
+        start = index["documentStart"]
+        assert start["contents"] and start["start"] == 4
+        assert archive.read(start["prefix"]["name"]) == originals["document"].split("目录".encode())[0]
+        assert len(originals["program"].decode().splitlines()) == int(fields["sourceSize"])
+        for doc in index["collation"]["documents"]:
+            kind = doc["kind"]
+            raw = originals["program" if kind == "程序" else "document"].decode().splitlines()
+            pages = index[kind]
+            assert doc["attention"] and doc["selected"] == doc["total"] == len(pages)
+            cursor = 1 if kind == "程序" else start["start"]
+            words = []
+            for n, page in enumerate(pages, 1):
+                assert page["page"] == n and page["from"] == cursor
+                text = archive.read(f"{kind}/{n:04}.txt")
+                assert sha(text) == page["digest"]
+                assert text.decode() == "\n".join(raw[cursor - 1 : page["to"]])
+                cursor = page["to"] + 1
+                words.append([fields["title"], fields["version"], f"第 {n} 页"])
+            assert cursor == len(raw) + 1
+            with checked_pdf(archive.read(doc["name"]), words, kind) as pdf:
+                for n in range(len(pdf)):
+                    with closing(pdf[n]) as page, closing(page.get_textpage()) as content:
+                        top = content.get_text_bounded(left=470, bottom=780)
+                        assert "".join(top.split()) == f"第{n + 1}页"
+            report[kind] = len(pages)
+    return report
+
+
 def rehearse(portal, case, order, reply):
     folder = case["folder"]
     service, kinds = EXPECTED[folder]
@@ -158,8 +215,11 @@ def rehearse(portal, case, order, reply):
     detail = portal.wait(rid)
     assert detail["service"] == service
     assert detail["state"] == ("case" if registration else "market_review" if agency else "review")
-    assert "results" not in portal.call(own, account="甲")
+    assert not {"results", "filing", "reference", "draft", "files", "runs"} & set(
+        portal.call(own, account="甲")
+    )
     if registration:
+        inspection = inspect_registration(portal, case, detail)
         case_events(portal, rid, fields)
     if agency:
         for channel, suffix, status in [("小米演练", "mi", "approved"), ("华为演练", "hw", "rejected")]:
@@ -192,6 +252,7 @@ def rehearse(portal, case, order, reply):
         "request": rid,
         "stage": active["stage"],
         "duplicateSuppressed": True,
+        **({"inspection": inspection} if registration else {}),
         "outputs": files,
     }
 

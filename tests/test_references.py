@@ -9,10 +9,30 @@ from test_acceptance import FIELDS, FILES
 from test_market_review import HW, MI, RECEIPT, prepare
 from test_registration import emit, request, work
 
+from services.config import ROOT
 from services.db import pack
 from services.production.types import Review
 from services.references import BOOK, snapshot, stamp
 from services.security import protect_json, reveal
+
+
+def test_public_document_matches_the_selected_official_pages_and_cases():
+    document = (ROOT / "docs/06-文档规范与公开案例.md").read_text("utf8")
+    assert BOOK["version"] in document and f"{len(BOOK['sources'])} 条来源" in document
+    urls = [entry["url"] for entry in BOOK["sources"].values()]
+    assert len(set(urls)) == len(urls)
+    for url in urls:
+        assert f"]({url})" in document
+    assert {key for key in BOOK["profiles"]["software"] if key.startswith("r11-")} == {
+        "r11-notes",
+        "r11-files",
+        "r11-form",
+        "r11-faq",
+        "r11-integrity",
+    }
+    assert {"work-notes", "work-files", "work-form"} <= set(BOOK["profiles"]["works"])
+    for markets in [[MI], [HW], [HW, MI]]:
+        stamp("app", {"reference": snapshot("app", markets), "markets": markets})
 
 
 def test_sources_are_scoped_and_current_when_captured():
@@ -28,10 +48,13 @@ def test_sources_are_scoped_and_current_when_captured():
     for service in BOOK["profiles"]:
         ref = snapshot(service, [MI, HW])
         assert "公开案例" in {s["type"] for s in ref["sources"].values()}
-        stamp(service, {"reference": ref})
+        stamp(service, {"reference": ref, "markets": [MI, HW]})
+        if service == "app":
+            with pytest.raises(Review):
+                stamp(service, {"reference": ref})
         ref["sources"].clear()
         with pytest.raises(Review):
-            stamp(service, {"reference": ref})
+            stamp(service, {"reference": ref, "markets": [MI, HW]})
     assert snapshot("pilot") is None
     assert set(snapshot("app", [HW])["sources"]) == {"hw-apk"}
     assert "hw-apk" not in snapshot("app", [MI])["sources"]

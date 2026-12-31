@@ -8,7 +8,7 @@ from pydantic import Field
 
 from services import storage
 from services.api.auth import DB, Customer
-from services.catalog import DAY, active, operation_specs
+from services.catalog import DAY, SOFTWARE_COLLATION, active, operation_specs
 from services.db import now, sha, uid
 from services.security import Body, check, protect, require, reveal
 
@@ -33,12 +33,20 @@ def fields_for(t, req):
     return json.loads(reveal(t.cfg, req["id"], req["fields"]))
 
 
-def task_options(service, fields):
+def task_options(t, req, fields):
+    service = req["service"]
     # A failed fixture step may be supplemented with that step's screenshot.
     # This does not grant permission to upload it in the self-capture draft.
     if service == "manual" and fields.get("source") == "自有测试站":
         return operation_specs("uploads", {})
-    return active(service, "uploads", fields)
+    slots = active(service, "uploads", fields)
+    if service == "software" and req["version"]:
+        original = json.loads(
+            t.scalar("SELECT policy FROM inputs WHERE request_id=? AND version=1", req["id"])
+        )
+        if original.get("collation") != SOFTWARE_COLLATION:
+            return [slot for slot in slots if slot["key"] in ("program", "document", "rights")]
+    return slots
 
 
 def authorize_slot(t, req, slot, task_id):
@@ -57,9 +65,7 @@ def authorize_slot(t, req, slot, task_id):
     else:
         require(req["state"] == "draft", "需求已锁定，不能修改", 409)
     fields = fields_for(t, req)
-    options = (
-        task_options(req["service"], fields) if task_id else active(req["service"], "uploads", fields)
-    )
+    options = task_options(t, req, fields) if task_id else active(req["service"], "uploads", fields)
     spec = next((i for i in options if i["key"] == slot), None)
     require(spec, "此项不属于当前套餐或资料方式", 422)
     return spec["types"]

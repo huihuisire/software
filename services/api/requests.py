@@ -190,7 +190,8 @@ def snapshot(t, req):
         rid,
     )
     manifest = {b["slot"]: b for b in files}
-    for slot in active(svc, "uploads", fields):
+    slots = task_options(t, req, fields) if svc == "software" else active(svc, "uploads", fields)
+    for slot in slots:
         if not slot["optional"]:
             check(slot["key"] in manifest, "请上传" + slot["label"])
     check(
@@ -297,7 +298,7 @@ TASKS = {
 }
 
 
-def open_task(t, req, kind, slot, hours, actor, reason, *, resume=None):
+def open_task(t, req, kind, slot, hours, actor, reason, *, resume=None, due=None):
     rid = req["id"]
     require(
         req["state"] not in ("draft", "waiting", "closed", "released") and not req["active_set"],
@@ -305,11 +306,15 @@ def open_task(t, req, kind, slot, hours, actor, reason, *, resume=None):
         409,
     )
     if kind in ("file", "correction"):
-        spec = next(
-            (s for s in task_options(req["service"], fields_for(t, req)) if s["key"] == slot), None
-        )
+        spec = next((s for s in task_options(t, req, fields_for(t, req)) if s["key"] == slot), None)
         check(spec, "仅允许指定原套餐材料")
         label, content = ("请补充" if kind == "file" else "请补正") + spec["label"], None
+        if kind == "correction":
+            content = (
+                "截止时间按已核对的演练通知填写。"
+                if due
+                else "此为演练待办时限，机构期限以正式通知为准。"
+            )
     else:
         check(req["service"] in REGISTRATION and kind in TASKS and not slot, "此订单不适用本人手续")
         label, content = TASKS[kind]
@@ -330,7 +335,7 @@ def open_task(t, req, kind, slot, hours, actor, reason, *, resume=None):
         label=label,
         content=protect(t.cfg, "task/" + key, content) if content else None,
         state="pending",
-        due=now() + hours * 3600000,
+        due=due if due is not None else now() + hours * 3600000,
         created=now(),
         resume=resume or req["state"],
     )

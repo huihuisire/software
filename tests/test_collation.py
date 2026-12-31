@@ -15,7 +15,7 @@ def review_zip(api, rid):
     row = api.get(path, "复核")
     assert row["state"] == "case" and not row["candidates"]
     record = row["runs"][0]
-    assert record["versions"]["tool"] == row["policy"]["collation"] == "a4-demo-1"
+    assert record["versions"]["tool"] == row["policy"]["collation"] == "a4-demo-2"
     zip_id = record["evidence"]["artifacts"][0]["file"]
     inspect = path + "/files/" + zip_id
     action = {"reason": "核对程序及文档的页序"}

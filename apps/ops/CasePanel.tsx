@@ -37,7 +37,8 @@ function Collation({ item, done }: { item: CaseRow; done: Update }) {
       r.evidence?.artifacts.some((f) => f.file === artifact.id),
   );
   const copy = run?.evidence?.collation;
-  if (!copy) return null;
+  const filing = run?.evidence?.filing;
+  if (!copy && !filing) return null;
   const available =
     !!item.authority &&
     item.state !== "closed" &&
@@ -45,50 +46,81 @@ function Collation({ item, done }: { item: CaseRow; done: Update }) {
   return (
     <section className="collation" aria-labelledby="collation-heading">
       <div className="between">
-        <h4 id="collation-heading">登记材料核对稿</h4>
+        <h4 id="collation-heading">
+          {copy ? "登记材料核对稿" : "作品登记核对包"}
+        </h4>
         <span className="tag">输入 v{item.version}</span>
       </div>
-      <dl>
-        {copy.documents.map((doc) => (
-          <div key={doc.kind}>
-            <dt>
-              {doc.kind}
-              <small>{doc.lines} 行</small>
-            </dt>
-            <dd>
-              <span>
-                选取 <strong>{doc.selected}</strong> / {doc.total} 页
-              </span>
-              <small>
-                {doc.selected === doc.total
-                  ? "全部原页"
-                  : "原页 " +
-                    doc.ranges
-                      .map(([first, last]) =>
-                        first === last ? String(first) : first + "–" + last,
-                      )
-                      .join("、")}{" "}
-                · 每 {doc.perPage} 行分页
-              </small>
-              {!!doc.attention?.length && (
-                <small className="line-attention">
-                  待核对　
-                  {doc.attention
-                    .slice(0, 3)
-                    .map((p) => `原页 ${p.page} 非空 ${p.nonempty} 行`)
-                    .join("、")}
-                  {doc.attention.length > 3 && ` 等 ${doc.attention.length} 页`}
+      {copy && (
+        <dl>
+          {copy.documents.map((doc) => (
+            <div key={doc.kind}>
+              <dt>
+                {doc.kind}
+                <small>{doc.lines} 行</small>
+              </dt>
+              <dd>
+                <span>
+                  选取 <strong>{doc.selected}</strong> / {doc.total} 页
+                </span>
+                <small>
+                  {doc.selected === doc.total
+                    ? "全部原页"
+                    : "原页 " +
+                      doc.ranges
+                        .map(([first, last]) =>
+                          first === last ? String(first) : first + "–" + last,
+                        )
+                        .join("、")}{" "}
+                  · 每 {doc.perPage} 行分页
                 </small>
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
+                {!!doc.attention?.length && (
+                  <small className="line-attention">
+                    待核对　
+                    {doc.attention
+                      .slice(0, 3)
+                      .map((p) => `原页 ${p.page} 非空 ${p.nonempty} 行`)
+                      .join("、")}
+                    {doc.attention.length > 3 &&
+                      ` 等 ${doc.attention.length} 页`}
+                  </small>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <p className="small">
-        仅供内部演练核对。包内含 PDF、逐页原文和来源索引。
-        {copy.documents.some((d) => d.attention?.length) &&
+        仅供内部演练核对。
+        {copy ? "包内含 PDF、逐页原文和来源索引。" : "包内含原作及来源索引。"}
+        {copy?.documents.some((d) => d.attention?.length) &&
           "短页及空白行已列入清单，请按原件核实适用情形。"}
       </p>
+      {filing && (
+        <details className="filing">
+          <summary>
+            <span>填表对照与签章核对</span>
+            {filing.missing.length > 0 && (
+              <small>{filing.missing.length} 项待补核</small>
+            )}
+          </summary>
+          <div className="enter">
+            {filing.missing.length > 0 && (
+              <p>
+                <strong>演练未填</strong>　{filing.missing.join("、")}。
+              </p>
+            )}
+            <ul>
+              {[...filing.notes, ...filing.checks].map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
+            <p>
+              以当日受理机关和通知为准。内部对照仅用于核实，不代替官网表单。
+            </p>
+          </div>
+        </details>
+      )}
       {available ? (
         <Approve
           label="下载核对包"
@@ -118,12 +150,18 @@ export function CasePanel({ item, done }: { item: CaseRow; done: Update }) {
   );
   const [event, choose] = useState("");
   const [slot, select] = useState("");
+  const [until, setUntil] = useState("");
   const [raw, write] = useState("");
   const [reason, change] = useState("");
   const [verified, check] = useState(false);
   const action = useAction();
   const unknown = !!item.receipts?.some((r) => r.status === "unknown");
   const rule = item.policy?.rule;
+  const deadline =
+    event === "correction" && until ? until + "+08:00" : undefined;
+  const rows = deadline
+    ? { ...labels, slot: "补正材料", deadline: "截止时间" }
+    : labels;
   const expected: Record<string, unknown> = {
     demo: true,
     title: item.fields?.title,
@@ -133,6 +171,7 @@ export function CasePanel({ item, done }: { item: CaseRow; done: Update }) {
     channel: rule?.agency,
     caseNo,
     kind: event,
+    ...(deadline ? { slot, deadline } : {}),
   };
   const next: Record<string, string[]> = {
     processing: ["submitted", "rejected"],
@@ -156,7 +195,7 @@ export function CasePanel({ item, done }: { item: CaseRow; done: Update }) {
   return (
     <section className="case-panel stack">
       <h3>登记办件</h3>
-      {item.service === "software" && <Collation item={item} done={done} />}
+      <Collation item={item} done={done} />
       {rule && (
         <div className="small muted">
           {rule.agency}　{rule.version}　有效至 {stamp(rule.valid_until)}
@@ -200,8 +239,11 @@ export function CasePanel({ item, done }: { item: CaseRow; done: Update }) {
                 original: event === "unknown" ? null : raw,
                 lookup: unknown,
                 slot: event === "correction" ? slot : "",
+                deadline,
               });
               choose("");
+              select("");
+              setUntil("");
               write("");
               change("");
               check(false);
@@ -235,6 +277,8 @@ export function CasePanel({ item, done }: { item: CaseRow; done: Update }) {
               value={event}
               onChange={(e) => {
                 choose(e.target.value);
+                select("");
+                setUntil("");
                 write("");
                 check(false);
                 action.setNotice("");
@@ -252,21 +296,46 @@ export function CasePanel({ item, done }: { item: CaseRow; done: Update }) {
             </select>
           </label>
           {event === "correction" && (
-            <label>
-              指定补正材料
-              <select
-                value={slot}
-                onChange={(e) => select(e.target.value)}
-                required
-              >
-                <option value="">请选择</option>
-                {item.options.map((f) => (
-                  <option key={f.key} value={f.key}>
-                    {f.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="stack correction-notice enter">
+              <label>
+                指定补正材料
+                <select
+                  value={slot}
+                  onChange={(e) => {
+                    select(e.target.value);
+                    check(false);
+                  }}
+                  required
+                >
+                  <option value="">请选择</option>
+                  {item.options.map((f) => (
+                    <option key={f.key} value={f.key}>
+                      {f.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                通知截止时间（北京时间）
+                <input
+                  type="datetime-local"
+                  value={until}
+                  aria-describedby="correction-help"
+                  onChange={(e) => {
+                    setUntil(e.target.value);
+                    check(false);
+                  }}
+                />
+              </label>
+              <small className="muted" id="correction-help">
+                {item.service === "software"
+                  ? "软件登记请核对补正通知发出日。"
+                  : "作品登记请核对收到补正通知的日期。"}
+                {deadline
+                  ? "请按原件核对截止时间和指定材料。"
+                  : "留空仅按演练待办的 72 小时计时，不能用作机构期限。"}
+              </small>
+            </div>
           )}
           {event && event !== "unknown" && (
             <>
@@ -311,7 +380,7 @@ export function CasePanel({ item, done }: { item: CaseRow; done: Update }) {
                     <b>锁定信息</b>
                     <b>回执内容</b>
                   </div>
-                  {Object.entries(labels).map(([k, v]) => (
+                  {Object.entries(rows).map(([k, v]) => (
                     <div key={k}>
                       <span>{v}</span>
                       <span>{String(expected[k])}</span>

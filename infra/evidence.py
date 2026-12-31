@@ -71,6 +71,13 @@ ILLUSTRATIONS = [
             "collation.jpg",
             "390-collation.png",
             "1440-collation.png",
+            "390-filing.png",
+            "1440-filing.png",
+            "390-software-tech.png",
+            "360-development-proof.png",
+            "360-correction-notice.png",
+            "1440-correction-notice.png",
+            "390-correction-task.png",
             "360-operations-input.png",
             "390-operations-attachments.png",
             "768-operations-confirm.png",
@@ -131,6 +138,11 @@ def example_checks(report):
     for i, case in enumerate(cases, 1):
         service, kinds = EXPECTED[case["directory"]]
         stage = "issued" if service in ("software", "works") else "ready"
+        if service in ("software", "works"):
+            inspection = case["inspection"]
+            ensure(inspection["customerHttp"] == 403 and inspection["edition"], "内部登记核对包")
+            if service == "software":
+                ensure(inspection["程序"] == 2 and inspection["文档"] == 2, "登记核对稿页码及原序")
         ensure(
             case["duplicateSuppressed"]
             and case["id"] == f"SAMPLE-{i:02}"
@@ -273,6 +285,16 @@ def checks():
     ensure(
         any(x.get("quote") and x.get("withdrawn") and x.get("explicit") for x in fields),
         "试点核价与撤回",
+    )
+    ensure(
+        any(
+            x.get("filing")
+            and x.get("conditionalProof") == 3
+            and x.get("noticeDeadline")
+            and x.get("discardConfirmed")
+            for x in fields
+        ),
+        "登记条件原件及补正通知",
     )
     ensure(
         set(x["service"] for x in fields) == set(CATALOG)

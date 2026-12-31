@@ -4,6 +4,7 @@ import json
 import re
 import time
 from contextlib import closing
+from datetime import datetime, timedelta
 from io import BytesIO
 from zipfile import ZipFile
 
@@ -13,6 +14,7 @@ from infra import samples
 from infra.browser_case import Portal, advance, claim, login, submit
 from infra.pdf_checks import checked_pdf
 from infra.visual import OUT, WIDTHS, grid, shot
+from services.catalog import BEIJING
 from services.db import sha
 from services.runner.browser import browser
 
@@ -165,6 +167,11 @@ def registration_copies(ops):
     expect(box).to_contain_text("原页 3 非空 23 行")
     expect(box).to_contain_text("原页 1 非空 4 行")
     widths(ops, "collation", False, center=box)
+    box.locator(".filing summary").click()
+    expect(box).to_contain_text("无法唯一确认目录起点")
+    expect(box).to_contain_text("开发目的")
+    widths(ops, "filing", False, center=box.locator(".filing"))
+    box.locator(".filing summary").click()
     with ops.expect_download() as download:
         approval(ops, "下载核对包", "对照合成样本的页序和文字")
     assert download.value.suggested_filename == "内部登记核对.zip"
@@ -173,11 +180,12 @@ def registration_copies(ops):
         index = json.loads(z.read("对照索引.json"))
         assert index["inputVersion"] == 1
         assert sha(z.read("内部核对清单.txt")) == index["reviewChecklist"]["digest"]
+        assert sha(z.read("内部填表对照.txt")) == index["filing"]["digest"]
         for i, (kind, pages) in enumerate([("程序", 3), ("文档", 1)]):
             item = index["collation"]["documents"][i]
             raw = z.read(item["name"])
             assert item["kind"] == kind and item["digest"] == sha(raw)
-            words = [["青竹", "V1.0", f"原页 {p} / {pages}"] for p in range(1, pages + 1)]
+            words = [["青竹", "V1.0", f"原页 {p} / {pages}", f"第 {p} 页"] for p in range(1, pages + 1)]
             with (
                 checked_pdf(raw, words, kind) as doc,
                 closing(doc[0]) as page,
@@ -601,6 +609,136 @@ def pilot_quote(portal, page, ops, url):
     }
 
 
+def filing_fields(portal, page, ops, url):
+    print("browser software registration proof", flush=True)
+    resize(page, 390)
+    page.goto(url + "/claim")
+    rid = claim(page, portal.order("software")["code"])
+    fields, files = samples.registration()
+    basics(
+        page,
+        {
+            **fields,
+            "alias": "青竹",
+            "published": "已发表",
+            "publishDate": "2025-02-01",
+            "publishPlace": "中国杭州",
+            "rightsScope": "部分权利",
+            "rightsItems": "复制权",
+            "softwareNature": "修改他人软件",
+            "changes": "演练变更内容",
+            "development": "委托开发",
+            "acquisition": "受让",
+        },
+    )
+    advance(page)
+    expect(page.locator("#field-alias")).to_be_focused()
+    page.locator("#field-alias").fill("青")
+    tech = page.locator(".tech-fields")
+    tech.locator("summary").click()
+    basics(page, {"sourceSize": "0", "languages": "Python", "purpose": "整理演练记录"})
+    tech.locator("summary").click()
+    advance(page)
+    expect(page.locator("#field-sourceSize")).to_be_focused()
+    expect(page.get_by_role("alert")).to_contain_text("正整数")
+    page.locator("#field-sourceSize").fill("123")
+    widths(page, "software-tech", False, center=tech)
+    advance(page)
+    expect(page.get_by_role("heading", name="准备办理资料")).to_be_visible()
+    attachments = [
+        ("developmentProof", "开发方式：委托开发"),
+        ("license", "授权范围：代办并代领"),
+        ("succession", "权利取得方式：受让"),
+    ]
+    for i, (key, line) in enumerate(attachments):
+        files[key] = (f"演练依据{i + 1}.txt", ("名称：青竹\n权利人：青竹工作室\n" + line).encode())
+    for key, pair in files.items():
+        if key == "developmentProof":
+            advance(page)
+            expect(page.locator("#file-" + key)).to_be_focused()
+            widths(page, "development-proof", False, center=page.locator("#file-" + key))
+        feed_file(page.locator("#file-" + key), pair)
+        expect(page.get_by_text(pair[0], exact=True)).to_be_visible(timeout=12000)
+    button(page, "上一步").click()
+    dev = page.locator("#field-development")
+    dev.select_option("独立开发")
+    confirm = page.get_by_role("dialog", name="更改资料选项")
+    expect(confirm).to_contain_text("开发合同")
+    button(confirm, "保留内容").click()
+    expect(dev).to_have_value("委托开发")
+    dev.select_option("独立开发")
+    button(confirm, "确认移除").click()
+    expect(confirm).to_have_count(0)
+    expect(dev).to_have_value("独立开发")
+    draft = portal.call("me/requests/" + rid, account="甲")["draft"]
+    assert {f["slot"] for f in draft["files"]} == set(files) - {"developmentProof"}
+    dev.select_option("委托开发")
+    advance(page)
+    feed_file(page.locator("#file-developmentProof"), files["developmentProof"])
+    expect(page.get_by_text(files["developmentProof"][0], exact=True)).to_be_visible()
+    advance(page)
+    expect(page.get_by_role("heading", name="确认本次需求")).to_be_visible()
+    expect(page.locator(".review-lines")).not_to_contain_text("undefined")
+    expect(page.locator(".review-lines")).to_contain_text("中国杭州")
+    submit(page)
+    wait_state(portal, rid, "case", page)
+    open_order(ops, url, rid)
+    ops.locator(".filing summary").click()
+    expect(ops.locator(".filing")).to_contain_text("仅有部分权利")
+    expect(ops.locator(".filing")).to_contain_text("继受取得")
+    expect(ops.locator(".filing")).not_to_contain_text("源程序总行数")
+    detail = portal.call("me/requests/" + rid, account="甲")
+    assert not {"draft", "results", "filing"} & set(detail)
+    assert "权利" not in str(detail) and "Python" not in str(detail)
+    event(ops, "已提交")
+    ops.get_by_role("combobox", name="办理事件").select_option(label="要求补正")
+    box = ops.locator(".correction-notice")
+    expect(box).to_contain_text("72 小时")
+    box.get_by_label("指定补正材料").select_option("license")
+    due = (datetime.now(BEIJING) + timedelta(days=26)).replace(
+        hour=16, minute=10, second=0, microsecond=0
+    )
+    date_input = box.get_by_label("通知截止时间")
+    date_input.fill(due.strftime("%Y-%m-%dT%H:%M"))
+    button(ops, "载入本机合成样例").click()
+    comparison = ops.locator(".case-panel .comparison")
+    expect(comparison).to_contain_text("截止时间")
+    expect(comparison).to_contain_text(due.isoformat(timespec="minutes"))
+    checked = ops.get_by_role("checkbox", name=re.compile("已核对原件"))
+    checked.check()
+    box.get_by_label("指定补正材料").select_option("program")
+    expect(checked).not_to_be_checked()
+    expect(comparison).to_contain_text("不符")
+    box.get_by_label("指定补正材料").select_option("license")
+    expect(comparison).not_to_contain_text("不符")
+    widths(ops, "correction-notice", False, center=box)
+    checked.check()
+    ops.get_by_label("操作原因").fill("核对演练补正通知的截止时间和文件")
+    button(ops, "核验并记录回执").click()
+    wait_state(portal, rid, "waiting", page)
+    task = portal.call("me/requests/" + rid, account="甲")["task"]
+    assert task["slot"] == "license" and task["due"] == int(due.timestamp()) * 1000
+    page.reload()
+    task_box = page.locator(".task-box")
+    expect(task_box).to_contain_text("北京时间 " + due.strftime("%Y/%m/%d %H:%M"))
+    expect(task_box).to_contain_text("原软件权利人许可证明")
+    expect(page.locator("input[type=file]")).to_have_count(1)
+    widths(page, "correction-task", False, center=task_box)
+    feed_file(page.locator("#file-license"), files["license"])
+    button(page, "提交指定补件").click()
+    expect(task_box).to_have_count(0)
+    row = wait_state(portal, rid, "case", page)
+    assert row["version"] == 2 and row["runs"][0]["evidence"]["inputVersion"] == 2
+    return {
+        "service": "software",
+        "filing": True,
+        "noticeDeadline": True,
+        "discardConfirmed": True,
+        "conditionalProof": len(attachments),
+        "keys": sorted(detail),
+    }
+
+
 def suite(url, cfg):
     ART.mkdir(parents=True, exist_ok=True)
     portal = Portal(url)
@@ -645,6 +783,7 @@ def suite(url, cfg):
             consultation_topics(b, ops, url)
             completed.append(document_limits(portal, user, url))
             completed.append(pilot_quote(portal, user, ops, url))
+            completed.append(filing_fields(portal, user, ops, url))
             assert not errors, errors
         except Exception:
             for i, p in enumerate((user, other, ops)):

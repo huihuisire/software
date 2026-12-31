@@ -8,6 +8,7 @@ import pypdfium2 as pdfium
 from playwright.sync_api import Error as BrowserError
 from pypdf import PdfReader
 
+from services.catalog import SOFTWARE_COLLATION
 from services.db import sha
 from services.production.types import Review, Transient
 from services.runner.browser import browser
@@ -21,6 +22,7 @@ section:last-child { break-after:auto }
 header,footer,h1 { display:flex; align-items:baseline; gap:6mm; justify-content:space-between }
 header { font-size:9pt; color:#405875 }
 header strong { color:#3043bf; letter-spacing:0.08em }
+.folio { color:#192844; font-weight:bold; white-space:nowrap; font-variant-numeric:tabular-nums }
 h1 { margin:3mm 0 4mm; border-bottom:1pt solid #364ac9; padding-bottom:3mm;
      line-height:1.3; font-size:14pt; overflow-wrap:anywhere }
 h1 span { font-size:10.5pt; max-width:40% }
@@ -52,8 +54,13 @@ def sheet(job, kind, item, total, number, count):
     )
     title, version = (html.escape(job.fields[k]) for k in ("title", "version"))
     style = "source" if kind == "程序" else "document"
+    folio = (
+        f'<span class="folio">第 {number} 页</span>'
+        if job.policy.get("collation") == SOFTWARE_COLLATION
+        else ""
+    )
     return f"""<section class="{style}">
-    <header><strong>内部核对 · {kind}</strong><span>原文第 {item["from"]} 至 {item["to"]} 行</span></header>
+    <header><strong>内部核对 · {kind}</strong><span>原文第 {item["from"]} 至 {item["to"]} 行</span>{folio}</header>
     <h1>{title}<span>{version}</span></h1><main>{content}</main>
     <footer><span>演练材料　输入 v{job.version}</span><span>原页 {item["page"]} / {total}</span>
     <span>选取 {number} / {count}</span></footer></section>"""
@@ -79,6 +86,10 @@ def verify(data, job, kind, pages, total, bounds):
                 if compact(body) != compact(item["text"]):
                     raise Review("核对稿正文与选取行不一致，请核对原件或字体")
                 heading = compact(text.get_text_bounded(bottom=start))
+                if job.policy.get("collation") == SOFTWARE_COLLATION:
+                    folio = compact(text.get_text_bounded(left=470, bottom=780))
+                    if folio != f"第{i + 1}页":
+                        raise Review("核对稿右上角连续页码不符")
                 footer = compact(text.get_text_bounded(top=62))
                 expected = (
                     f"演练材料输入v{job.version}原页{item['page']}/{total}选取{i + 1}/{len(pages)}"

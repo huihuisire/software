@@ -42,6 +42,7 @@ interface Artifact {
   expires: number;
 }
 interface Proof {
+  filing?: { missing: string[]; notes: string[]; checks: string[] };
   rule?: {
     width: number;
     height: number;
@@ -192,10 +193,11 @@ function Entries({
 
 function Tasks({ item, done }: { item: CaseRow; done: Update }) {
   const reg = ["works", "software"].includes(item.service);
+  const sent = reg && ["submitted", "accepted"].includes(item.stage);
   const [choice, choose] = useState("");
   const [hours, set] = useState(72);
   const list = [
-    ...item.options.map((s) => [s.key, s.label]),
+    ...(sent ? [] : item.options.map((s) => [s.key, s.label])),
     ...(reg
       ? [
           ["sign", "本人签署"],
@@ -209,16 +211,16 @@ function Tasks({ item, done }: { item: CaseRow; done: Update }) {
     <Approve
       subject={item.id}
       label="发起待办"
-      impact="仅允许补充指定材料或完成必要手续。待办期间暂停生产，完成后恢复。"
+      impact={
+        sent
+          ? "已送办。补正请由复核人员在「登记办件」按原件记录，其他本人手续可在此发起。"
+          : "仅允许补充指定材料或完成必要手续。待办期间暂停生产，完成后恢复。"
+      }
       done={done}
       action={(reason) => {
         const file = item.options.some((i) => i.key === choice);
         return post("/ops/requests/" + item.id + "/tasks", {
-          kind: file
-            ? ["submitted", "accepted"].includes(item.stage)
-              ? "correction"
-              : "file"
-            : choice,
+          kind: file ? "file" : choice,
           slot: file ? choice : "",
           hours,
           reason,

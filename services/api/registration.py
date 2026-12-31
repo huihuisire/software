@@ -1,6 +1,7 @@
 """Evidence-driven case ledger. Only synthetic, reviewer-confirmed records are supported."""
 
 import json
+from datetime import datetime
 from typing import Literal
 
 from fastapi import APIRouter
@@ -28,6 +29,8 @@ NAMES = {
     "channel": "受理机构",
     "kind": "事件",
     "demo": "来源",
+    "deadline": "补正截止时间",
+    "slot": "补正材料",
 }
 STEPS = {
     "processing": ("submitted", "rejected"),
@@ -47,6 +50,9 @@ class Receipt(Reason):
     lookup: bool = False
     slot: str = ""
     hours: int = Field(default=72, ge=1, le=168)
+    deadline: str | None = Field(
+        default=None, pattern=r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}\+08:00$"
+    )
 
 
 def compare(raw, expected):
@@ -54,27 +60,30 @@ def compare(raw, expected):
         data = storage.evidence_json(raw)
     except (ValueError, RecursionError):
         check(False, "请上传字段唯一、格式正确的演练原件 JSON")
-    check(isinstance(data, dict) and set(data) <= set(NAMES), "演练原件含未授权字段")
+    check(isinstance(data, dict) and set(data) <= set(expected), "演练原件含未授权字段")
     return {NAMES[k]: v == data.get(k) and type(v) is type(data.get(k)) for k, v in expected.items()}
 
 
-def requirements(t, req, body):
+def requirements(t, req, case_no, kind, channel):
     fields = fields_for(t, req)
     return {
         "demo": True,
         "request": req["id"],
-        "caseNo": body.case_no,
-        "kind": body.kind,
+        "caseNo": case_no,
+        "kind": kind,
         "title": fields["title"],
         "version": fields["version"],
         "owner": fields["owner"],
-        "channel": body.channel,
+        "channel": channel,
     }
 
 
 @router.post("/ops/requests/{rid}/receipts")
 def receipt(rid: str, body: Receipt, actor: Reviewer, db: DB):
-    fingerprint = sha(pack(body.model_dump()).encode())
+    # Preserve the event fingerprint of older receipts without a notice deadline.
+    fingerprint = sha(
+        pack(body.model_dump(exclude={"deadline"} if body.deadline is None else set())).encode()
+    )
     with db.tx() as t:
         req = accessible(t, rid, actor)
         require(req["service"] in REGISTRATION, "非登记订单", 409)
@@ -123,6 +132,20 @@ def receipt(rid: str, body: Receipt, actor: Reviewer, db: DB):
             409,
         )
         check(req["submitted"] <= body.at <= now() + 30000, "回执时间不在办理范围内")
+        check(
+            body.kind == "correction" or (not body.slot and body.deadline is None),
+            "仅补正通知可指定材料与截止时间",
+        )
+        due = None
+        if body.deadline:
+            check(
+                body.slot and "hours" not in body.model_fields_set, "请指定补正材料，仅使用通知截止时间"
+            )
+            try:
+                due = int(datetime.fromisoformat(body.deadline).timestamp()) * 1000
+            except (ValueError, OverflowError):
+                check(False, "请核对通知截止日期和时间")
+            check(due > max(now(), body.at), "截止时间已过或早于通知，请向受理方核实")
         fields = {
             "id": body.event,
             "request_id": rid,
@@ -149,7 +172,10 @@ def receipt(rid: str, body: Receipt, actor: Reviewer, db: DB):
             "不接受乱序、重复或跳过必要凭据",
             409,
         )
-        compare_result = compare(body.original, requirements(t, req, body))
+        expected = requirements(t, req, body.case_no, body.kind, body.channel)
+        if body.deadline:
+            expected.update(deadline=body.deadline, slot=body.slot)
+        compare_result = compare(body.original, expected)
         matches = all(compare_result.values())
         data = body.original.encode()
         blob = storage.put(t, rid, "staging", "receipt", f"演练回执-{body.kind}.json", data)
@@ -176,7 +202,27 @@ def receipt(rid: str, body: Receipt, actor: Reviewer, db: DB):
         if body.kind in ("submitted", "accepted"):
             stage(t, rid, body.kind)
         elif body.kind == "correction":
-            open_task(t, req, "correction", body.slot, body.hours, actor.id, body.reason, resume="case")
+            open_task(
+                t,
+                req,
+                "correction",
+                body.slot,
+                body.hours,
+                actor.id,
+                body.reason,
+                resume="case",
+                due=due,
+            )
+            if due:
+                first_expiry = t.scalar(
+                    """SELECT MIN(b.expires) FROM blobs b JOIN attachments a
+                       ON b.id=a.blob_id AND b.request_id=a.request_id
+                       WHERE a.request_id=? AND a.slot<>?""",
+                    rid,
+                    body.slot,
+                )
+                if (first_expiry and first_expiry <= due) or policy["rule"]["valid_until"] <= due:
+                    t.ticket(rid, "补正截止前原件或规则将到期，请核实办理安排")
         elif body.kind == "rejected":
             stop(t, rid, "rejected", "演练机构反馈本次未通过。请按原交易渠道核对后续处理方式。")
         elif body.kind == "issued":
@@ -210,8 +256,10 @@ def verify_release(t, req, rows, policy):
         req["id"],
         result["set_id"],
     )
-    require(event and all(json.loads(event["comparison"]).values()), "未取得匹配的核发凭据", 409)
-    storage.get(t, req["id"], event["evidence"], "staging")
+    require(event and event["channel"] == policy["rule"]["agency"], "未取得匹配的核发凭据", 409)
+    raw = storage.get(t, req["id"], event["evidence"], "staging")
+    checks = compare(raw, requirements(t, req, event["case_no"], "issued", event["channel"]))
+    require(all(checks.values()) and pack(checks) == event["comparison"], "核发记录与原件不一致", 409)
     self_collect = fields_for(t, req)["authorization"] == "代办，本人领取"
     if self_collect:
         require(
