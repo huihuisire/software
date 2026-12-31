@@ -7,6 +7,18 @@ import manage
 from services.config import Settings
 
 
+def test_server_keeps_idle_connections_past_client_pool_expiry(tmp_path, monkeypatch):
+    import httpx
+    import uvicorn
+
+    timeouts = []
+    monkeypatch.setattr(
+        uvicorn.Server, "run", lambda server: timeouts.append(server.config.timeout_keep_alive)
+    )
+    manage.serve(Settings(tmp_path / "demo"), 0, workers=False)
+    assert len(timeouts) == 1 and timeouts[0] > httpx.Limits().keepalive_expiry
+
+
 def test_lock_prevents_duplicate_start_and_clean(tmp_path, monkeypatch):
     target = tmp_path / "work/demo"
     cfg = Settings(target)

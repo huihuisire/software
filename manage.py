@@ -93,7 +93,15 @@ def _serve(cfg, port, workers):
     stop = cfg.home / "stop"
     stop.unlink(missing_ok=True)
     server = uvicorn.Server(
-        uvicorn.Config(app, host="127.0.0.1", port=port, access_log=False, log_level="warning")
+        uvicorn.Config(
+            app,
+            host="127.0.0.1",
+            port=port,
+            access_log=False,
+            log_level="warning",
+            # Let HTTPX discard idle connections at 5 s before the server closes them.
+            timeout_keep_alive=10,
+        )
     )
     children = {}
     done = threading.Event()
