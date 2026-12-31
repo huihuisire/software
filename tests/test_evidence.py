@@ -1,6 +1,7 @@
 import pytest
 
 from infra.evidence import junit
+from services.references import BOOK
 
 
 def test_report_rejects_failed_or_incomplete_runs(tmp_path):
@@ -45,7 +46,21 @@ def test_example_inputs_and_download_guards(monkeypatch):
                 "outputs": [{"kind": k, "otherAccountHttp": 404, "sha256": "a" * 64} for k in kinds],
             }
         )
+        if service in ("software", "works"):
+            cases[-1]["inspection"] = {"customerHttp": 403, "edition": BOOK["version"]}
+            if service == "software":
+                cases[-1]["inspection"].update(程序=2, 文档=2)
     report = {"source": "source", "external": False, "cases": cases, "mismatches": 0}
+    assert evidence.example_checks(report) == {"orders": 11, "results": 14}
+    software = cases[1]
+    valid = software.pop("inspection")
+    with pytest.raises(ValueError, match="内部登记核对包"):
+        evidence.example_checks(report)
+    for changed in [{"customerHttp": 200}, {"edition": "obsolete"}, {"程序": 1}, {"文档": 0}]:
+        software["inspection"] = {**valid, **changed}
+        with pytest.raises(ValueError, match="验收不通过"):
+            evidence.example_checks(report)
+    software["inspection"] = valid
     assert evidence.example_checks(report) == {"orders": 11, "results": 14}
     cases[-1]["outputs"][0]["otherAccountHttp"] = 200
     with pytest.raises(ValueError, match="验收不通过"):

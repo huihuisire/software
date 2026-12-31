@@ -16,6 +16,7 @@ from infra.visual import WIDTHS
 from services.catalog import CATALOG
 from services.config import ROOT
 from services.db import sha
+from services.references import BOOK
 
 DEST = ROOT / "docs/验收"
 FLOWS = "playwright/flows/"
@@ -139,10 +140,17 @@ def example_checks(report):
         service, kinds = EXPECTED[case["directory"]]
         stage = "issued" if service in ("software", "works") else "ready"
         if service in ("software", "works"):
-            inspection = case["inspection"]
-            ensure(inspection["customerHttp"] == 403 and inspection["edition"], "内部登记核对包")
+            inspection = case.get("inspection")
+            ensure(
+                isinstance(inspection, dict)
+                and inspection.get("customerHttp") == 403
+                and inspection.get("edition") == BOOK["version"],
+                "内部登记核对包",
+            )
             if service == "software":
-                ensure(inspection["程序"] == 2 and inspection["文档"] == 2, "登记核对稿页码及原序")
+                ensure(
+                    inspection.get("程序") == 2 and inspection.get("文档") == 2, "登记核对稿页码及原序"
+                )
         ensure(
             case["duplicateSuppressed"]
             and case["id"] == f"SAMPLE-{i:02}"
