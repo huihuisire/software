@@ -30,6 +30,7 @@ def snapshot(service, markets=()):
     if service == "pilot":
         return None
     sources = {}
+    markets = tuple(f"{m}演练" if m in ("小米", "华为") else m for m in markets)
     for key in BOOK["profiles"][service]:
         if service == "app":
             if key in ("mi-create", "mi-review", "app-case") and "小米演练" not in markets:
@@ -61,7 +62,7 @@ def stamp(service, policy):
         markets = policy.get("markets")
         if not isinstance(markets, (list, tuple)) or not all(isinstance(x, str) for x in markets):
             raise Review("文档依据缺少适用市场")
-        profile += ":" + "+".join(sorted(markets))
+        profile += ":" + "+".join(sorted(f"{m}演练" if m in ("小米", "华为") else m for m in markets))
     if (
         ref.get("service") != service
         or not isinstance(ref.get("sources"), dict)

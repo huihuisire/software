@@ -350,6 +350,12 @@ def inspect_file(rid: str, key: str, body: Reason, db: DB, actor: ReviewUser):
         elif blob["slot"] == "collation":
             require(key in current_collation(t, req))
         data = storage.get(t, rid, key, "original", "staging", "pilot")
+        if not t.cfg.demo:
+            t.execute(
+                """INSERT INTO live_reviews(account,request_id,blob_id,digest,at) VALUES (?,?,?,?,?)
+                  ON CONFLICT(account,request_id,blob_id) DO UPDATE SET digest=excluded.digest,at=excluded.at""",
+                (actor.id, rid, key, sha(data), now()),
+            )
         touch(t, req, actor, "复核文件 " + key, body.reason)
         return attachment(data, blob["name"])
 
@@ -374,10 +380,18 @@ def publish(t, req, actor, reason, expected=None):
     policy = json.loads(
         t.scalar("SELECT policy FROM inputs WHERE request_id=? AND version=?", rid, req["version"])
     )
+    if not t.cfg.demo:
+        from services.live.receipts import require_read
+
+        for row in rows:
+            require_read(t, actor.id, rid, row["blob_id"])
     if svc != "app":
         require_proof(t, req, candidates=None if svc in REGISTRATION else rows)
     if svc in REGISTRATION:
-        from services.api.registration import verify_release
+        if t.cfg.demo:
+            from services.api.registration import verify_release
+        else:
+            from services.live.receipts import verify_release
 
         verify_release(t, req, rows, policy)
     elif svc == "app":

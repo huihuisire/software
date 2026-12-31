@@ -29,7 +29,7 @@ def submission_rules(fields, manifest, channels, rules):
         )
     if all(isinstance(manifest[k], dict) and "digest" in manifest[k] for k in screens):
         check(len({manifest[k]["digest"] for k in screens}) == count, "竖屏截图存在重复，请选择不同画面")
-    if "小米演练" in channels:
+    if "小米演练" in channels or "小米" in channels:
         check(len(fields["description"].strip()) >= 20, "小米手机应用介绍至少需要 20 个字符")
         check(
             sum(1 if c.isascii() else 2 for c in fields["title"]) <= 30,

@@ -13,7 +13,8 @@ OPERATIONS = CATALOG["manual"]["operations"]
 STAGES = json.loads((ROOT / "packages/contracts/status.json").read_text("utf8"))
 REGISTRATION = {"works", "software"}
 SOFTWARE_COLLATION = "a4-demo-3"
-FILING_COLLATIONS = ("a4-demo-2", SOFTWARE_COLLATION)
+LIVE_COLLATION = "a4-review-3"
+FILING_COLLATIONS = ("a4-demo-2", SOFTWARE_COLLATION, LIVE_COLLATION)
 PREVIOUS_COLLATION = "a4-demo-1"
 BEIJING = timezone(timedelta(hours=8))
 DAY = 86400000
@@ -40,6 +41,7 @@ MARKETS = {
         "version": "hw-apk-2",
     },
 }
+LIVE_MARKETS = {name.removesuffix("演练"): rule for name, rule in MARKETS.items()}
 ACCOUNTS = {
     "甲": "customer",
     "乙": "customer",

@@ -14,12 +14,19 @@ from services.workflows import engine
 
 
 def launch(cfg, ref):
-    from manage import worker_env
+    if cfg.demo:
+        from manage import worker_env
+
+        env = worker_env(cfg)
+        module = "services.workflows.worker"
+    else:
+        env = None  # The hardened service has its own environment and data path.
+        module = "services.live"
 
     child = subprocess.Popen(
-        [sys.executable, "-m", "services.workflows.worker", "execute"],
+        [sys.executable, "-m", module, "execute"],
         stdin=subprocess.PIPE,
-        env=worker_env(cfg),
+        env=env,
         cwd=ROOT,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
@@ -132,6 +139,8 @@ class Pool:
                 now(),
             )
         for row in queued:
+            if not self.db.cfg.demo and self.active:
+                break
             service = row["service"]
             if service in self.active:
                 continue

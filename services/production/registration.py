@@ -10,7 +10,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from docx import Document
 from docx.oxml.ns import qn
 
-from services.catalog import FILING_COLLATIONS, PREVIOUS_COLLATION, SOFTWARE_COLLATION
+from services.catalog import FILING_COLLATIONS, LIVE_COLLATION, PREVIOUS_COLLATION, SOFTWARE_COLLATION
 from services.db import pack, sha
 from services.production import filing
 from services.production.reflow import Reflow
@@ -207,7 +207,11 @@ def software(job, archive, *, filing_required):
     if (profile in FILING_COLLATIONS) != filing_required:
         raise Review("登记排版规则与文档依据版本不一致")
     mapping = []
-    trials = {"程序": Reflow(50), "文档": Reflow(30)} if profile == SOFTWARE_COLLATION else {}
+    trials = (
+        {"程序": Reflow(50), "文档": Reflow(30)}
+        if profile in (SOFTWARE_COLLATION, LIVE_COLLATION)
+        else {}
+    )
     trial = trials.get("程序")
     program = paginate(program_lines(job, mapping, trial=trial), 50, trial=trial)
     document = job.files["document"]
@@ -355,7 +359,9 @@ def checklist(job, index):
         if job.fields["creation"] != "独创":
             checks.append("核对共同作者、委托或职务关系及签署原件。改编另核原作来源和授权链。")
     data = [
-        "登记材料内部核对清单　·　仅供演练",
+        "登记材料内部核对清单　·　仅供演练"
+        if job.policy.get("test", True)
+        else "登记材料内部核对清单　·　办理前复核",
         "依据版本　" + reference["version"] + "　　核对日　" + reference["checked"],
         "下列项目均待复核。本包不代替正式表格、签署或登记结论。",
         "",

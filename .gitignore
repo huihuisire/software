@@ -28,3 +28,5 @@ coverage/
 *.tsbuildinfo
 /.playwright/
 *.egg-info/
+
+/dist-live/

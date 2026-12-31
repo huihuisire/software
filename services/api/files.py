@@ -85,6 +85,24 @@ def start(rid: str, body: StartUpload, db: DB, actor: Customer):
     with db.tx() as t:
         req = owned(t, rid, actor.id)
         types = authorize_slot(t, req, body.slot, body.task)
+        if not t.cfg.demo:
+            import shutil
+
+            from services.live.orders import MIN_FREE
+
+            require(
+                shutil.disk_usage(t.cfg.home).free > MIN_FREE + body.size * 4,
+                "服务存储空间不足，请联系原渠道",
+                503,
+            )
+            occupied = t.scalar(
+                "SELECT COALESCE(SUM(length),0) FROM uploads WHERE request_id=? AND state IN ('open','done') AND expires>?",
+                rid,
+                now(),
+            )
+            require(
+                occupied + body.size <= 160 * 1024 * 1024, "本单当日材料已达容量限制，请稍后再试", 429
+            )
         check(storage.extension(body.name) in types, "请按指定格式上传")
         revision = None if body.task else req["revision"]
         require(

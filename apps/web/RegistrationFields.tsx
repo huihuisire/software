@@ -1,5 +1,10 @@
 import { BookMarked, CalendarDays, ChevronRight, FileKey2 } from "lucide-react";
-import type { Field, Values, Value } from "../../packages/ui/api";
+import {
+  live,
+  type Field,
+  type Values,
+  type Value,
+} from "../../packages/ui/api";
 import { FieldInput } from "./Fields";
 
 const dates = new Set([
@@ -67,7 +72,13 @@ export function RegistrationFields({
           <details className="tech-fields">
             <summary>
               <span>补充技术信息</span>
-              <small>{entered ? "已填 " + entered + " 项" : "演练选填"}</small>
+              <small>
+                {entered
+                  ? "已填 " + entered + " 项"
+                  : live
+                    ? "选填"
+                    : "演练选填"}
+              </small>
               <ChevronRight size={18} aria-hidden />
             </summary>
             <div className="enter">

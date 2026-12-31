@@ -2,7 +2,6 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from starlette.datastructures import Headers
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from services.api import (
@@ -20,6 +19,7 @@ from services.api import (
     requests,
     trade,
 )
+from services.api.bounds import BoundedBody
 from services.catalog import seed
 from services.config import ROOT, Settings
 from services.db import Database
@@ -39,52 +39,6 @@ ROUTERS = (
     facts,
     reporting,
 )
-
-
-class BoundedBody:
-    """Keep both fixed and streamed request bodies bounded before JSON parsing."""
-
-    def __init__(self, app):
-        self.app = app
-
-    async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["method"] in ("GET", "HEAD", "OPTIONS"):
-            await self.app(scope, receive, send)
-            return
-        sizes = Headers(scope=scope).getlist("content-length")
-        if len(sizes) > 1 or any(not s.isascii() or not s.isdigit() or len(s) > 12 for s in sizes):
-            await JSONResponse({"detail": "请求长度有误"}, 400)(scope, receive, send)
-            return
-        limit = 2_000_000
-        response = JSONResponse({"detail": "请分片上传"}, 413)
-        if sizes and int(sizes[0]) > limit:
-            await response(scope, receive, send)
-            return
-        chunks = bytearray()
-        while True:
-            message = await receive()
-            if message["type"] == "http.disconnect":
-                return
-            part = message.get("body", b"")
-            if len(chunks) + len(part) > limit:
-                await response(scope, receive, send)
-                return
-            chunks.extend(part)
-            if not message.get("more_body", False):
-                break
-        if sizes and int(sizes[0]) != len(chunks):
-            await JSONResponse({"detail": "请求长度不符"}, 400)(scope, receive, send)
-            return
-        delivered = False
-
-        async def replay():
-            nonlocal delivered
-            if delivered:
-                return await receive()
-            delivered = True
-            return {"type": "http.request", "body": bytes(chunks), "more_body": False}
-
-        await self.app(scope, replay, send)
 
 
 def create_app(cfg: Settings | None = None):

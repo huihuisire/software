@@ -9,12 +9,16 @@ import {
   RefreshCw,
   X,
 } from "lucide-react";
-import { ops, post, setSession, useAction, type User } from "./api";
+import { base, ops, post, setSession, useAction, type User } from "./api";
 
 export function Brand() {
   return (
-    <a className="brand" href={ops ? "/ops/" : "/"} aria-label="页舟首页">
-      <img src="/brand.svg" width="37" height="37" alt="" />
+    <a
+      className="brand"
+      href={ops ? base + "ops/" : base}
+      aria-label="页舟首页"
+    >
+      <img src={base + "brand.svg"} width="37" height="37" alt="" />
       页舟{ops && <span>运营工作台</span>}
     </a>
   );
@@ -270,7 +274,7 @@ export function ShellError() {
       <div className="panel">
         <h1>当前页面不存在</h1>
         <p>请检查链接，或从首页重新进入。</p>
-        <a className="btn primary" href={ops ? "/ops/" : "/"}>
+        <a className="btn primary" href={ops ? base + "ops/" : base}>
           返回首页
         </a>
       </div>

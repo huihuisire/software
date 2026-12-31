@@ -54,7 +54,7 @@ def review(job, index, archive):
             "核对官网最新申请表及其签章页。保持打印比例和版式，按要求签章并上传 PDF 扫描件。",
             "程序从正文起编，文档从目录起编。核对页眉、右上角页码与原始文件标识。",
             "以中心消息和正式补正通知为准。按发出日期核对期限，保留与首次申请一致的副本。",
-            "核发后核对官方 PDF 原件、电子签章与文件完整性。演练记录不能代替验签。",
+            "核发后核对官方 PDF 原件、电子签章与文件完整性。内部记录不能代替验签。",
         ]
     else:
         mandatory = [
@@ -80,7 +80,9 @@ def review(job, index, archive):
         rows.extend([label, *("    " + line for line in (value or "未提供，待核实").splitlines())])
     title = "软件登记" if software else "作品登记"
     body = [
-        f"{title}内部填表对照　·　仅供演练",
+        f"{title}内部填表对照　·　仅供演练"
+        if job.policy.get("test", True)
+        else f"{title}内部填表对照　·　办理前复核",
         "以下为客户填写值，未经机构确认。不得作为申请表、承诺书或签章页。",
         "依据版本　" + job.policy["reference"]["version"],
         "",

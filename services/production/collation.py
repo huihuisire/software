@@ -65,6 +65,10 @@ def format_line(line):
     return re.sub(r"(?<![\w-])\w+(?:-+\w+)+", group, html.escape(line))
 
 
+def sheet_label(job):
+    return "演练材料" if job.policy.get("test", True) else "内部核对"
+
+
 def sheet(job, kind, item, total, number, count):
     original = item["text"]
     if "\x02" in original:
@@ -95,7 +99,7 @@ def sheet(job, kind, item, total, number, count):
     return f"""<section class="{style}">
     <header><strong>{label} · {kind}</strong><span>原文第 {item["from"]} 至 {item["to"]} 行</span>{folio}</header>
     <h1>{title}<span>{version}</span></h1><main>{content}</main>
-    <footer><span>演练材料　输入 v{job.version}</span><span>{legend}</span>
+    <footer><span>{sheet_label(job)}　输入 v{job.version}</span><span>{legend}</span>
     <span>选取 {number} / {count}</span></footer></section>"""
 
 
@@ -198,7 +202,7 @@ def verify(data, job, kind, pages, total, bounds):
                     label = "内部试排"
                     nonempty = sum(bool(line.strip()) for line in item["text"].split("\n"))
                     sequence = f"试排页{item['page']}/{total}非空{nonempty}行"
-                expected = f"演练材料输入v{job.version}{sequence}选取{i + 1}/{len(pages)}"
+                expected = f"{sheet_label(job)}输入v{job.version}{sequence}选取{i + 1}/{len(pages)}"
                 if (
                     f"{label}·{kind}原文第{item['from']}至{item['to']}行" not in heading
                     or any(compact(job.fields[k]) not in heading for k in ("title", "version"))

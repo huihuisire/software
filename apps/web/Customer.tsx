@@ -19,6 +19,9 @@ import {
 } from "lucide-react";
 import {
   ApiError,
+  base,
+  live,
+  logout,
   applicable,
   byId,
   download,
@@ -421,10 +424,11 @@ function Form({
   const timer = useRef<number | undefined>(undefined);
   const nextFocus = useRef("");
   const outOfScope = service === "pilot" ? exceptions(v) : [];
-  const mi = service === "app" && draft.markets.includes("小米演练");
+  const mi =
+    service === "app" && draft.markets.includes(live ? "小米" : "小米演练");
   const description = Array.from(String(v.description || "").trim()).length;
   const fields = s.fields
-    .filter((i) => applicable(i, v))
+    .filter((i) => applicable(i, v) && !(live && i.key === "source"))
     .map((i) =>
       i.key === "brief" && mi && description > 34
         ? { ...i, optional: false }
@@ -630,6 +634,7 @@ function Form({
       }
       if (
         service === "manual" &&
+        !live &&
         v.source === "自有测试站" &&
         v.role !== "项目管理员"
       )
@@ -771,7 +776,7 @@ function Form({
                 reorder={(keys, focus) => change("stepOrder", keys, focus)}
               />
             )}
-            {service === "manual" && v.source === "自有测试站" && (
+            {!live && service === "manual" && v.source === "自有测试站" && (
               <p className="note">
                 演练站点仅提供「项目管理员」角色，可新建项目、查询项目和查看统计。其他角色或软件请改用上传截图。
               </p>
@@ -838,11 +843,15 @@ function Form({
                       <a
                         className="link"
                         download
-                        href="/examples/contract.txt"
+                        href={base + "examples/contract.txt"}
                       >
                         下载合同条款示例
                       </a>
-                      <a className="link" download href="/examples/facts.json">
+                      <a
+                        className="link"
+                        download
+                        href={base + "examples/facts.json"}
+                      >
                         下载证据清单示例
                       </a>
                     </div>
@@ -890,12 +899,18 @@ function Form({
               <div className="summary-box stack">
                 <ShieldCheck />
                 <h2>
-                  {service === "pilot" ? "模板范围已确定" : "使用自有测试站"}
+                  {live
+                    ? "无需补充材料"
+                    : service === "pilot"
+                      ? "模板范围已确定"
+                      : "使用自有测试站"}
                 </h2>
                 <p>
                   {service === "pilot"
                     ? "本次仅处理选定模块，无需提供外来代码。"
-                    : "将从演练站点采集三项操作，自动遮盖个人信息，无需额外上传。"}
+                    : live
+                      ? "请核对后提交。"
+                      : "将从演练站点采集三项操作，自动遮盖个人信息，无需额外上传。"}
                 </p>
               </div>
             )}
@@ -948,8 +963,10 @@ function Form({
               </div>
             </dl>
             <p className="note">
-              {s.limitation} 提交后锁定本次范围，不能自行修改。文件保留 30
-              天，结案后最迟 30 天清理表单。演练仅使用合成资料。
+              {s.limitation} 提交后锁定本次范围，不能自行修改。文件保留 30 天。
+              {live
+                ? "请自行留存原件，已提交的资料仅用于本次办理。"
+                : "结案后最迟 30 天清理表单。演练仅使用合成资料。"}
             </p>
             <label className="check">
               <input
@@ -999,7 +1016,8 @@ function Form({
             onClick={() =>
               action.run(async () => {
                 await persist(v);
-                location.assign("/me");
+                if (live) await logout();
+                else location.assign("/me");
               })
             }
           >
@@ -1223,7 +1241,7 @@ export function RequestPage({ rid }: { rid: string }) {
   }, [item?.stage]);
   return (
     <main className="medium">
-      <Back href="/me">我的需求</Back>
+      {!live && <Back href="/me">我的需求</Back>}
       {req.error && <Feedback error={req.error} retry={() => req.reload()} />}
       {!item && req.loading && <Loading />}
       {item &&
@@ -1248,7 +1266,9 @@ export function RequestPage({ rid }: { rid: string }) {
               </button>
             </div>
             <h1>{item.name}</h1>
-            <small className="muted">本机演练 · 仅展示合成办理记录</small>
+            {!live && (
+              <small className="muted">本机演练 · 仅展示合成办理记录</small>
+            )}
             <div
               className={"current " + (changed === item.stage ? "enter" : "")}
               key={item.stage}

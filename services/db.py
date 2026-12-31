@@ -160,6 +160,11 @@ class Database:
             tx.execute(
                 "CREATE TABLE IF NOT EXISTS migrations (version TEXT PRIMARY KEY, checksum TEXT NOT NULL, at BIGINT NOT NULL)"
             )
+            key_name = "demo-key" if self.cfg.demo else "live-key"
+            if tx.scalar("SELECT COUNT(*) FROM migrations") and not tx.one(
+                "SELECT key FROM settings WHERE key=?", key_name
+            ):
+                raise RuntimeError("禁止不同运行环境混用同一数据库")
             for file in sorted((ROOT / "infra/migrations").glob("*.sql")):
                 source = file.read_text("utf-8")
                 digest = sha(source.encode())
@@ -182,8 +187,8 @@ class Database:
                         tx.execute("UPDATE tasks SET content=? WHERE id=?", (sealed, task["id"]))
                 tx.insert("migrations", version=file.name, checksum=digest, at=now())
             fingerprint = sha(self.cfg.key)
-            stored = tx.scalar("SELECT value FROM settings WHERE key='demo-key'")
+            stored = tx.scalar("SELECT value FROM settings WHERE key=?", key_name)
             if stored and fingerprint != stored:
-                raise RuntimeError("数据目录与演练库密钥不匹配")
+                raise RuntimeError("数据目录与数据库密钥不匹配")
             if not stored:
-                tx.insert("settings", key="demo-key", value=fingerprint)
+                tx.insert("settings", key=key_name, value=fingerprint)

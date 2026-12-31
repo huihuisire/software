@@ -1,0 +1,36 @@
+[Unit]
+Description=Yezhou document worker
+After=local-fs.target
+
+[Service]
+Type=simple
+User=yezhou
+Group=yezhou
+WorkingDirectory=/opt/yezhou/current
+EnvironmentFile=/etc/yezhou/runtime.env
+ExecStart=/opt/yezhou/runtime/bin/python3 -B -m services.live worker
+Environment=HOME=/tmp
+UMask=0077
+Restart=on-failure
+RestartSec=3
+KillMode=mixed
+TimeoutStopSec=25
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ReadWritePaths=/var/lib/yezhou
+MemoryHigh=510M
+MemoryMax=680M
+TasksMax=160
+CPUQuota=160%
+LimitCORE=0
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

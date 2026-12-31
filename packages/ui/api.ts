@@ -38,6 +38,8 @@ export interface Service {
   price: number;
   checks: string[];
 }
+export const live = import.meta.env.MODE === "live";
+export const base = import.meta.env.BASE_URL;
 export const services: Service[] = catalog;
 export const publicServices = services.filter((s) => s.id !== "pilot");
 export const byId = (id: string) => services.find((s) => s.id === id)!;
@@ -96,14 +98,18 @@ export interface User {
   token: string;
   role: string;
   account: string;
+  request?: string;
 }
-export const ops = location.pathname.startsWith("/ops");
+export const ops = location.pathname.startsWith(base + "ops");
+let active: User | null = null;
 const key = ops ? "yezhou.ops" : "yezhou.web";
 export function session(): User | null {
+  if (live) return active;
   return JSON.parse(sessionStorage.getItem(key) ?? "null");
 }
 export function setSession(u: User | null) {
-  if (u) sessionStorage.setItem(key, JSON.stringify(u));
+  if (live) active = u;
+  else if (u) sessionStorage.setItem(key, JSON.stringify(u));
   else sessionStorage.removeItem(key);
   window.dispatchEvent(new Event("session"));
 }
@@ -127,11 +133,13 @@ export class ApiError extends Error {
 }
 export const message = (e: unknown) =>
   e instanceof ApiError ? e.message : "连接中断，请检查网络后重试。";
-async function request(path: string, init: RequestInit = {}) {
+export async function request(path: string, init: RequestInit = {}) {
   const token = session()?.token;
   const headers = new Headers(init.headers);
   if (token) headers.set("Authorization", "Bearer " + token);
-  const res = await fetch("/api" + path, {
+  const res = await fetch(base + "api" + path, {
+    credentials: "omit",
+    redirect: "error",
     ...init,
     headers,
     signal: init.signal ?? AbortSignal.timeout(30000),

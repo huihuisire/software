@@ -14,6 +14,8 @@ from services.api.trade import stage
 from services.catalog import (
     CATALOG,
     DAY,
+    LIVE_COLLATION,
+    LIVE_MARKETS,
     MARKETS,
     REGISTRATION,
     SOFTWARE_COLLATION,
@@ -32,7 +34,7 @@ router = APIRouter()
 def projection(t, req, *, detail=True):
     rid, service = req["id"], req["service"]
     item = {k: req[k] for k in ("id", "service", "stage", "updated", "notice")}
-    item.update(name=CATALOG[service]["name"], test=True)
+    item.update(name=CATALOG[service]["name"], test=t.cfg.demo)
     if req["active_set"] and not req["deliver"]:
         item.update(stage="paused", notice="领取已临时暂停，恢复后可在此查看。")
     if req["active_set"] and req.get("expired"):
@@ -136,6 +138,8 @@ def save(rid: str, body: Draft, actor: Customer, db: DB):
         req = owned(t, rid, actor.id)
         require(req["stage"] == "draft" and req["entitlement"] == "bound", "需求已锁定", 409)
         require(body.revision == req["revision"], "其他设备已更新，请刷新后继续", 409)
+        if not t.cfg.demo and req["service"] == "manual":
+            check(body.fields.get("source") == "上传截图", "请使用本单的实际操作截图")
         validate_fields(req["service"], body.fields)
         slots = {i["key"] for i in active(req["service"], "uploads", body.fields)}
         for item in t.all("SELECT slot FROM attachments WHERE request_id=?", rid):
@@ -182,6 +186,8 @@ def quote_request(rid: str, body: Quote, actor: Customer, db: DB):
 def snapshot(t, req):
     rid, svc = req["id"], req["service"]
     fields = fields_for(t, req)
+    if not t.cfg.demo and svc == "manual":
+        check(fields.get("source") == "上传截图", "请使用本单的实际操作截图")
     validate_fields(svc, fields, True)
     files = t.all(
         """SELECT b.id,b.slot,b.digest,b.name,b.scan,b.expires,b.deleted FROM blobs b
@@ -223,11 +229,13 @@ def snapshot(t, req):
             )
             policy["rule"] = rule
             if svc == "software":
-                policy["collation"] = SOFTWARE_COLLATION
+                policy["collation"] = SOFTWARE_COLLATION if t.cfg.demo else LIVE_COLLATION
         if svc == "app":
             from services.production.market import submission_rules
 
-            rules = submission_rules(fields, manifest, policy["markets"], MARKETS)
+            rules = submission_rules(
+                fields, manifest, policy["markets"], MARKETS if t.cfg.demo else LIVE_MARKETS
+            )
             for channel, rule in rules.items():
                 t.insert(
                     "markets",
@@ -318,6 +326,12 @@ def open_task(t, req, kind, slot, hours, actor, reason, *, resume=None, due=None
     else:
         check(req["service"] in REGISTRATION and kind in TASKS and not slot, "此订单不适用本人手续")
         label, content = TASKS[kind]
+        if not t.cfg.demo:
+            content = {
+                "identity": "请在受理机构的官方入口完成实名核验。请勿在这里填写证件、密码或验证码。",
+                "sign": "请在受理机构指定渠道完成本人签署。此处仅记录办理进度，不能代替签署。",
+                "authorize": "请核实本单授权范围并在约定渠道完成授权手续。此处仅记录进度。",
+            }[kind]
         if kind == "sign":
             fields = fields_for(t, req)
             content = (
@@ -325,6 +339,8 @@ def open_task(t, req, kind, slot, hours, actor, reason, *, resume=None, due=None
                 + "。"
                 + content
             )
+    if not t.cfg.demo and kind == "correction":
+        content = "请按受理机构的正式补正通知提交指定材料。"
     key = uid("K-")
     t.insert(
         "tasks",
