@@ -10,7 +10,8 @@
       "date": "2006-03-14",
       "type": "推荐性国标",
       "scope": "国家标准全文公开系统的标准信息，另查正文 7.11、7.14、7.23",
-      "textDigest": "878780b36796f978257a91b4d338e45a906770751de0f54fffa6c648564e7058"
+      "textDigest": "878780b36796f978257a91b4d338e45a906770751de0f54fffa6c648564e7058",
+      "visibleDigest": "7a38872d5827767cdaca5083e3467ec490be165488ae95e37f283775e2d4f63f"
     },
     "gb-test": {
       "title": "GB/T 9386-2008 计算机软件测试文档编制规范",
@@ -18,7 +19,8 @@
       "date": "2008-04-11",
       "type": "推荐性国标",
       "scope": "国家标准全文公开系统的标准信息，另查正文 6、9.3、10.3.3、11.3",
-      "textDigest": "fe7a6e945285283cdfa4cc3a111d7e1c08dafc9df9d5d00405d8ea70f021385a"
+      "textDigest": "fe7a6e945285283cdfa4cc3a111d7e1c08dafc9df9d5d00405d8ea70f021385a",
+      "visibleDigest": "d251b3145c2b3fb8153be24b2153368d0f4ae55228d65aee55c67993a544749b"
     },
     "manual-jn": {
       "title": "济南公共资源交易中心 · 定标与评审的两份操作手册",
@@ -40,7 +42,8 @@
           "type": "docx",
           "embeddedDrawings": 14
         }
-      ]
+      ],
+      "visibleDigest": "7a8f6e92fb5c1493689cbd13e8be8e9fce9f41b4e96c5217b4cf977bd8b295d7"
     },
     "soft-law": {
       "title": "国家版权局 · 计算机软件著作权登记办法",
@@ -48,7 +51,8 @@
       "date": "2002-02-20",
       "type": "部门规章",
       "scope": "国家版权局规章第 7 至 13、17、18 和 21 条",
-      "textDigest": "70894f5b3fb731ac6463615594c969c5afa51ac880f00fad36682a677d9d7d58"
+      "textDigest": "70894f5b3fb731ac6463615594c969c5afa51ac880f00fad36682a677d9d7d58",
+      "visibleDigest": "70894f5b3fb731ac6463615594c969c5afa51ac880f00fad36682a677d9d7d58"
     },
     "soft-case": {
       "title": "清华大学能源与动力工程系 · 抽水蓄能电站软件登记成果",
@@ -56,7 +60,8 @@
       "date": "2026-09-08",
       "type": "公开案例",
       "scope": "清华大学公开成果，日期取授权时间",
-      "textDigest": "2351d4b921d52493b49e76bdb724d1753bd6427674e2a8f593905bc6ee680095"
+      "textDigest": "2351d4b921d52493b49e76bdb724d1753bd6427674e2a8f593905bc6ee680095",
+      "visibleDigest": "4cd33fdd2f25f760e820e7210e865a6e18c417a915c4e990d8e949224df36fbc"
     },
     "works-law": {
       "title": "国家版权局 · 作品自愿登记试行办法",
@@ -64,7 +69,8 @@
       "date": "1994-12-31",
       "type": "部门规章",
       "scope": "登记机关、申请者和证明",
-      "textDigest": "6ad66d5168fc977d85b8e32a37b0ae7d3e1dc26ae4261888fab92021620c0b31"
+      "textDigest": "6ad66d5168fc977d85b8e32a37b0ae7d3e1dc26ae4261888fab92021620c0b31",
+      "visibleDigest": "6ad66d5168fc977d85b8e32a37b0ae7d3e1dc26ae4261888fab92021620c0b31"
     },
     "works-bj": {
       "title": "国家政务服务平台 · 北京市作品自愿登记",
@@ -72,7 +78,8 @@
       "date": null,
       "type": "地方办事指南",
       "scope": "国家政务服务平台北京地区，申请和常见问题",
-      "textDigest": "3dc6c12c90e677e6b99ec1600ef3c31693c5a5ca5ecdcbe2dc25a22fe40c4817"
+      "textDigest": "3dc6c12c90e677e6b99ec1600ef3c31693c5a5ca5ecdcbe2dc25a22fe40c4817",
+      "visibleDigest": "3dc6c12c90e677e6b99ec1600ef3c31693c5a5ca5ecdcbe2dc25a22fe40c4817"
     },
     "works-case": {
       "title": "检察机关知识产权保护典型案例 · 虚假发表说明及权属争议",
@@ -80,7 +87,8 @@
       "date": "2026-04-22",
       "type": "公开案例",
       "scope": "检察机关知识产权案例中的虚假材料风险",
-      "textDigest": "80838b6b598218fa33067b932f094f2bc77176c559c2af357cbee235820ac18c"
+      "textDigest": "80838b6b598218fa33067b932f094f2bc77176c559c2af357cbee235820ac18c",
+      "visibleDigest": "af01a10b19e40f984f73529e1b568c78dd755b733298adf87ca1b6f53cdd707b"
     },
     "contract-jm": {
       "title": "江门市城市管理和综合执法局 · 生命线工程二期采购",
@@ -88,7 +96,8 @@
       "date": "2026-12-06",
       "type": "公开案例",
       "scope": "采购公告，第一部分第四项，仅验证约定目录",
-      "textDigest": "ac25162e8683772235e991631ee29c9e262333af6e4018c48a8f6c72f9872ea3"
+      "textDigest": "ac25162e8683772235e991631ee29c9e262333af6e4018c48a8f6c72f9872ea3",
+      "visibleDigest": "ac25162e8683772235e991631ee29c9e262333af6e4018c48a8f6c72f9872ea3"
     },
     "mi-create": {
       "title": "小米 · 应用创建操作指南",
@@ -96,7 +105,8 @@
       "date": "2025-02-27",
       "type": "平台指南",
       "scope": "手机应用介绍截图及基本信息",
-      "textDigest": "0f0ad95ce18b7e34b9498b36179a1eb78195b7e60c33a927d98d3513152c02bd"
+      "textDigest": "0f0ad95ce18b7e34b9498b36179a1eb78195b7e60c33a927d98d3513152c02bd",
+      "visibleDigest": "ab2f90cf07c4e62baf689493c086d39307a4e88db4e7f80b84bba4d091b98ff6"
     },
     "mi-review": {
       "title": "小米 · 应用审核规范",
@@ -104,7 +114,8 @@
       "date": "2023-09-15",
       "type": "平台指南",
       "scope": "应用截图与闪屏界面",
-      "textDigest": "feda55d0b7980c3d98ceb695b66dd3f2360362fd736d8c313380fbd04222e668"
+      "textDigest": "feda55d0b7980c3d98ceb695b66dd3f2360362fd736d8c313380fbd04222e668",
+      "visibleDigest": "1417bb65692e0dbe0e99c0c6c42191014b2da8a0d0a57fa117f93e8b985938d1"
     },
     "hw-apk": {
       "title": "华为 · 应用素材规范 · APK 应用（手机）",
@@ -112,7 +123,8 @@
       "date": "2026-12-16",
       "type": "平台指南",
       "scope": "APK 应用（手机）图标及竖向截图",
-      "textDigest": "4cf42ad5267bffb802f41ba84e1b8f4adfd4b54c07760dce33fc6465c995e3c6"
+      "textDigest": "4cf42ad5267bffb802f41ba84e1b8f4adfd4b54c07760dce33fc6465c995e3c6",
+      "visibleDigest": "b7bf902c8575c2afd41a281afa1702d2c2f8f2ed7878945b56d8952eb937d8bb"
     },
     "app-case": {
       "title": "小米应用商店 · 微博应用详情",
@@ -120,7 +132,8 @@
       "date": "2026-12-30",
       "type": "公开案例",
       "scope": "动态商店详情页显示的应用更新时间",
-      "textDigest": "b432149e72c083805d731dba0fcea80b8c2c830cdb85d0497e887280c9fb7ec6"
+      "textDigest": "b432149e72c083805d731dba0fcea80b8c2c830cdb85d0497e887280c9fb7ec6",
+      "visibleDigest": "ff1226775f306a6eea8696a38b8b7b30bda7f06708299fe4bc67feb55be5c09b"
     },
     "acceptance-hn": {
       "title": "河南财经政法大学 · 研究生教育管理信息化平台建设项目验收报告公示",
@@ -136,7 +149,8 @@
           "bytes": 818063,
           "sha256": "3a4867c04e2d7a24587e80f80f742d85906fcad1089c11c82935d585cf972e8c"
         }
-      ]
+      ],
+      "visibleDigest": "e8d990837bc55b7651bf1d7c58ed5830cb73018d95121cbcadb411b7d39a7461"
     },
     "works-yiyang": {
       "title": "国家版权局 · 湖南益阳将版权公共服务送到创作者身边",
@@ -144,7 +158,8 @@
       "date": "2026-12-18",
       "type": "公开案例",
       "scope": "国家版权局报道正文日期，未取网址日期",
-      "textDigest": "43f373fcd3e12afcf75fbbad2b4703db886c9587c28c1ea696f570cded7d9f7d"
+      "textDigest": "43f373fcd3e12afcf75fbbad2b4703db886c9587c28c1ea696f570cded7d9f7d",
+      "visibleDigest": "43f373fcd3e12afcf75fbbad2b4703db886c9587c28c1ea696f570cded7d9f7d"
     },
     "soft-thu": {
       "title": "清华大学法学院 · 法制史智能问答小程序获国家版权局计算机软件著作权登记证书",
@@ -152,7 +167,8 @@
       "date": "2026-12-16",
       "type": "公开案例",
       "scope": "清华大学法学院报道，正文另载获证日期",
-      "textDigest": "1475600b86d6315f290da224d271af8d0bb09f00da60a832c2f3bf1395a6b4bb"
+      "textDigest": "1475600b86d6315f290da224d271af8d0bb09f00da60a832c2f3bf1395a6b4bb",
+      "visibleDigest": "52a0ca3e4a4dd76473d699ed8b5a597d964d2f2d3ce1f84548acbd6d93f98fd6"
     },
     "r11-notes": {
       "title": "中国版权保护中心 · 软件登记申请须知",
@@ -160,7 +176,8 @@
       "date": null,
       "type": "办理指南",
       "scope": "中心软件登记申请须知，签章和补正时点",
-      "textDigest": "34819473e54d0ae9a7682400ea91a7cfe864f7706a93e5fc4508c66e9a1d4441"
+      "textDigest": "34819473e54d0ae9a7682400ea91a7cfe864f7706a93e5fc4508c66e9a1d4441",
+      "visibleDigest": "34819473e54d0ae9a7682400ea91a7cfe864f7706a93e5fc4508c66e9a1d4441"
     },
     "r11-files": {
       "title": "中国版权保护中心 · 软件登记所需文件",
@@ -168,7 +185,8 @@
       "date": null,
       "type": "办理指南",
       "scope": "中心软件登记申请文件及分类证明",
-      "textDigest": "ad697f245bccc06d24915724cd40bc81f382c626577c9c08786c6f5a048d4b40"
+      "textDigest": "ad697f245bccc06d24915724cd40bc81f382c626577c9c08786c6f5a048d4b40",
+      "visibleDigest": "ad697f245bccc06d24915724cd40bc81f382c626577c9c08786c6f5a048d4b40"
     },
     "r11-form": {
       "title": "中国版权保护中心 · 计算机软件著作权登记申请表填写说明",
@@ -176,7 +194,8 @@
       "date": null,
       "type": "办理指南",
       "scope": "中心软件登记填表说明，软件信息和技术情况",
-      "textDigest": "c00621d5b630a7aad98fd3a10e29cdd3a463a9d095b507298e243e78dec34860"
+      "textDigest": "c00621d5b630a7aad98fd3a10e29cdd3a463a9d095b507298e243e78dec34860",
+      "visibleDigest": "c00621d5b630a7aad98fd3a10e29cdd3a463a9d095b507298e243e78dec34860"
     },
     "r11-faq": {
       "title": "中国版权保护中心 · 软件登记问题问答 · 鉴别材料页眉页脚",
@@ -184,7 +203,8 @@
       "date": null,
       "type": "办理指南",
       "scope": "中心软件登记问答，鉴别材料页眉页脚",
-      "textDigest": "14e82284265f2150e22f55c466c6ba3478990992e762a2e3ae2b977fc49ac1fc"
+      "textDigest": "14e82284265f2150e22f55c466c6ba3478990992e762a2e3ae2b977fc49ac1fc",
+      "visibleDigest": "14e82284265f2150e22f55c466c6ba3478990992e762a2e3ae2b977fc49ac1fc"
     },
     "r11-integrity": {
       "title": "中国版权保护中心 · 共同维护计算机软件版权登记良好生态",
@@ -192,7 +212,8 @@
       "date": "2026-03-15",
       "type": "机构通知",
       "scope": "中心诚信通知，原始开发和如实申报",
-      "textDigest": "39c91eb53df18d6967eedff0278bc39481e6ad0509bc5c07f29bcab83e99d6d4"
+      "textDigest": "39c91eb53df18d6967eedff0278bc39481e6ad0509bc5c07f29bcab83e99d6d4",
+      "visibleDigest": "39c91eb53df18d6967eedff0278bc39481e6ad0509bc5c07f29bcab83e99d6d4"
     },
     "soft-campus": {
       "title": "江苏大学 · 关于规范计算机软件著作权登记申请的通知",
@@ -200,7 +221,8 @@
       "date": "2026-03-24",
       "type": "公开案例",
       "scope": "学校通知，限制仅按该校适用范围引用",
-      "textDigest": "227e5630a150b6ad7981e8644283e0dcda0662f42c9575286a9cf45397a5ea18"
+      "textDigest": "227e5630a150b6ad7981e8644283e0dcda0662f42c9575286a9cf45397a5ea18",
+      "visibleDigest": "227e5630a150b6ad7981e8644283e0dcda0662f42c9575286a9cf45397a5ea18"
     },
     "soft-enterprise": {
       "title": "江苏省国资委 · 质安快码系统软件登记报道",
@@ -208,7 +230,8 @@
       "date": "2026-12-02",
       "type": "公开案例",
       "scope": "江苏省国资委报道日期和获证日期",
-      "textDigest": "c9ed63cf99080145fae22650a30a732c293efdcc5a34c67b685faa2cde4b9f8a"
+      "textDigest": "c9ed63cf99080145fae22650a30a732c293efdcc5a34c67b685faa2cde4b9f8a",
+      "visibleDigest": "c9ed63cf99080145fae22650a30a732c293efdcc5a34c67b685faa2cde4b9f8a"
     },
     "work-notes": {
       "title": "中国版权保护中心 · 作品登记申请须知",
@@ -216,7 +239,8 @@
       "date": null,
       "type": "办理指南",
       "scope": "中心作品登记申请须知，补正时点",
-      "textDigest": "e9b27fd06c8eef9c7838a1a90dbebb0702b80b13849300012417baa452dcf3f7"
+      "textDigest": "e9b27fd06c8eef9c7838a1a90dbebb0702b80b13849300012417baa452dcf3f7",
+      "visibleDigest": "e9b27fd06c8eef9c7838a1a90dbebb0702b80b13849300012417baa452dcf3f7"
     },
     "work-files": {
       "title": "中国版权保护中心 · 作品登记所需材料",
@@ -224,7 +248,8 @@
       "date": null,
       "type": "办理指南",
       "scope": "中心作品登记所需材料",
-      "textDigest": "21ded4d1ad132d9c0ceb182e44ea402587a6a00bb0b327a66c9fe7fed8b4aa5f"
+      "textDigest": "21ded4d1ad132d9c0ceb182e44ea402587a6a00bb0b327a66c9fe7fed8b4aa5f",
+      "visibleDigest": "21ded4d1ad132d9c0ceb182e44ea402587a6a00bb0b327a66c9fe7fed8b4aa5f"
     },
     "work-form": {
       "title": "中国版权保护中心 · 作品登记填表说明",
@@ -232,7 +257,9 @@
       "date": null,
       "type": "办理指南",
       "scope": "中心作品登记填表说明，作者、署名和创作情况",
-      "textDigest": "e9f122ce8af079108dad21dc705b8e808d64ae3942b3d6f6772a42f4d8b197ca"
+      "textDigest": "e9f122ce8af079108dad21dc705b8e808d64ae3942b3d6f6772a42f4d8b197ca",
+      "visibleDigest": "e9f122ce8af079108dad21dc705b8e808d64ae3942b3d6f6772a42f4d8b197ca"
     }
-  }
+  },
+  "visibleScope": "visibleDigest 用于复读比对，单独按无登录浏览器的页面文字计算。北京指南取静态正文及折叠问答，其他页面取可见正文。跳过图片、推荐和统计脚本等非必要资源。保留标题、页面日期及规格数字。仅将河南公示的访问次数和页脚流量、清华法学院报道的浏览量替换为 #。归一化规则同 textDigest。若只加载部分内容或模板变化，仍需人工对照。"
 }

@@ -1,0 +1,320 @@
+{
+  "edition": "cn-20261231.2",
+  "checkedAt": "2026-12-31T06:59:04.518613+00:00",
+  "scope": "两次独立无窗口复读的条目、来源、页面文字与附件摘要相同，只保存一组比对明细。未自动发现新文件，未判断有效性，也未修改订单或规则。页面日期、案例事件和人工核对范围详见 sources.json。",
+  "selected": 26,
+  "total": 26,
+  "review": [],
+  "items": {
+    "gb-doc": {
+      "type": "推荐性国标",
+      "title": "GB/T 8567-2006 计算机软件文档编制规范",
+      "url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=84C42B6277D2714B7176B10C6E6B1A44",
+      "appliesTo": [
+        "说明书",
+        "项目验收"
+      ],
+      "issues": [],
+      "visibleDigest": "7a38872d5827767cdaca5083e3467ec490be165488ae95e37f283775e2d4f63f",
+      "attachments": []
+    },
+    "gb-test": {
+      "type": "推荐性国标",
+      "title": "GB/T 9386-2008 计算机软件测试文档编制规范",
+      "url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=FF19A3A7A277347B1DF61379F5EA5276",
+      "appliesTo": [
+        "项目验收"
+      ],
+      "issues": [],
+      "visibleDigest": "d251b3145c2b3fb8153be24b2153368d0f4ae55228d65aee55c67993a544749b",
+      "attachments": []
+    },
+    "manual-jn": {
+      "type": "公开案例",
+      "title": "济南公共资源交易中心 · 定标与评审的两份操作手册",
+      "url": "https://jnggzy.jinan.gov.cn/col/col76230/art/2026/art_445ba145b8127409689c23708ead5ed8.html",
+      "appliesTo": [
+        "说明书"
+      ],
+      "issues": [],
+      "visibleDigest": "7a8f6e92fb5c1493689cbd13e8be8e9fce9f41b4e96c5217b4cf977bd8b295d7",
+      "attachments": [
+        {
+          "bytes": 1058498,
+          "sha256": "2eefb106d1cc0e888fd8e8648f1ca098e31cd1a9c5e05a856d963f45cb3bff02"
+        },
+        {
+          "bytes": 1974334,
+          "sha256": "0d94e735044de42e4adfa8a843129d9eaa7f9c0d9559f3d33f2740e75fc293eb"
+        }
+      ]
+    },
+    "soft-law": {
+      "type": "部门规章",
+      "title": "国家版权局 · 计算机软件著作权登记办法",
+      "url": "https://www.ncac.gov.cn/xxfb/flfg/bmgz/202410/t20241015_869486.html",
+      "appliesTo": [
+        "软件登记"
+      ],
+      "issues": [],
+      "visibleDigest": "70894f5b3fb731ac6463615594c969c5afa51ac880f00fad36682a677d9d7d58",
+      "attachments": []
+    },
+    "soft-case": {
+      "type": "公开案例",
+      "title": "清华大学能源与动力工程系 · 抽水蓄能电站软件登记成果",
+      "url": "https://www.depe.tsinghua.edu.cn/info/1303/1755.htm",
+      "appliesTo": [
+        "软件登记"
+      ],
+      "issues": [],
+      "visibleDigest": "4cd33fdd2f25f760e820e7210e865a6e18c417a915c4e990d8e949224df36fbc",
+      "attachments": []
+    },
+    "works-law": {
+      "type": "部门规章",
+      "title": "国家版权局 · 作品自愿登记试行办法",
+      "url": "https://www.ncac.gov.cn/xxfb/flfg/bmgz/202410/t20241015_869484.html",
+      "appliesTo": [
+        "作品登记"
+      ],
+      "issues": [],
+      "visibleDigest": "6ad66d5168fc977d85b8e32a37b0ae7d3e1dc26ae4261888fab92021620c0b31",
+      "attachments": []
+    },
+    "works-bj": {
+      "type": "地方办事指南",
+      "title": "国家政务服务平台 · 北京市作品自愿登记",
+      "url": "https://gjzwfw.www.gov.cn/fwmh/item/v3/item_TE1100000000371742200073900100001.do",
+      "appliesTo": [
+        "作品登记"
+      ],
+      "issues": [],
+      "visibleDigest": "3dc6c12c90e677e6b99ec1600ef3c31693c5a5ca5ecdcbe2dc25a22fe40c4817",
+      "attachments": []
+    },
+    "works-case": {
+      "type": "公开案例",
+      "title": "检察机关知识产权保护典型案例 · 虚假发表说明及权属争议",
+      "url": "https://www.zqjcy.gov.cn/alpd/zdxal/202604/t20260423_7698897.shtml",
+      "appliesTo": [
+        "作品登记"
+      ],
+      "issues": [],
+      "visibleDigest": "af01a10b19e40f984f73529e1b568c78dd755b733298adf87ca1b6f53cdd707b",
+      "attachments": []
+    },
+    "contract-jm": {
+      "type": "公开案例",
+      "title": "江门市城市管理和综合执法局 · 生命线工程二期采购",
+      "url": "https://www.jiangmen.gov.cn/bmpd/jmscsglhzhzfj/zwgk/tzgg/content/post_3597677.html",
+      "appliesTo": [
+        "项目验收"
+      ],
+      "issues": [],
+      "visibleDigest": "ac25162e8683772235e991631ee29c9e262333af6e4018c48a8f6c72f9872ea3",
+      "attachments": []
+    },
+    "mi-create": {
+      "type": "平台指南",
+      "title": "小米 · 应用创建操作指南",
+      "url": "https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1072",
+      "appliesTo": [
+        "小米",
+        "双市场"
+      ],
+      "issues": [],
+      "visibleDigest": "ab2f90cf07c4e62baf689493c086d39307a4e88db4e7f80b84bba4d091b98ff6",
+      "attachments": []
+    },
+    "mi-review": {
+      "type": "平台指南",
+      "title": "小米 · 应用审核规范",
+      "url": "https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1080",
+      "appliesTo": [
+        "小米",
+        "双市场"
+      ],
+      "issues": [],
+      "visibleDigest": "1417bb65692e0dbe0e99c0c6c42191014b2da8a0d0a57fa117f93e8b985938d1",
+      "attachments": []
+    },
+    "hw-apk": {
+      "type": "平台指南",
+      "title": "华为 · 应用素材规范 · APK 应用（手机）",
+      "url": "https://developer.huawei.com/consumer/cn/doc/app/agc-help-app-material-requirement-0000001146534651#section2967104663313",
+      "appliesTo": [
+        "华为手机 APK",
+        "双市场"
+      ],
+      "issues": [],
+      "visibleDigest": "b7bf902c8575c2afd41a281afa1702d2c2f8f2ed7878945b56d8952eb937d8bb",
+      "attachments": []
+    },
+    "app-case": {
+      "type": "公开案例",
+      "title": "小米应用商店 · 微博应用详情",
+      "url": "https://app.mi.com/details?id=com.sina.weibo",
+      "appliesTo": [
+        "小米",
+        "双市场"
+      ],
+      "issues": [],
+      "visibleDigest": "ff1226775f306a6eea8696a38b8b7b30bda7f06708299fe4bc67feb55be5c09b",
+      "attachments": []
+    },
+    "acceptance-hn": {
+      "type": "公开案例",
+      "title": "河南财经政法大学 · 研究生教育管理信息化平台建设项目验收报告公示",
+      "url": "https://pdsbfx.zfcg.henan.gov.cn/henan/content?bz=1&channelCode=H601402&infoId=2065752",
+      "appliesTo": [
+        "项目验收"
+      ],
+      "issues": [],
+      "visibleDigest": "e8d990837bc55b7651bf1d7c58ed5830cb73018d95121cbcadb411b7d39a7461",
+      "attachments": [
+        {
+          "bytes": 818063,
+          "sha256": "3a4867c04e2d7a24587e80f80f742d85906fcad1089c11c82935d585cf972e8c"
+        }
+      ]
+    },
+    "works-yiyang": {
+      "type": "公开案例",
+      "title": "国家版权局 · 湖南益阳将版权公共服务送到创作者身边",
+      "url": "https://www.ncac.gov.cn/xxfb/yjdt/202612/t20261230_1022080.html",
+      "appliesTo": [
+        "作品登记"
+      ],
+      "issues": [],
+      "visibleDigest": "43f373fcd3e12afcf75fbbad2b4703db886c9587c28c1ea696f570cded7d9f7d",
+      "attachments": []
+    },
+    "soft-thu": {
+      "type": "公开案例",
+      "title": "清华大学法学院 · 法制史智能问答小程序获国家版权局计算机软件著作权登记证书",
+      "url": "https://www.law.tsinghua.edu.cn/info/1134/20801.htm",
+      "appliesTo": [
+        "软件登记"
+      ],
+      "issues": [],
+      "visibleDigest": "52a0ca3e4a4dd76473d699ed8b5a597d964d2f2d3ce1f84548acbd6d93f98fd6",
+      "attachments": []
+    },
+    "r11-notes": {
+      "type": "办理指南",
+      "title": "中国版权保护中心 · 软件登记申请须知",
+      "url": "https://www.ccopyright.com.cn/index.php?optionid=1057",
+      "appliesTo": [
+        "软件登记"
+      ],
+      "issues": [],
+      "visibleDigest": "34819473e54d0ae9a7682400ea91a7cfe864f7706a93e5fc4508c66e9a1d4441",
+      "attachments": []
+    },
+    "r11-files": {
+      "type": "办理指南",
+      "title": "中国版权保护中心 · 软件登记所需文件",
+      "url": "https://www.ccopyright.com.cn/index.php?optionid=1080",
+      "appliesTo": [
+        "软件登记"
+      ],
+      "issues": [],
+      "visibleDigest": "ad697f245bccc06d24915724cd40bc81f382c626577c9c08786c6f5a048d4b40",
+      "attachments": []
+    },
+    "r11-form": {
+      "type": "办理指南",
+      "title": "中国版权保护中心 · 计算机软件著作权登记申请表填写说明",
+      "url": "https://www.ccopyright.com.cn/index.php?optionid=1081",
+      "appliesTo": [
+        "软件登记"
+      ],
+      "issues": [],
+      "visibleDigest": "c00621d5b630a7aad98fd3a10e29cdd3a463a9d095b507298e243e78dec34860",
+      "attachments": []
+    },
+    "r11-faq": {
+      "type": "办理指南",
+      "title": "中国版权保护中心 · 软件登记问题问答 · 鉴别材料页眉页脚",
+      "url": "https://www.ccopyright.com.cn/index.php?optionid=1087",
+      "appliesTo": [
+        "软件登记"
+      ],
+      "issues": [],
+      "visibleDigest": "14e82284265f2150e22f55c466c6ba3478990992e762a2e3ae2b977fc49ac1fc",
+      "attachments": []
+    },
+    "r11-integrity": {
+      "type": "机构通知",
+      "title": "中国版权保护中心 · 共同维护计算机软件版权登记良好生态",
+      "url": "https://www.ccopyright.com.cn/index.php?optionid=999&method=view&optionid=999&auto_id=1524",
+      "appliesTo": [
+        "软件登记"
+      ],
+      "issues": [],
+      "visibleDigest": "39c91eb53df18d6967eedff0278bc39481e6ad0509bc5c07f29bcab83e99d6d4",
+      "attachments": []
+    },
+    "soft-campus": {
+      "type": "公开案例",
+      "title": "江苏大学 · 关于规范计算机软件著作权登记申请的通知",
+      "url": "https://zscq.ujs.edu.cn/info/1201/16131.htm",
+      "appliesTo": [
+        "软件登记"
+      ],
+      "issues": [],
+      "visibleDigest": "227e5630a150b6ad7981e8644283e0dcda0662f42c9575286a9cf45397a5ea18",
+      "attachments": []
+    },
+    "soft-enterprise": {
+      "type": "公开案例",
+      "title": "江苏省国资委 · 质安快码系统软件登记报道",
+      "url": "https://jsgzw.jiangsu.gov.cn/art/2026/12/2/art_61540_11871309.html",
+      "appliesTo": [
+        "软件登记"
+      ],
+      "issues": [],
+      "visibleDigest": "c9ed63cf99080145fae22650a30a732c293efdcc5a34c67b685faa2cde4b9f8a",
+      "attachments": []
+    },
+    "work-notes": {
+      "type": "办理指南",
+      "title": "中国版权保护中心 · 作品登记申请须知",
+      "url": "https://www.ccopyright.com.cn/index.php?optionid=1058",
+      "appliesTo": [
+        "作品登记"
+      ],
+      "issues": [],
+      "visibleDigest": "e9b27fd06c8eef9c7838a1a90dbebb0702b80b13849300012417baa452dcf3f7",
+      "attachments": []
+    },
+    "work-files": {
+      "type": "办理指南",
+      "title": "中国版权保护中心 · 作品登记所需材料",
+      "url": "https://www.ccopyright.com.cn/index.php?optionid=1060",
+      "appliesTo": [
+        "作品登记"
+      ],
+      "issues": [],
+      "visibleDigest": "21ded4d1ad132d9c0ceb182e44ea402587a6a00bb0b327a66c9fe7fed8b4aa5f",
+      "attachments": []
+    },
+    "work-form": {
+      "type": "办理指南",
+      "title": "中国版权保护中心 · 作品登记填表说明",
+      "url": "https://www.ccopyright.com.cn/index.php?optionid=1062",
+      "appliesTo": [
+        "作品登记"
+      ],
+      "issues": [],
+      "visibleDigest": "e9f122ce8af079108dad21dc705b8e808d64ae3942b3d6f6772a42f4d8b197ca",
+      "attachments": []
+    }
+  },
+  "checks": [
+    "2026-12-31T06:56:23.457557+00:00",
+    "2026-12-31T06:59:04.518613+00:00"
+  ],
+  "archiveSha256": "62110c2fce7ca96ad2959bfb8b259c5bcf18eca35d7ffc983a85243463d7c7e4"
+}
