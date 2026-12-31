@@ -3,15 +3,21 @@
 import argparse
 import io
 import re
+import subprocess
 import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def bundle(version, out, backend_only=False):
+def bundle(version, out, backend_only=False, *, tracked=False):
     if not re.fullmatch(r"[a-f0-9]{7,40}", version):
         raise ValueError("请记录源码版本")
+    committed = (
+        set(subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT, text=True).split("\0"))
+        if tracked
+        else None
+    )
     names = [
         "services/**/*.py",
         "infra/migrations/*.sql",
@@ -32,6 +38,8 @@ def bundle(version, out, backend_only=False):
                 if not path.is_file() or path.is_symlink():
                     continue
                 name = path.relative_to(ROOT).as_posix()
+                if committed is not None and not name.startswith("dist-live/") and name not in committed:
+                    raise ValueError("生产文件未受版本管理 " + name)
                 if name in (
                     "services/api/demo.py",
                     "services/api/app.py",

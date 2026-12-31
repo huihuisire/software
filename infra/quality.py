@@ -16,7 +16,12 @@ from services.config import ROOT
 from services.db import sha
 
 OUTPUTS = {
-    "static": ["../dist/index.html", "../dist/ops/index.html"],
+    "static": [
+        "../dist/index.html",
+        "../dist/ops/index.html",
+        "../dist-live/index.html",
+        "../dist-live/ops/index.html",
+    ],
     "sqlite": ["report.xml"],
     "postgres": ["pg.xml"],
     "browser": [
@@ -53,6 +58,7 @@ def command_groups(args):
             [py, "-m", "ruff", "format", "--check", *lint],
             [NPM, "run", "check"],
             [NPM, "run", "build"],
+            [NPM, "run", "build:live"],
         ],
         "sqlite": [[py, "-m", "pytest", *test, "--junitxml=output/report.xml"]],
         "postgres": [
@@ -75,6 +81,7 @@ def digests(phase):
     files = [(OUT / f).resolve() for f in OUTPUTS[phase]]
     if phase == "static":
         files.extend((ROOT / "dist/assets").glob("*"))
+        files.extend((ROOT / "dist-live/assets").glob("*"))
     if phase == "examples":
         files.extend(p for p in (ROOT / "docs/演练样本").rglob("*") if p.is_file())
     if phase in FOLDERS:
