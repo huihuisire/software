@@ -1,0 +1,80 @@
+{
+  "source": "76751d5d9813578c",
+  "external": false,
+  "time": "2026-12-31T05:55:06.467061+00:00",
+  "scope": "仅本仓库自有 Android 样例和临时无窗口模拟器。应用未申请权限，仅使用系统 SDK。未接触真机、客户应用或真实市场。",
+  "seconds": 94.933,
+  "device": {
+    "api": 36,
+    "abi": "arm64-v8a",
+    "image": "system-images;android-36.1;google_apis_playstore;arm64-v8a"
+  },
+  "airplaneMode": true,
+  "resolution": [
+    1080,
+    2160
+  ],
+  "manifest": {
+    "package": "cn.example.qingzhu",
+    "version": "V1.0",
+    "permissions": [],
+    "sdks": []
+  },
+  "coldStarts": 2,
+  "repeatedScreensIdentical": true,
+  "paths": [
+    {
+      "tab": "项目概览",
+      "expected": "春季展览",
+      "sha256": "63b9b4f73dc15698efd6a251198bdf6314c3a070c28e21910217e250d5f86c51"
+    },
+    {
+      "tab": "我的任务",
+      "expected": "整理参展清单",
+      "sha256": "1ab123540abe04f59459f1dbf068e7b71550b23a93bdc56fdfd1787ba39fbf55"
+    },
+    {
+      "tab": "团队统计",
+      "expected": "林荫组",
+      "sha256": "2e32859e5e3408014f29c3396bf3dc26cecc10617cdd1ca515b3b21df67fb6af"
+    },
+    {
+      "tab": "近期日程",
+      "expected": "布展协调会",
+      "sha256": "afb3b88cb49949c84a904c782585365b0c8795196e5135d73d4f29f9124c8bf5"
+    }
+  ],
+  "markets": {
+    "华为演练": {
+      "sha256": "cbe722c47cddd64c838e967c27de6a682dab63228eb3142c2224d54c234f1275",
+      "screens": [
+        "72cca6a6b1bed9e239ed106581d3dc1f1fcb50f61554ecfaa613e3482252cdda",
+        "0202c9e29a79be308b5b7b6d03fc908cd02085a7caf84acd474c7d6f74e1e9a6",
+        "5d97b7b497aea37e5cc70e178a2eabfdad8595d816424a4a1aa9b54340f6fe2f",
+        "60c69cebabc0b9b6c4ecf7834506449e66d97d41d83ad04ec1e98c5611677c9a"
+      ],
+      "width": 450,
+      "height": 800,
+      "icon": 216,
+      "pixelsMatch": true
+    },
+    "小米演练": {
+      "sha256": "f75ce5b4034801b358eacebb792d371d3c7b363ef186e1f00487f97b67bcbbd2",
+      "screens": [
+        "a8de3c23372cefd95a10e038e43da366178733dea7a1bed6e58acc9445a2c1a1",
+        "0afa389742ee1f0262ed1c62e6fd2db5842a3e7ad4744473398c49ad34039344",
+        "902bd60a4e5de557d2cff448c0eb7dd9f00667738e166ede100cd4416ebb56eb",
+        "b8dde3bf7a41e6be9b281f4a6e3ccdf0a7506f170791d6505a8d444659ce04bc"
+      ],
+      "width": 1080,
+      "height": 1920,
+      "icon": 512,
+      "pixelsMatch": true
+    }
+  },
+  "otherAccountHttp": 404,
+  "blocked": [
+    "权限清单不一致",
+    "SDK清单不一致"
+  ]
+}

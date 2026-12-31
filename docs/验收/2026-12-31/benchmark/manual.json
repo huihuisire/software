@@ -1,0 +1,332 @@
+{
+  "samples": [
+    {
+      "id": "BENCH-01",
+      "name": "青竹出行",
+      "firstPass": true,
+      "fixture": "5f0cdd385b1551e1ed6da0d47a61d26d194c2af37f01977c77e7eee5a353ad49",
+      "screenshots": [
+        "4226efa778664a4edc0acad08b65b6c6c16b238ff1cafaeb91cec4a554a83b43",
+        "8e3fcbf06fc2ba3afb59925a1ae58d82a6e56ec80af37ec8dd47a9d48788ad00",
+        "1c246480072f2a87e77fa645bf1961e0c578fabeae01d08a84d6ce2f9faad8cc"
+      ],
+      "docx": "ea3c050305a8b80ed54374868091083fddc889613b2e3ec55cc29e3fa6279e9c",
+      "pdf": "a1d665f743adecf6d15d8b94e65a2c9cacce3dcbc6a10cccdb6be6dac9904857",
+      "cost": 0,
+      "pages": 4,
+      "seconds": 2.073
+    },
+    {
+      "id": "BENCH-02",
+      "name": "云港书单",
+      "firstPass": true,
+      "fixture": "1b1f04c4f3a38db0f45609658350d232108f1882aa7e38424c771cb103f0c456",
+      "screenshots": [
+        "e4ac0afd0ce219f2cca08d70038d12db4a18710ba3c77079e2c3792e42143822",
+        "9388aabddb67fe3dfd9da47f074e3118be1fe11e91d872377b9d07b7e93f9d3b",
+        "b0d5c5320142ad33a6af01b133fe4ae4c7cabc9629a1978af6f2974ecf4c8ece"
+      ],
+      "docx": "9e880e6a38f08835ff6ee747e8040186a7fe6d29ce93fd25a69cdbc6de5d68ed",
+      "pdf": "e840c18795d34a7bfdc7547ca3cd90825e76765132d92598f7c44d3b82eb2b2e",
+      "cost": 0,
+      "pages": 4,
+      "seconds": 1.771
+    },
+    {
+      "id": "BENCH-03",
+      "name": "折页工单",
+      "firstPass": true,
+      "fixture": "be767f3a7f781d170813874756054d9c591da794f334e0fb22c88a34535490e9",
+      "screenshots": [
+        "177a89f3e76f5fe8fb89005714724b3e1dbf65e4a7e592c3078d0b10c185a7e8",
+        "ce61bf516fc8c9a14ac6ba9e3bc3fe510161b5782506b23961aedde658153571",
+        "4b4d39f07e3ad4eddb5eb9b6015732b3df36e13c584efa42e851b7c92f9e4589"
+      ],
+      "docx": "82732231992aea3cf3f92db0137db8bbc241a5657e8210e469641ea2c6e85833",
+      "pdf": "889b42f629de1e6a6b1bef96abf582d33e939a2e748f6a63c0256629ee55a68f",
+      "cost": 0,
+      "pages": 4,
+      "seconds": 1.824
+    },
+    {
+      "id": "BENCH-04",
+      "name": "青禾教学",
+      "firstPass": true,
+      "fixture": "267f44ca43e1b04654c0a6a44bf070f058a92afb3e5dc32ff6c36b4a72b68ba2",
+      "screenshots": [
+        "97c4193bbeab8bd94deaec700feca82c9529b4fbc28a2cecec4f69fe8c255332",
+        "e5deeed54225e8e3ffe4310e3d7a2acd44dc6196e77fb62ef4d46c19c5b1a7a5",
+        "a4a84991894eaa267c91fcd2f3aa965be19edee220667797c6a6ccbaff31c123"
+      ],
+      "docx": "fb5a2d7b9bd7d9c9b231e209d1ec26deb11077809beb723a2bf50179ff053f34",
+      "pdf": "fa80d13c7b6927795bde043e8f9de655b74aa1ebfe8215b0c136594f194e6ae7",
+      "cost": 0,
+      "pages": 4,
+      "seconds": 1.761
+    },
+    {
+      "id": "BENCH-05",
+      "name": "西岭仓储",
+      "firstPass": true,
+      "fixture": "ea0e1dfd6077d74dbcc36c05da564b99d6dc8b53d76980cf275c1c5bb7e25315",
+      "screenshots": [
+        "830c4c8f45651bec75ae5009566a5766295b5ba4057beea967749689547ae445",
+        "3109812cb9580350ea4483ebf2a9217dfc3b27c9e5bba834f21795418381d7ac",
+        "dcc001c9644ef90bd612d0cf6dcbf4d7e1cede855ca5dd37211bb57fca92b818"
+      ],
+      "docx": "abb99d6e2d986cd7b70dd0e97e82c3d228b76c62d2e3a67cd453826499919659",
+      "pdf": "db38c8cf7a654fe61942c821c6800614ef1ffd415ef1a93899d088ee001fd443",
+      "cost": 0,
+      "pages": 4,
+      "seconds": 1.802
+    },
+    {
+      "id": "BENCH-06",
+      "name": "碧川巡检",
+      "firstPass": true,
+      "fixture": "480a85ac20895365c30a6b9844579e212aa8f0ae1ca9650c5171dcc9b0b62d49",
+      "screenshots": [
+        "aadc2c0c9a36ee3b35cb39d4de21ebe0bd7cd9a1765cc8db51c426f7a384f872",
+        "5f4673be019c547852cfcc2207eae6f02533c7e5cbeabc9f968f988027823a32",
+        "961c2639a676ca32b2fba1a12793886b546321eb01d6b8d6dff7f2e216f20b0c"
+      ],
+      "docx": "c5b1c4c4ec8d803d4fa00883a6ca2a67e6f4c980b85d1a6115ecd6f688743b99",
+      "pdf": "cb5eadf77e2c0513e1c5381a45d212d4e42297adf0eba2beb787c1d9b64defbd",
+      "cost": 0,
+      "pages": 4,
+      "seconds": 1.787
+    },
+    {
+      "id": "BENCH-07",
+      "name": "山茶档案",
+      "firstPass": true,
+      "fixture": "aa1dca81b59e168efb8651de3c5be207211ea204c879372132c7f8a70dc9e70c",
+      "screenshots": [
+        "982210aade436ef6b5e3d91e23ead98624b96377bbe30fd40e48e9eab9f65b5c",
+        "eb358612fe16600421bd0e91c4c2a21771e64f82a52222f504c255191874f6ad",
+        "22c9da5c908af9f1d614d72a37b38d57d0bacd7dc8416d47866d1c7ec31b03e0"
+      ],
+      "docx": "f656f84debc0116bd0630b823c5837d7a406713c41d0d749e698a19e097ec3b4",
+      "pdf": "f39bd532a17d838c9de8505523fe8bafa1fef132fb9edd926c0dcde37ae41b73",
+      "cost": 0,
+      "pages": 4,
+      "seconds": 1.764
+    },
+    {
+      "id": "BENCH-08",
+      "name": "晴窗协作",
+      "firstPass": true,
+      "fixture": "653f3204feb68786bab9636fe0131bf469e1ab135aab4b54f6d60db06771c877",
+      "screenshots": [
+        "8d76b171b94a5af899efee7fe04e09cafdc602a75cd9ea32c479b4ee24b23542",
+        "03d021b43c7cdd52c19fc572f4b0ccdfc37b48800a0b17ad40c9e003cc8ed076",
+        "7a6e182144e8db91b3e9307a96eb439e8547d39fb74b0f191ef15d9b41f8bfb7"
+      ],
+      "docx": "da93621cedb3873bb10fd64191c139a67de2988fa275252ea2c4e0f387c9c8e8",
+      "pdf": "626a150a8c66f4450a75f66c451b3cc0c8a066f8978c2616d4ffb1fa54b12768",
+      "cost": 0,
+      "pages": 4,
+      "seconds": 1.747
+    },
+    {
+      "id": "BENCH-09",
+      "name": "林泉停车",
+      "firstPass": true,
+      "fixture": "b12d3f9b18ac0ea0d9984aaf2e21498451f9ca8556236ac072a8cd58ef10b2fe",
+      "screenshots": [
+        "ab93a5ab71c9d7ed5ef835c13abd9b49e85be83a2f7b9215638eac8406e082af",
+        "5314960344d7c6ea2beb28e0c8d42b7ef69b666b59367343267d476d61ea55ce",
+        "3a992364729aa4759cedcef427a58fc0e630a0a0e34bebe529eb3b334527838e"
+      ],
+      "docx": "f85afa1d7e48cb0c0c7d06f2f2ef4c77ed15369e77ca2e32b87aa75efee18d91",
+      "pdf": "82a1093077935e891594cb53a1e130e5798a01c32c8a8eaca5c285891e481b64",
+      "cost": 0,
+      "pages": 4,
+      "seconds": 1.73
+    },
+    {
+      "id": "BENCH-10",
+      "name": "白鹭预约",
+      "firstPass": true,
+      "fixture": "f96540582870d65f9f70376728a6316e81269ee0ffe56e69450a1f5635f74274",
+      "screenshots": [
+        "662f6f7c069ae9c43b34a8d125444e8e3a40dc856aa6d4d9bdf3bfc21f558ab7",
+        "4578840d7dd7b1ae695b606185c37726cea38ab75662f7e4b54279f1f5536ffc",
+        "c3a719018cdeda6dc11820e10efc0aaca2d57e4068bfee5909415ebc88049503"
+      ],
+      "docx": "8ab9bf256f325c8a03d626e3e4759e1729ca226c3bb4f54e3d6cf2162e24cc89",
+      "pdf": "935da62871685f386ae36b06a51bebead46363be0f6f69ae72a521e232f04d36",
+      "cost": 0,
+      "pages": 4,
+      "seconds": 1.686
+    },
+    {
+      "id": "BENCH-11",
+      "name": "青藤票务",
+      "firstPass": true,
+      "fixture": "b06becb3eecfc2b08c9c68abeab275df295ff42af4f1d705d49f26b79d76a4b1",
+      "screenshots": [
+        "b3e644e80077c4b1f239088935d6af31cd4c971227b530338b4922472b694333",
+        "b935e52028ae65e130a6bb0b1fcd3ff118d8319adb7ff6d323b23789609d3985",
+        "286df83d9b75fdf18f9c33ddeaca26f5b0952a2a3cb1d22cba3ea802812fce50"
+      ],
+      "docx": "687d6816fd2abd141dad281981126ec79be56a69d194488544e5bff4f6fabce2",
+      "pdf": "c490099e486ee92e63c7612665d0fc9577fb0d7ee8c9ad8fe005a8f5623b9fa2",
+      "cost": 0,
+      "pages": 4,
+      "seconds": 1.57
+    },
+    {
+      "id": "BENCH-12",
+      "name": "桥南报修",
+      "firstPass": true,
+      "fixture": "a7df457d2b5268c3c9e4b1849b9a7abb295d964a6484638da06e5d002f751a0b",
+      "screenshots": [
+        "003136d4d52bbfd39d5cca6a7625b3dcba4a37537993bfac87ae468829d7267c",
+        "43855443fd21948fe15508261b62190737fa736d5c008c4b498b4a08a2b8a2dd",
+        "20f6939a5bd222b5d529c13418416abb614314b07ba666a4fee9eecdb73a919f"
+      ],
+      "docx": "79484f1fe443a263233c77f841ee1ebd7ac454f015ae842d2e7c8899467f4bb9",
+      "pdf": "9c8d221fc47616bdebd354b7aa1a70eda03c219ed419af7c24994a63dc4b43f7",
+      "cost": 0,
+      "pages": 4,
+      "seconds": 1.673
+    },
+    {
+      "id": "BENCH-13",
+      "name": "鹿谷物流",
+      "firstPass": true,
+      "fixture": "6e19adf0d031e535225a7040ff379e6652f933eed1f6ade76a2f68ce451cbe3b",
+      "screenshots": [
+        "466ace3fb553fb0dc1e01edbfafd7b361d7f2ed5bb8de344a5701f8d7db0f1cc",
+        "30907b18820ab2fc1347e25d96fdc12596915891dc1383227da84ca84add9821",
+        "fa57271144ff8707c551bd07e7f6e32441701977be36d1ac61366064eb6f25bb"
+      ],
+      "docx": "4f42a11e256179605b59e93edc1cfa58be42d18a89ea95f4a233df6b9f671336",
+      "pdf": "eb1dc2d356de5a9651b7830a492aab531c87424c7289971e96dd58f0b5da674f",
+      "cost": 0,
+      "pages": 4,
+      "seconds": 1.671
+    },
+    {
+      "id": "BENCH-14",
+      "name": "麦田排班",
+      "firstPass": true,
+      "fixture": "e4e52b0a9f1195cd6fed4577e032eecca556eb5457b83af831fc3383dde47152",
+      "screenshots": [
+        "8564d32f66eb72b1c193da2917f04d3104b263bd3fe21fdd3e31eb5dccf9509f",
+        "a09ff1aee2bebd3d0e4ef1d4cbfe8d2583757bc239c12603a66c8fd1b2062dbf",
+        "7e76adf195d690e79094b4860a340930a0023db70a7a57f8b9bc0ac2fb4c3dde"
+      ],
+      "docx": "28667861dd11335f8315354a7694de3a3601a0ba51a276e3ac464142c5569f9a",
+      "pdf": "40146e61f99e9dd3d7064b40210caefdaa842b9d6ba938c9978ec4f78cca282c",
+      "cost": 0,
+      "pages": 4,
+      "seconds": 1.844
+    },
+    {
+      "id": "BENCH-15",
+      "name": "知行问卷",
+      "firstPass": true,
+      "fixture": "c33a07e2b3f1c1ae6b1868bb43c00a373d77ce3b4433ad59074a37330fb5838b",
+      "screenshots": [
+        "d4136dd87c16e9afb6a42542a421cbdc3ef022b07ba8897471a9454cd0d9f8b1",
+        "4fb90673166c6967ea05a9244f1dbf1940e632b29749ca0322bdd51969bfeda0",
+        "de626ce6fb00f48701ed4c0b9b0a71bc009f948f38367adc99845fc7247c6c25"
+      ],
+      "docx": "8a07017806369290f6ab5cbc0bcca96c858b47217e0a981bcace7fa8ab21c6f1",
+      "pdf": "8a590aec63b7b7ddc493c9b0e8a5ce524b2402aeb096bd17933d1f48730ac12a",
+      "cost": 0,
+      "pages": 4,
+      "seconds": 1.641
+    },
+    {
+      "id": "BENCH-16",
+      "name": "橙子活动",
+      "firstPass": true,
+      "fixture": "066e2fdb1054587fdbf8764e9091e85aba6324ddd394c85b334a3e21480a4127",
+      "screenshots": [
+        "c221d867527b1cb0ce8ae3a8103115d3e60252f45c215b8924511226a1994ce2",
+        "4200ae80b7cb9165cc4ac8bef69a28551c0e1d34a2b656e7673ab5de3206b05c",
+        "3a4923a917da9ff4dd6ffa695cdbfb7422b149372b256b5bae80f7a10a209b77"
+      ],
+      "docx": "635a70035323581db7d8f3d3e4c50e53aa53d03100e1145608bbb3c633aaaca5",
+      "pdf": "fab3c72adb1a7797cb1c3df13127d2453bf4424283702811b51fa8a70c6735b1",
+      "cost": 0,
+      "pages": 4,
+      "seconds": 1.73
+    },
+    {
+      "id": "BENCH-17",
+      "name": "风铃进销存",
+      "firstPass": true,
+      "fixture": "2c045c1e38028edac178f5653eddb3159dc55b9d73b54f7173b3c237f57e8b3a",
+      "screenshots": [
+        "099658889de2b0ff241b4ba638354c39de3a03c34837aa152805b042f1f43959",
+        "2619db796ee612a8f85c65c45933490bbc91855a67f7701b2753b8b82719ff99",
+        "d477449b3bfb79bf3c46e0b07ffc27833b9f15939bbd31b58d04ddb001bf0e46"
+      ],
+      "docx": "443e8aed6427c8d1f0eb2108c5c6a567dc543e1404a9385cee4243faadc3d1f1",
+      "pdf": "848111f3ac254a8785fbc10130dc6fb0557a1687bb937a1b23ae9bcf68fccfa6",
+      "cost": 0,
+      "pages": 4,
+      "seconds": 1.612
+    },
+    {
+      "id": "BENCH-18",
+      "name": "栖原记账",
+      "firstPass": true,
+      "fixture": "20e8716e0858ac663d5070481eb06f2f7a8b3e6e0778e568c5b8f75b7974fca5",
+      "screenshots": [
+        "e909edad6947b6fed727c3fd5292e1912ab3a5ffc29485b5dfb0a7f5ec24c78e",
+        "18ba0099781e6b8f8886737d1433e80f74b04eaf6df771c8eb1eda8a7df9d497",
+        "d66774fa53edcd2c9217c686c2a91fd0648532d45ab32c4d5293dae7a0784dad"
+      ],
+      "docx": "2483747342ec4cfb0bc44124c7340380fb247e33313f37787b917af55da25925",
+      "pdf": "efdceab98f644ba749876cdf638f4c5222bad58c5a97593dfbe75e69d1af4729",
+      "cost": 0,
+      "pages": 4,
+      "seconds": 1.674
+    },
+    {
+      "id": "BENCH-19",
+      "name": "星棠排课",
+      "firstPass": true,
+      "fixture": "369702135d03a8bf3b2aed629bfcea05e2142df2c3b743f7bae3cefbb59c8cac",
+      "screenshots": [
+        "ec911ca6ca41d30a27d4f07c46ba1b6d6b3a4f4d811f71c91e187fc9da5f6fdc",
+        "0eaf5568ae26766a582e458184514a74b1640e3a196ebe5624e22e9259fcd3f5",
+        "5d6aeb43e4dffa368c966596f9b8e2f797d03b3583c508a2679e42e899016948"
+      ],
+      "docx": "aa15844a912dbf22663f640bc95f96e582f9eed41436070ed1d144cb3834abc7",
+      "pdf": "f3db4b90e6dcc4555085a8a2d5ca78d257e641ffe040136e6c599e0b12901e19",
+      "cost": 0,
+      "pages": 4,
+      "seconds": 1.663
+    },
+    {
+      "id": "BENCH-20",
+      "name": "谷雨设备管理",
+      "firstPass": true,
+      "fixture": "10b81bc6a301aa1f48400d3d067847e0d366f27df58a8dd9b9e9a2dd0c6f313f",
+      "screenshots": [
+        "847d7ccb8ca0cb943258fc3f0675e47790eb8585f909e0b81d06e14d7cab4322",
+        "c6e37dc581a02d2b3b8a389b213ee7beb97c29aa281a7be5d37347b0a1cea57d",
+        "27d9c26f96608172470fd1a0aec52fbd4be1c76d6963fdccd3644a38a4828d53"
+      ],
+      "docx": "617359808ae51c5807de5d5814def54886d0e74d441d4f403728bf6062619417",
+      "pdf": "a893430056b26bb0444efd0b453b666e381a3a2f6cf3dd2e5931acc8c3efecb5",
+      "cost": 0,
+      "pages": 4,
+      "seconds": 1.756
+    }
+  ],
+  "firstPass": 20,
+  "total": 20,
+  "gate": true,
+  "template": "page-1",
+  "fixture": "自有站三条固定路径、20 组脱敏名称、版本与独立项目数据",
+  "distinctScreenshots": 60,
+  "model": "禁用",
+  "external": false
+}

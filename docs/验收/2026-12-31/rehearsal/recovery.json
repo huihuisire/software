@@ -1,0 +1,43 @@
+{
+  "snapshot": {
+    "snapshot": "snapshot.zip",
+    "created": 1798696387344,
+    "objects": 10,
+    "durationMs": 27,
+    "sha256": "815f5d9efd2d9f44aaae6b4fd40f33530b7e49e32e4bf8679563dce9d4dccb6d"
+  },
+  "restoration": {
+    "durationMs": 8,
+    "snapshotAt": 1798696387344,
+    "objects": 10,
+    "verified": true,
+    "sessionsRevoked": true
+  },
+  "faultUtcMs": 1798696387608,
+  "pointAgeMs": 264,
+  "toQueryAndDownloadMs": 469,
+  "toResumedOrderReleaseMs": 2590,
+  "oldOrder": "SR-dc24c1bb3d3007836fe1",
+  "resultDigests": {
+    "D-701a8a8f4ba748d2c7d6": "742763c1605fbf8edc545e60973df1417dbae206be2f5fa3f2b8c6ccebccdad4",
+    "D-82273ad284ab47e9964b": "9a2a77ea55664e07125910547f8374d0842258ddb71bc893afd982a99de1b174"
+  },
+  "pending": "SR-025f0a7145d769551628",
+  "pinned": {
+    "model": "disabled",
+    "reference": "cn-20261231.2",
+    "rule": "demo-1",
+    "template": "page-2",
+    "tool": "local-1",
+    "workflow": "flow-2"
+  },
+  "rollback": [
+    "page-1",
+    "flow-1"
+  ],
+  "unchangedDigest": "464b30130f0e498d5335fed28461b1d3c8c578045563db4855dafeb69c1b3a01",
+  "activeSetsAfterReplay": 1,
+  "oldSessionRejected": true,
+  "otherAccountRejected": true,
+  "scope": "单次本地演练。手动快照，异目录恢复含进程启动、重新登录、查询与领取。"
+}

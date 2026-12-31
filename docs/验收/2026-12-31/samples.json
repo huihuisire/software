@@ -1,0 +1,64 @@
+{
+  "source": "76751d5d9813578c",
+  "scope": "仓库合成数据，仅供检验原序、文件摘要及格式。未办理真实申请或发布。",
+  "orders": {
+    "02-software": {
+      "internalPacket": "bf90126f8b35f3b90c5fef44976085cb6d3f465f9925af35bf73c3962737e3e5",
+      "reviewerOnly": true,
+      "internalFolios": [
+        2,
+        2
+      ],
+      "otherAccountHttp": 404
+    },
+    "03-art": {
+      "internalPacket": "3dc4d8089df089b0bf43aea5dcd9dadb33934b057767b5922ffed37ab69550ba",
+      "reviewerOnly": true,
+      "originalMatched": true,
+      "units": 1,
+      "original": "040f2c117319cd7de9ae3e603a23e078999b097405c46cfdae803b61d8824137",
+      "otherAccountHttp": 404
+    },
+    "04-novel": {
+      "internalPacket": "36480e96ad6c1676ebab9b770c45bcfbe18cfab34de405c1862b93ce5923f946",
+      "reviewerOnly": true,
+      "originalMatched": true,
+      "units": 2,
+      "original": "8478450ffa692c087b211affc070743df657ad1e76209c1b00cf07b52412f613",
+      "otherAccountHttp": 404
+    },
+    "05-script": {
+      "internalPacket": "424b4461ef4ff1346fd0da25f921e6061392b436235a9321da6b3e294a14d7dc",
+      "reviewerOnly": true,
+      "originalMatched": true,
+      "units": 2,
+      "original": "d46fd62647a92237e3cf9932755a3c809dfcc7dadb59d284e18a521571c72401",
+      "otherAccountHttp": 404
+    },
+    "07-markets": {
+      "华为演练": {
+        "marketPackage": "65e71317809dc764d65271fcdf9c307c25b67671419889e1caee02405404bb36",
+        "screens": 4
+      },
+      "小米演练": {
+        "marketPackage": "da43636df74617df06aa4a389996da0f777701c507b48adeed3a6bc71da783d3",
+        "screens": 4
+      },
+      "otherAccountHttp": 404
+    }
+  },
+  "files": {
+    "02-文档核对稿.pdf": "5c2ea3cd2394b5b24eae5632c871cdcfc468aede6d2e87b067a8181570bce01e",
+    "02-程序核对稿.pdf": "9d995f6c3aa75535c829e4700c1925f95d366bd3931960f790ad2db07437f087",
+    "07-华为图标.png": "ae97c5a045f2dc2328ce912bc919b254040cc7376dc93ab037f5100e03f3038a",
+    "07-华为填报信息.json": "428ab76ea18c5b5974df4d5275401cb007b388da3f42a052cc41e8837b80c7eb",
+    "07-华为首图.png": "72cca6a6b1bed9e239ed106581d3dc1f1fcb50f61554ecfaa613e3482252cdda",
+    "07-小米图标.png": "0468a14588d3920f44b02984aa6d4d0be4783ed9a969dc859c263866b448085c",
+    "07-小米填报信息.json": "8d892b71da7b1f42416afc402478eab5b0e2c391bff2b1b1497e93f43fc51cc3",
+    "07-小米首图.png": "a8de3c23372cefd95a10e038e43da366178733dea7a1bed6e58acc9445a2c1a1",
+    "BENCH-01.docx": "ea3c050305a8b80ed54374868091083fddc889613b2e3ec55cc29e3fa6279e9c",
+    "BENCH-01.pdf": "a1d665f743adecf6d15d8b94e65a2c9cacce3dcbc6a10cccdb6be6dac9904857",
+    "CHAPTER-07.docx": "f76435ecd59079549dadedccd880caec8c39d637ac860be12d2f3e9f4994a1b7",
+    "CHAPTER-08.docx": "e3c93d05db5deb553030c0b2ea205888bd6bc242bbf3b1bcd3c541a9ab2dd8c7"
+  }
+}

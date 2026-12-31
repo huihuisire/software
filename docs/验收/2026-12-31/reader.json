@@ -1,0 +1,32 @@
+{
+  "edition": "cn-20261231.2",
+  "widths": [
+    360,
+    390,
+    768,
+    1440
+  ],
+  "checks": [
+    {
+      "file": "文档规范与样本.html",
+      "sha256": "86e790a377efd7ef15038fa51cab35d8f82f0d4b130f63a30de62e0a79ef295b",
+      "comparisons": 15,
+      "views": 20,
+      "links": 26,
+      "zoom": true,
+      "keyboard": true,
+      "reducedMotion": true
+    },
+    {
+      "file": "页舟-文档规范与样本-2026-12-31.html",
+      "sha256": "094e8db3f41a5efa1b1db13ec502c23f3450bee0b7cc6be29c8830cfab3774a5",
+      "comparisons": 15,
+      "views": 20,
+      "links": 26,
+      "zoom": true,
+      "keyboard": true,
+      "reducedMotion": true
+    }
+  ],
+  "externalRequests": 0
+}

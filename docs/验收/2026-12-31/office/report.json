@@ -1,0 +1,330 @@
+{
+  "renderer": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "scope": "合成说明书与八章节验收文档，校验页数、文字、非空画面和摘要",
+  "docxCount": 29,
+  "pages": {
+    "manual": 80,
+    "chapters": 8,
+    "native": 80,
+    "uploadWord": 9,
+    "uploadPdf": 9
+  },
+  "results": [
+    {
+      "sample": "BENCH-01",
+      "docx": "ea3c050305a8b80ed54374868091083fddc889613b2e3ec55cc29e3fa6279e9c",
+      "manual": {
+        "pages": 4,
+        "sha256": "27dde3b66fc461ed4a7e53094ae826f10fde392bbb46fecdb3bbc5cf225c5afb"
+      },
+      "native": {
+        "pages": 4,
+        "sha256": "a1d665f743adecf6d15d8b94e65a2c9cacce3dcbc6a10cccdb6be6dac9904857"
+      }
+    },
+    {
+      "sample": "BENCH-02",
+      "docx": "9e880e6a38f08835ff6ee747e8040186a7fe6d29ce93fd25a69cdbc6de5d68ed",
+      "manual": {
+        "pages": 4,
+        "sha256": "64ec475172ece4cd6fd83c130664128f6a12310f9f92cd485f8c2858a25c7448"
+      },
+      "native": {
+        "pages": 4,
+        "sha256": "e840c18795d34a7bfdc7547ca3cd90825e76765132d92598f7c44d3b82eb2b2e"
+      }
+    },
+    {
+      "sample": "BENCH-03",
+      "docx": "82732231992aea3cf3f92db0137db8bbc241a5657e8210e469641ea2c6e85833",
+      "manual": {
+        "pages": 4,
+        "sha256": "6f140e170998722c39063351fde822a8e0a4366c84798f3a001e6a34118ae78c"
+      },
+      "native": {
+        "pages": 4,
+        "sha256": "889b42f629de1e6a6b1bef96abf582d33e939a2e748f6a63c0256629ee55a68f"
+      }
+    },
+    {
+      "sample": "BENCH-04",
+      "docx": "fb5a2d7b9bd7d9c9b231e209d1ec26deb11077809beb723a2bf50179ff053f34",
+      "manual": {
+        "pages": 4,
+        "sha256": "a8080eee7707cfb2cb1968dbad868bab8d4e5406eb1231cd33fe48f5199f5bb4"
+      },
+      "native": {
+        "pages": 4,
+        "sha256": "fa80d13c7b6927795bde043e8f9de655b74aa1ebfe8215b0c136594f194e6ae7"
+      }
+    },
+    {
+      "sample": "BENCH-05",
+      "docx": "abb99d6e2d986cd7b70dd0e97e82c3d228b76c62d2e3a67cd453826499919659",
+      "manual": {
+        "pages": 4,
+        "sha256": "fd9984440bdb1619fae772e453ba8a08d4b642471be0f614e346653d4cc86af8"
+      },
+      "native": {
+        "pages": 4,
+        "sha256": "db38c8cf7a654fe61942c821c6800614ef1ffd415ef1a93899d088ee001fd443"
+      }
+    },
+    {
+      "sample": "BENCH-06",
+      "docx": "c5b1c4c4ec8d803d4fa00883a6ca2a67e6f4c980b85d1a6115ecd6f688743b99",
+      "manual": {
+        "pages": 4,
+        "sha256": "545ac66aebbd5f8cbf4b72bf9dc512d54eb0da07cddf71fb3adb7d431651dffb"
+      },
+      "native": {
+        "pages": 4,
+        "sha256": "cb5eadf77e2c0513e1c5381a45d212d4e42297adf0eba2beb787c1d9b64defbd"
+      }
+    },
+    {
+      "sample": "BENCH-07",
+      "docx": "f656f84debc0116bd0630b823c5837d7a406713c41d0d749e698a19e097ec3b4",
+      "manual": {
+        "pages": 4,
+        "sha256": "89468a33c13556503c10fd4fe33631c6d391bb8535c312885292e5a4c75cda95"
+      },
+      "native": {
+        "pages": 4,
+        "sha256": "f39bd532a17d838c9de8505523fe8bafa1fef132fb9edd926c0dcde37ae41b73"
+      }
+    },
+    {
+      "sample": "BENCH-08",
+      "docx": "da93621cedb3873bb10fd64191c139a67de2988fa275252ea2c4e0f387c9c8e8",
+      "manual": {
+        "pages": 4,
+        "sha256": "ac9f33a0242f9a057f456810414bf9009224d81fee6104fb2d4628b7c3b58c77"
+      },
+      "native": {
+        "pages": 4,
+        "sha256": "626a150a8c66f4450a75f66c451b3cc0c8a066f8978c2616d4ffb1fa54b12768"
+      }
+    },
+    {
+      "sample": "BENCH-09",
+      "docx": "f85afa1d7e48cb0c0c7d06f2f2ef4c77ed15369e77ca2e32b87aa75efee18d91",
+      "manual": {
+        "pages": 4,
+        "sha256": "93a4627150e70b9410f6a0258a7816486d7745397f8a612031ec2726f40191a3"
+      },
+      "native": {
+        "pages": 4,
+        "sha256": "82a1093077935e891594cb53a1e130e5798a01c32c8a8eaca5c285891e481b64"
+      }
+    },
+    {
+      "sample": "BENCH-10",
+      "docx": "8ab9bf256f325c8a03d626e3e4759e1729ca226c3bb4f54e3d6cf2162e24cc89",
+      "manual": {
+        "pages": 4,
+        "sha256": "ef0bebdaa4fe2b3e6c60204895d6031afc3b02b2b15995da521c690987363cd1"
+      },
+      "native": {
+        "pages": 4,
+        "sha256": "935da62871685f386ae36b06a51bebead46363be0f6f69ae72a521e232f04d36"
+      }
+    },
+    {
+      "sample": "BENCH-11",
+      "docx": "687d6816fd2abd141dad281981126ec79be56a69d194488544e5bff4f6fabce2",
+      "manual": {
+        "pages": 4,
+        "sha256": "61a901d51174ea6ed4a9fa3d878efee78c909a9b0e8ff23158b628bc692581ad"
+      },
+      "native": {
+        "pages": 4,
+        "sha256": "c490099e486ee92e63c7612665d0fc9577fb0d7ee8c9ad8fe005a8f5623b9fa2"
+      }
+    },
+    {
+      "sample": "BENCH-12",
+      "docx": "79484f1fe443a263233c77f841ee1ebd7ac454f015ae842d2e7c8899467f4bb9",
+      "manual": {
+        "pages": 4,
+        "sha256": "4a324e2e30e3368a45b7bac35e6d8de09c52f1dee0daedd88efbb5125b5d41d3"
+      },
+      "native": {
+        "pages": 4,
+        "sha256": "9c8d221fc47616bdebd354b7aa1a70eda03c219ed419af7c24994a63dc4b43f7"
+      }
+    },
+    {
+      "sample": "BENCH-13",
+      "docx": "4f42a11e256179605b59e93edc1cfa58be42d18a89ea95f4a233df6b9f671336",
+      "manual": {
+        "pages": 4,
+        "sha256": "c920cae506e1d801d5dd9d805135eadefa5645b6277cb25e344e908ee6c65178"
+      },
+      "native": {
+        "pages": 4,
+        "sha256": "eb1dc2d356de5a9651b7830a492aab531c87424c7289971e96dd58f0b5da674f"
+      }
+    },
+    {
+      "sample": "BENCH-14",
+      "docx": "28667861dd11335f8315354a7694de3a3601a0ba51a276e3ac464142c5569f9a",
+      "manual": {
+        "pages": 4,
+        "sha256": "e902737702a45af32b01047b3084e2a68c47d02b96d06138557dd9632aeff171"
+      },
+      "native": {
+        "pages": 4,
+        "sha256": "40146e61f99e9dd3d7064b40210caefdaa842b9d6ba938c9978ec4f78cca282c"
+      }
+    },
+    {
+      "sample": "BENCH-15",
+      "docx": "8a07017806369290f6ab5cbc0bcca96c858b47217e0a981bcace7fa8ab21c6f1",
+      "manual": {
+        "pages": 4,
+        "sha256": "453cf61352c17540bb3b9f8c3f19547ee6e82952b8e591aa27ef5ba2b30e78c9"
+      },
+      "native": {
+        "pages": 4,
+        "sha256": "8a590aec63b7b7ddc493c9b0e8a5ce524b2402aeb096bd17933d1f48730ac12a"
+      }
+    },
+    {
+      "sample": "BENCH-16",
+      "docx": "635a70035323581db7d8f3d3e4c50e53aa53d03100e1145608bbb3c633aaaca5",
+      "manual": {
+        "pages": 4,
+        "sha256": "246a363a3e6a13f509461c7a932f3c49da476be47da855cce1aa75043a31de01"
+      },
+      "native": {
+        "pages": 4,
+        "sha256": "fab3c72adb1a7797cb1c3df13127d2453bf4424283702811b51fa8a70c6735b1"
+      }
+    },
+    {
+      "sample": "BENCH-17",
+      "docx": "443e8aed6427c8d1f0eb2108c5c6a567dc543e1404a9385cee4243faadc3d1f1",
+      "manual": {
+        "pages": 4,
+        "sha256": "0b5a1be7a43133496ec16a6fbed1d4ce806f63402b28ef7a616ae8a450ec0c61"
+      },
+      "native": {
+        "pages": 4,
+        "sha256": "848111f3ac254a8785fbc10130dc6fb0557a1687bb937a1b23ae9bcf68fccfa6"
+      }
+    },
+    {
+      "sample": "BENCH-18",
+      "docx": "2483747342ec4cfb0bc44124c7340380fb247e33313f37787b917af55da25925",
+      "manual": {
+        "pages": 4,
+        "sha256": "939ad12060f45efaa52bd0b73876bf1bc8214067d8d290fec55b5caad405a4ec"
+      },
+      "native": {
+        "pages": 4,
+        "sha256": "efdceab98f644ba749876cdf638f4c5222bad58c5a97593dfbe75e69d1af4729"
+      }
+    },
+    {
+      "sample": "BENCH-19",
+      "docx": "aa15844a912dbf22663f640bc95f96e582f9eed41436070ed1d144cb3834abc7",
+      "manual": {
+        "pages": 4,
+        "sha256": "a16bebeff8d17d9834d678cec18a099d82bd57aec2fedb5fbc732953ff072cff"
+      },
+      "native": {
+        "pages": 4,
+        "sha256": "f3db4b90e6dcc4555085a8a2d5ca78d257e641ffe040136e6c599e0b12901e19"
+      }
+    },
+    {
+      "sample": "BENCH-20",
+      "docx": "617359808ae51c5807de5d5814def54886d0e74d441d4f403728bf6062619417",
+      "manual": {
+        "pages": 4,
+        "sha256": "cbc0693c314f56739f3aa714ad78a524588ed1fde337b0761e9c160005b5406a"
+      },
+      "native": {
+        "pages": 4,
+        "sha256": "a893430056b26bb0444efd0b453b666e381a3a2f6cf3dd2e5931acc8c3efecb5"
+      }
+    },
+    {
+      "sample": "UPLOAD",
+      "docx": "73bb9f322ddeae5db008d8b98195a5b27669fa5e260f89bfc8926dc58fa818c9",
+      "uploadWord": {
+        "pages": 9,
+        "sha256": "edce9078516b64aaacf6be2cc1ee770db450c8783bd176bd2ca9642f9e5e32b6"
+      },
+      "uploadPdf": {
+        "pages": 9,
+        "sha256": "27f4cf4758bc87b7e27aa80686be9bf55e0faeea49e18943515d012c4ee25449"
+      }
+    },
+    {
+      "sample": "CHAPTER-01",
+      "docx": "f1b763ed25f78f6bea340ac118265cb08892129900c61085f7e65b7e2dd36f95",
+      "chapters": {
+        "pages": 1,
+        "sha256": "83b1ee58b32297d604b9404b15f00bdc79fb11bf4a1280f191fbcb4cef9ab89f"
+      }
+    },
+    {
+      "sample": "CHAPTER-02",
+      "docx": "c9d5b4d4f7d07ceb9061b2b992af5b0a92dc0ff4c1951b1b59e9c14af90f8a72",
+      "chapters": {
+        "pages": 1,
+        "sha256": "30b78c51e655ee8af0febab3852ab61ccc8f36bf849d0e6b40302fad501bb91d"
+      }
+    },
+    {
+      "sample": "CHAPTER-03",
+      "docx": "9647a99bfeecc811ebac55d2c654e6425aa10feea469b5a48d008dbe9f5f51ca",
+      "chapters": {
+        "pages": 1,
+        "sha256": "692109b549ae5bf5572c40ba458c8797a3360fe543df2096e56d849407f61c5e"
+      }
+    },
+    {
+      "sample": "CHAPTER-04",
+      "docx": "c20161b5e7dfb41e889cc7b0d16c7ea7509ec10c31cf6fb98b923d4d230ac167",
+      "chapters": {
+        "pages": 1,
+        "sha256": "7442adb8ebb879df5c5edf6e9f5ee587ac23b5956f47e99f11c8fec56314d95d"
+      }
+    },
+    {
+      "sample": "CHAPTER-05",
+      "docx": "40522da25368432d8779f63d58f4f68d70b3aefc2fe162cfcf46177205c3f360",
+      "chapters": {
+        "pages": 1,
+        "sha256": "7a275e9bd640f7eaf61d95139cda6c1962c4978f2cab83f2956184a976025cdd"
+      }
+    },
+    {
+      "sample": "CHAPTER-06",
+      "docx": "7f23127e42c4d7252057e2587a130cce4a7864b0834bbf22ca7f2e67ce507801",
+      "chapters": {
+        "pages": 1,
+        "sha256": "3acd925f7713c00ad3c2c0a24fee4e7e9ccda0fa3bc3ba4e9ced21047ad6cf96"
+      }
+    },
+    {
+      "sample": "CHAPTER-07",
+      "docx": "f76435ecd59079549dadedccd880caec8c39d637ac860be12d2f3e9f4994a1b7",
+      "chapters": {
+        "pages": 1,
+        "sha256": "62b8a7b1a684e28b6663f5d80ba8c0c33526622bc2f075e2d7b239cc9541a738"
+      }
+    },
+    {
+      "sample": "CHAPTER-08",
+      "docx": "e3c93d05db5deb553030c0b2ea205888bd6bc242bbf3b1bcd3c541a9ab2dd8c7",
+      "chapters": {
+        "pages": 1,
+        "sha256": "4789a11a0f8e9ff9f63ea390096a8d41fe9631717eb102dfb4968fa230586694"
+      }
+    }
+  ]
+}

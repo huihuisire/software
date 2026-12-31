@@ -1,0 +1,42 @@
+{
+  "scope": "共享基础文字和状态标签的颜色变量，不含禁用态、插图或抗锯齿像素。",
+  "colors": {
+    "amber": "#874705",
+    "bg": "#f5f6fb",
+    "blush": "#fff0f0",
+    "brand": "#364ac9",
+    "hover": "#23359c",
+    "ink": "#17243e",
+    "jade": "#087052",
+    "mint": "#e5f6ed",
+    "muted": "#5c6982",
+    "paper": "#fff",
+    "primary": "#3043bf",
+    "red": "#ae2e3d",
+    "sand": "#fff3dc",
+    "soft": "#edf0ff",
+    "text": "#36425d"
+  },
+  "ratios": {
+    "ink/paper": 15.46,
+    "ink/bg": 14.325,
+    "ink/soft": 13.626,
+    "text/paper": 10.028,
+    "text/bg": 9.291,
+    "text/soft": 8.838,
+    "muted/paper": 5.529,
+    "muted/bg": 5.123,
+    "muted/soft": 4.873,
+    "brand/paper": 7.048,
+    "brand/bg": 6.53,
+    "brand/soft": 6.212,
+    "primary/paper": 7.833,
+    "primary/bg": 7.258,
+    "primary/soft": 6.904,
+    "jade/mint": 5.431,
+    "amber/sand": 6.513,
+    "red/blush": 5.824,
+    "paper/hover": 10.19,
+    "paper/primary": 7.833
+  }
+}

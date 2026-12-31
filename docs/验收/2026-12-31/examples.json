@@ -1,0 +1,211 @@
+{
+  "source": "76751d5d9813578c",
+  "started": "2026-12-31T05:55:01.957049+00:00",
+  "scope": "本机合成订单，HTTP 核单、重复导入、核销、附件、生产、演练回执、审批与本人领取",
+  "external": false,
+  "isolation": "builtin",
+  "cases": [
+    {
+      "id": "SAMPLE-01",
+      "directory": "01-manual",
+      "request": "SR-cdaffbd9e5d9ad6c1d5d",
+      "stage": "ready",
+      "duplicateSuppressed": true,
+      "outputs": [
+        {
+          "name": "软件操作说明书.docx",
+          "kind": "docx",
+          "sha256": "3520e4191e9723de54d40b8472ebac89d77499e94283f645f0957be5453938b2",
+          "otherAccountHttp": 404
+        },
+        {
+          "name": "软件操作说明书.pdf",
+          "kind": "pdf",
+          "sha256": "5c75c1c49f101110f649e41960989050307421df85d82180ff991fcb07a50364",
+          "otherAccountHttp": 404
+        }
+      ]
+    },
+    {
+      "id": "SAMPLE-02",
+      "directory": "02-software",
+      "request": "SR-692d1023daeee3871f2a",
+      "stage": "issued",
+      "duplicateSuppressed": true,
+      "inspection": {
+        "customerHttp": 403,
+        "edition": "cn-20261231.2",
+        "程序": 2,
+        "文档": 2
+      },
+      "outputs": [
+        {
+          "name": "演练核发记录.json",
+          "kind": "certificate",
+          "sha256": "a10606fa039dfb87d7b1d1d54952ab3a96cef21e620e5bfdc414397fb4d5193f",
+          "otherAccountHttp": 404
+        }
+      ]
+    },
+    {
+      "id": "SAMPLE-03",
+      "directory": "03-art",
+      "request": "SR-78e02b9338d27e2aa7a3",
+      "stage": "issued",
+      "duplicateSuppressed": true,
+      "inspection": {
+        "customerHttp": 403,
+        "edition": "cn-20261231.2"
+      },
+      "outputs": [
+        {
+          "name": "演练核发记录.json",
+          "kind": "certificate",
+          "sha256": "dffdb050f52d5042ccc49406e1a6194c022b9613d1610f83267fbc3b904c7637",
+          "otherAccountHttp": 404
+        }
+      ]
+    },
+    {
+      "id": "SAMPLE-04",
+      "directory": "04-novel",
+      "request": "SR-3a99a2f95a1b2fb02bb2",
+      "stage": "issued",
+      "duplicateSuppressed": true,
+      "inspection": {
+        "customerHttp": 403,
+        "edition": "cn-20261231.2"
+      },
+      "outputs": [
+        {
+          "name": "本人领取指引",
+          "kind": "guide",
+          "sha256": "5321462a28782c6e5ef9fe993f04630ab418913a3361f7481e96bf727a20d629",
+          "otherAccountHttp": 404
+        }
+      ]
+    },
+    {
+      "id": "SAMPLE-05",
+      "directory": "05-script",
+      "request": "SR-decca579ca8965958799",
+      "stage": "issued",
+      "duplicateSuppressed": true,
+      "inspection": {
+        "customerHttp": 403,
+        "edition": "cn-20261231.2"
+      },
+      "outputs": [
+        {
+          "name": "演练核发记录.json",
+          "kind": "certificate",
+          "sha256": "63b1ae92d79660825471b889e0441f23ab2c84561b3d21cd5a19dfead0d9ac1d",
+          "otherAccountHttp": 404
+        }
+      ]
+    },
+    {
+      "id": "SAMPLE-06",
+      "directory": "06-docs",
+      "request": "SR-7281f154a3822e6edc4e",
+      "stage": "ready",
+      "duplicateSuppressed": true,
+      "outputs": [
+        {
+          "name": "项目验收文档.zip",
+          "kind": "zip",
+          "sha256": "bd4299835f987a476b2d482e03cb63c733fc94a80f322f444850fb3146bd6844",
+          "otherAccountHttp": 404
+        }
+      ]
+    },
+    {
+      "id": "SAMPLE-07",
+      "directory": "07-markets",
+      "request": "SR-d929bcdc3f02ae324f96",
+      "stage": "ready",
+      "duplicateSuppressed": true,
+      "outputs": [
+        {
+          "name": "华为演练上架材料.zip",
+          "kind": "market",
+          "sha256": "65e71317809dc764d65271fcdf9c307c25b67671419889e1caee02405404bb36",
+          "otherAccountHttp": 404
+        },
+        {
+          "name": "小米演练上架材料.zip",
+          "kind": "market",
+          "sha256": "da43636df74617df06aa4a389996da0f777701c507b48adeed3a6bc71da783d3",
+          "otherAccountHttp": 404
+        }
+      ]
+    },
+    {
+      "id": "SAMPLE-08",
+      "directory": "08-agency",
+      "request": "SR-e5cd0024f78f11a23e74",
+      "stage": "ready",
+      "duplicateSuppressed": true,
+      "outputs": [
+        {
+          "name": "华为演练上架材料与审核记录.zip",
+          "kind": "market",
+          "sha256": "15c70aa4c1da66fac906d9539782eb87624cc80b9f11f91830a5c93386b59b4c",
+          "otherAccountHttp": 404
+        },
+        {
+          "name": "小米演练上架材料与审核记录.zip",
+          "kind": "market",
+          "sha256": "6ee6d723a382acfe25b9b9d489b801abf6b891fb89eddf4b62e02832b566a925",
+          "otherAccountHttp": 404
+        }
+      ]
+    },
+    {
+      "id": "SAMPLE-09",
+      "directory": "09-tasks",
+      "request": "SR-fa56eb523c727c19ae39",
+      "stage": "ready",
+      "duplicateSuppressed": true,
+      "outputs": [
+        {
+          "name": "任务看板部署包.zip",
+          "kind": "zip",
+          "sha256": "7793202a42d8a9baceeb48673dbe7a71ee2c16d9dd1ae82552aa7e33748a2fc5",
+          "otherAccountHttp": 404
+        }
+      ]
+    },
+    {
+      "id": "SAMPLE-10",
+      "directory": "10-stock",
+      "request": "SR-9d2dfe43a5239c1060fc",
+      "stage": "ready",
+      "duplicateSuppressed": true,
+      "outputs": [
+        {
+          "name": "库存管理部署包.zip",
+          "kind": "zip",
+          "sha256": "88b25a20b99d35da2f4dfe0893d5c8c434efde659cf9abe004e12c0fb6b3daa9",
+          "otherAccountHttp": 404
+        }
+      ]
+    },
+    {
+      "id": "SAMPLE-11",
+      "directory": "11-leads",
+      "request": "SR-c2a09f580c3e9085c610",
+      "stage": "ready",
+      "duplicateSuppressed": true,
+      "outputs": [
+        {
+          "name": "客户跟进部署包.zip",
+          "kind": "zip",
+          "sha256": "5e4f52dade2ba85610f9b2d31d617ad5aad0cb2533d420f0a291f6c3a68cc1f3",
+          "otherAccountHttp": 404
+        }
+      ]
+    }
+  ],
+  "mismatches": 0
+}

@@ -1,0 +1,525 @@
+{
+  "utc": "2026-12-31T05:53:05.062714+00:00",
+  "scope": "自有样本从提交到首次待复核、登记资料待核实或转人工，包含进程启动与轮询。模型关闭，算力和人工未计价。",
+  "summary": {
+    "manual": {
+      "cases": 2,
+      "passed": 1,
+      "blocked": 1,
+      "mismatches": 0,
+      "p95ms": 1752,
+      "modelCents": 0,
+      "paidCohort": 0,
+      "ramp": false
+    },
+    "software": {
+      "cases": 2,
+      "passed": 1,
+      "blocked": 1,
+      "mismatches": 0,
+      "p95ms": 1596,
+      "modelCents": 0,
+      "paidCohort": 0,
+      "ramp": false
+    },
+    "works": {
+      "cases": 6,
+      "passed": 3,
+      "blocked": 3,
+      "mismatches": 0,
+      "p95ms": 809,
+      "modelCents": 0,
+      "paidCohort": 0,
+      "ramp": false
+    },
+    "app": {
+      "cases": 2,
+      "passed": 1,
+      "blocked": 1,
+      "mismatches": 0,
+      "p95ms": 1261,
+      "modelCents": 0,
+      "paidCohort": 0,
+      "ramp": false
+    },
+    "acceptance": {
+      "cases": 2,
+      "passed": 1,
+      "blocked": 1,
+      "mismatches": 0,
+      "p95ms": 637,
+      "modelCents": 0,
+      "paidCohort": 0,
+      "ramp": false
+    },
+    "pilot": {
+      "cases": 4,
+      "passed": 3,
+      "blocked": 1,
+      "mismatches": 0,
+      "p95ms": 1107,
+      "modelCents": 0,
+      "paidCohort": 0,
+      "ramp": false
+    }
+  },
+  "cases": {
+    "manual": [
+      {
+        "sample": "完整三图",
+        "request": "SR-5ea216c9dbea60300919",
+        "expected": "review",
+        "observed": "review",
+        "matched": true,
+        "durationMs": 1752,
+        "modelCents": 0,
+        "attempts": [
+          1
+        ],
+        "reasons": [],
+        "versions": [
+          {
+            "model": "disabled",
+            "reference": "cn-20261231.2",
+            "rule": "demo-1",
+            "template": "page-1",
+            "tool": "local-1",
+            "workflow": "flow-1"
+          }
+        ]
+      },
+      {
+        "sample": "重复截图",
+        "request": "SR-7697afdccceaa43b0f92",
+        "expected": "exception",
+        "observed": "exception",
+        "matched": true,
+        "durationMs": 1297,
+        "modelCents": 0,
+        "attempts": [
+          1
+        ],
+        "reasons": [
+          "截图缺失或重复"
+        ],
+        "versions": [
+          {
+            "model": "disabled",
+            "reference": "cn-20261231.2",
+            "rule": "demo-1",
+            "template": "page-1",
+            "tool": "local-1",
+            "workflow": "flow-1"
+          }
+        ]
+      }
+    ],
+    "software": [
+      {
+        "sample": "软件齐备",
+        "request": "SR-38a880eed62d04c6ef36",
+        "expected": "case",
+        "observed": "case",
+        "matched": true,
+        "durationMs": 1596,
+        "modelCents": 0,
+        "attempts": [
+          1
+        ],
+        "reasons": [],
+        "versions": [
+          {
+            "model": "disabled",
+            "reference": "cn-20261231.2",
+            "rule": "软件-demo-1",
+            "template": "page-1",
+            "tool": "a4-demo-2",
+            "workflow": "flow-1"
+          }
+        ]
+      },
+      {
+        "sample": "软件版本异常",
+        "request": "SR-23db72cb81cd57ba81b8",
+        "expected": "exception",
+        "observed": "exception",
+        "matched": true,
+        "durationMs": 641,
+        "modelCents": 0,
+        "attempts": [
+          1
+        ],
+        "reasons": [
+          "版本与本单不符，需核对原件"
+        ],
+        "versions": [
+          {
+            "model": "disabled",
+            "reference": "cn-20261231.2",
+            "rule": "软件-demo-1",
+            "template": "page-1",
+            "tool": "a4-demo-2",
+            "workflow": "flow-1"
+          }
+        ]
+      }
+    ],
+    "works": [
+      {
+        "sample": "美术齐备",
+        "request": "SR-ccf525a3e13784ccac3f",
+        "expected": "case",
+        "observed": "case",
+        "matched": true,
+        "durationMs": 639,
+        "modelCents": 0,
+        "attempts": [
+          1
+        ],
+        "reasons": [],
+        "versions": [
+          {
+            "model": "disabled",
+            "reference": "cn-20261231.2",
+            "rule": "美术-demo-1",
+            "template": "page-1",
+            "tool": "local-1",
+            "workflow": "flow-1"
+          }
+        ]
+      },
+      {
+        "sample": "美术署名异常",
+        "request": "SR-e86ea294cb4f104002a6",
+        "expected": "exception",
+        "observed": "exception",
+        "matched": true,
+        "durationMs": 793,
+        "modelCents": 0,
+        "attempts": [
+          1
+        ],
+        "reasons": [
+          "图集署名冲突"
+        ],
+        "versions": [
+          {
+            "model": "disabled",
+            "reference": "cn-20261231.2",
+            "rule": "美术-demo-1",
+            "template": "page-1",
+            "tool": "local-1",
+            "workflow": "flow-1"
+          }
+        ]
+      },
+      {
+        "sample": "小说齐备",
+        "request": "SR-416383b34f1a68ec86ab",
+        "expected": "case",
+        "observed": "case",
+        "matched": true,
+        "durationMs": 632,
+        "modelCents": 0,
+        "attempts": [
+          1
+        ],
+        "reasons": [],
+        "versions": [
+          {
+            "model": "disabled",
+            "reference": "cn-20261231.2",
+            "rule": "小说-demo-1",
+            "template": "page-1",
+            "tool": "local-1",
+            "workflow": "flow-1"
+          }
+        ]
+      },
+      {
+        "sample": "小说章节或场次异常",
+        "request": "SR-d41c3b63690a0be9dcb7",
+        "expected": "exception",
+        "observed": "exception",
+        "matched": true,
+        "durationMs": 479,
+        "modelCents": 0,
+        "attempts": [
+          1
+        ],
+        "reasons": [
+          "章节或场次缺失、重复或顺序有误"
+        ],
+        "versions": [
+          {
+            "model": "disabled",
+            "reference": "cn-20261231.2",
+            "rule": "小说-demo-1",
+            "template": "page-1",
+            "tool": "local-1",
+            "workflow": "flow-1"
+          }
+        ]
+      },
+      {
+        "sample": "剧本齐备",
+        "request": "SR-6dff141ccb4ff15d55ca",
+        "expected": "case",
+        "observed": "case",
+        "matched": true,
+        "durationMs": 809,
+        "modelCents": 0,
+        "attempts": [
+          1
+        ],
+        "reasons": [],
+        "versions": [
+          {
+            "model": "disabled",
+            "reference": "cn-20261231.2",
+            "rule": "剧本-demo-1",
+            "template": "page-1",
+            "tool": "local-1",
+            "workflow": "flow-1"
+          }
+        ]
+      },
+      {
+        "sample": "剧本章节或场次异常",
+        "request": "SR-c0daa01a939e6ad134e3",
+        "expected": "exception",
+        "observed": "exception",
+        "matched": true,
+        "durationMs": 630,
+        "modelCents": 0,
+        "attempts": [
+          1
+        ],
+        "reasons": [
+          "章节或场次缺失、重复或顺序有误"
+        ],
+        "versions": [
+          {
+            "model": "disabled",
+            "reference": "cn-20261231.2",
+            "rule": "剧本-demo-1",
+            "template": "page-1",
+            "tool": "local-1",
+            "workflow": "flow-1"
+          }
+        ]
+      }
+    ],
+    "app": [
+      {
+        "sample": "移动采集与双市场",
+        "request": "SR-a35fd6e10b5c9ea898c5",
+        "expected": "review",
+        "observed": "review",
+        "matched": true,
+        "durationMs": 1261,
+        "modelCents": 0,
+        "attempts": [
+          1,
+          1
+        ],
+        "reasons": [],
+        "versions": [
+          {
+            "model": "disabled",
+            "reference": "cn-20261231.2",
+            "rule": "hw-apk-2",
+            "template": "page-1",
+            "tool": "app-pack-2",
+            "workflow": "flow-1"
+          },
+          {
+            "model": "disabled",
+            "reference": "cn-20261231.2",
+            "rule": "mi-phone-2",
+            "template": "page-1",
+            "tool": "app-pack-2",
+            "workflow": "flow-1"
+          }
+        ]
+      },
+      {
+        "sample": "权限差异",
+        "request": "SR-bfbd31e49c9c5690a6dd",
+        "expected": "exception",
+        "observed": "exception",
+        "matched": true,
+        "durationMs": 1114,
+        "modelCents": 0,
+        "attempts": [
+          1,
+          1
+        ],
+        "reasons": [
+          "权限清单不一致，请核对用途，不能推断数据行为",
+          "权限清单不一致，请核对用途，不能推断数据行为"
+        ],
+        "versions": [
+          {
+            "model": "disabled",
+            "reference": "cn-20261231.2",
+            "rule": "hw-apk-2",
+            "template": "page-1",
+            "tool": "app-pack-2",
+            "workflow": "flow-1"
+          },
+          {
+            "model": "disabled",
+            "reference": "cn-20261231.2",
+            "rule": "mi-phone-2",
+            "template": "page-1",
+            "tool": "app-pack-2",
+            "workflow": "flow-1"
+          }
+        ]
+      }
+    ],
+    "acceptance": [
+      {
+        "sample": "八章节",
+        "request": "SR-edcf4fd2b60b67df9838",
+        "expected": "review",
+        "observed": "review",
+        "matched": true,
+        "durationMs": 637,
+        "modelCents": 0,
+        "attempts": [
+          1
+        ],
+        "reasons": [],
+        "versions": [
+          {
+            "model": "disabled",
+            "reference": "cn-20261231.2",
+            "rule": "demo-1",
+            "template": "page-1",
+            "tool": "local-1",
+            "workflow": "flow-1"
+          }
+        ]
+      },
+      {
+        "sample": "跨项目",
+        "request": "SR-12157285e673f2eab066",
+        "expected": "exception",
+        "observed": "exception",
+        "matched": true,
+        "durationMs": 636,
+        "modelCents": 0,
+        "attempts": [
+          1
+        ],
+        "reasons": [
+          "证据属于其他项目、订单或版本"
+        ],
+        "versions": [
+          {
+            "model": "disabled",
+            "reference": "cn-20261231.2",
+            "rule": "demo-1",
+            "template": "page-1",
+            "tool": "local-1",
+            "workflow": "flow-1"
+          }
+        ]
+      }
+    ],
+    "pilot": [
+      {
+        "sample": "任务看板",
+        "request": "SR-307cddfac2074285ff7f",
+        "expected": "review",
+        "observed": "review",
+        "matched": true,
+        "durationMs": 1107,
+        "modelCents": 0,
+        "attempts": [
+          1
+        ],
+        "reasons": [],
+        "versions": [
+          {
+            "model": "disabled",
+            "rule": "demo-1",
+            "template": "page-1",
+            "tool": "local-1",
+            "workflow": "flow-1"
+          }
+        ]
+      },
+      {
+        "sample": "库存管理",
+        "request": "SR-a48998d0168f2ade21a0",
+        "expected": "review",
+        "observed": "review",
+        "matched": true,
+        "durationMs": 631,
+        "modelCents": 0,
+        "attempts": [
+          1
+        ],
+        "reasons": [],
+        "versions": [
+          {
+            "model": "disabled",
+            "rule": "demo-1",
+            "template": "page-1",
+            "tool": "local-1",
+            "workflow": "flow-1"
+          }
+        ]
+      },
+      {
+        "sample": "客户跟进",
+        "request": "SR-99e03c53d3385600045e",
+        "expected": "review",
+        "observed": "review",
+        "matched": true,
+        "durationMs": 965,
+        "modelCents": 0,
+        "attempts": [
+          1
+        ],
+        "reasons": [],
+        "versions": [
+          {
+            "model": "disabled",
+            "rule": "demo-1",
+            "template": "page-1",
+            "tool": "local-1",
+            "workflow": "flow-1"
+          }
+        ]
+      },
+      {
+        "sample": "标题待核",
+        "request": "SR-6ef31dcb6b142ba08e00",
+        "expected": "exception",
+        "observed": "exception",
+        "matched": true,
+        "durationMs": 645,
+        "modelCents": 0,
+        "attempts": [
+          1
+        ],
+        "reasons": [
+          "项目标题需人工核实"
+        ],
+        "versions": [
+          {
+            "model": "disabled",
+            "rule": "demo-1",
+            "template": "page-1",
+            "tool": "local-1",
+            "workflow": "flow-1"
+          }
+        ]
+      }
+    ]
+  }
+}

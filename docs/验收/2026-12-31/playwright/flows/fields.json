@@ -1,0 +1,301 @@
+[
+  {
+    "service": "manual",
+    "state": "ready",
+    "id": "SR-ba179d0c5b68ecc00aaf",
+    "keys": [
+      "id",
+      "name",
+      "notice",
+      "results",
+      "service",
+      "stage",
+      "test",
+      "timeline",
+      "updated"
+    ],
+    "results": [
+      "docx",
+      "pdf"
+    ]
+  },
+  {
+    "service": "software",
+    "state": "issued",
+    "id": "SR-53ae71940a52c0c93f8e",
+    "keys": [
+      "id",
+      "name",
+      "notice",
+      "results",
+      "service",
+      "stage",
+      "test",
+      "timeline",
+      "updated"
+    ],
+    "results": [
+      "certificate"
+    ]
+  },
+  {
+    "service": "software",
+    "state": "rejected",
+    "id": "SR-f144393bfe3e93fef548"
+  },
+  {
+    "service": "works",
+    "state": "issued",
+    "id": "SR-71c61099eafc9dfe82e0",
+    "keys": [
+      "id",
+      "name",
+      "notice",
+      "results",
+      "service",
+      "stage",
+      "test",
+      "timeline",
+      "updated"
+    ],
+    "results": [
+      "guide"
+    ]
+  },
+  {
+    "service": "works",
+    "state": "issued",
+    "id": "SR-a56bfe39d89386b188f5",
+    "keys": [
+      "id",
+      "name",
+      "notice",
+      "results",
+      "service",
+      "stage",
+      "test",
+      "timeline",
+      "updated"
+    ],
+    "results": [
+      "certificate"
+    ]
+  },
+  {
+    "service": "works",
+    "state": "issued",
+    "id": "SR-5eb0e2d4f1682b962076",
+    "keys": [
+      "id",
+      "name",
+      "notice",
+      "results",
+      "service",
+      "stage",
+      "test",
+      "timeline",
+      "updated"
+    ],
+    "results": [
+      "certificate"
+    ]
+  },
+  {
+    "service": "acceptance",
+    "state": "ready",
+    "id": "SR-48793562ed44c9a38da3",
+    "keys": [
+      "id",
+      "name",
+      "notice",
+      "results",
+      "service",
+      "stage",
+      "test",
+      "timeline",
+      "updated"
+    ],
+    "results": [
+      "zip"
+    ]
+  },
+  {
+    "service": "app",
+    "state": "ready",
+    "id": "SR-48ec94254956a2a0ec96",
+    "keys": [
+      "id",
+      "markets",
+      "name",
+      "notice",
+      "results",
+      "service",
+      "stage",
+      "test",
+      "timeline",
+      "updated"
+    ],
+    "results": [
+      "market",
+      "market"
+    ]
+  },
+  {
+    "service": "pilot",
+    "state": "ready",
+    "id": "SR-7ae8149814fda17e7311",
+    "keys": [
+      "id",
+      "name",
+      "notice",
+      "results",
+      "service",
+      "stage",
+      "test",
+      "timeline",
+      "updated"
+    ],
+    "results": [
+      "zip"
+    ]
+  },
+  {
+    "service": "pilot",
+    "state": "ready",
+    "id": "SR-8e729fa93a52a3274f8f",
+    "keys": [
+      "id",
+      "name",
+      "notice",
+      "results",
+      "service",
+      "stage",
+      "test",
+      "timeline",
+      "updated"
+    ],
+    "results": [
+      "zip"
+    ]
+  },
+  {
+    "service": "pilot",
+    "state": "ready",
+    "id": "SR-f1f33297545b98b19448",
+    "keys": [
+      "id",
+      "name",
+      "notice",
+      "results",
+      "service",
+      "stage",
+      "test",
+      "timeline",
+      "updated"
+    ],
+    "results": [
+      "zip"
+    ]
+  },
+  {
+    "id": "SR-fb5dcbfa90ff471f90af",
+    "service": "manual",
+    "keys": [
+      "id",
+      "name",
+      "notice",
+      "results",
+      "service",
+      "stage",
+      "test",
+      "timeline",
+      "updated"
+    ],
+    "order": [
+      1,
+      4,
+      3
+    ],
+    "supplement": 2
+  },
+  {
+    "id": "SR-1d85f85180733ad3b148",
+    "claimPosts": 1,
+    "submitPosts": 1,
+    "service": "manual",
+    "state": "ready",
+    "recovery": "slow-network"
+  },
+  {
+    "id": "SR-6b4385b959d339811369",
+    "service": "manual",
+    "state": "ready",
+    "recovery": "duplicate-image; expired-task; renewed"
+  },
+  {
+    "id": "SR-0dbcfb3aa714a360cd0a",
+    "service": "manual",
+    "state": "refunded",
+    "recovery": "void; reissue; refund"
+  },
+  {
+    "id": "SR-ff84b71a098eb88a8ecc",
+    "service": "manual",
+    "state": "draft",
+    "checks": [
+      "inbox",
+      "dispatchLookup",
+      "publicationLookup",
+      "noResend"
+    ]
+  },
+  {
+    "service": "works",
+    "keys": [
+      "id",
+      "name",
+      "notice",
+      "service",
+      "stage",
+      "test",
+      "timeline",
+      "updated"
+    ],
+    "agreement": true,
+    "shortIntroBlocked": true,
+    "countChecked": true
+  },
+  {
+    "service": "pilot",
+    "keys": [
+      "id",
+      "name",
+      "notice",
+      "service",
+      "stage",
+      "test",
+      "timeline",
+      "updated"
+    ],
+    "quote": true,
+    "withdrawn": true,
+    "explicit": true
+  },
+  {
+    "service": "software",
+    "filing": true,
+    "noticeDeadline": true,
+    "discardConfirmed": true,
+    "conditionalProof": 3,
+    "keys": [
+      "id",
+      "name",
+      "notice",
+      "service",
+      "stage",
+      "test",
+      "timeline",
+      "updated"
+    ]
+  }
+]

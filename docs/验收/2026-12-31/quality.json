@@ -1,0 +1,134 @@
+{
+  "source": "76751d5d9813578c",
+  "external": false,
+  "phases": {
+    "static": {
+      "phase": "static",
+      "source": "76751d5d9813578c",
+      "started": "2026-12-31T05:50:38.462237+00:00",
+      "passed": true,
+      "platform": "Darwin arm64",
+      "python": "3.12.16",
+      "isolation": "builtin",
+      "seconds": 5.68,
+      "files": 8,
+      "filesDigest": "2d875865243a676ac7b3ac6da8ce70507fe8195c71038ff5130314fdbda59554"
+    },
+    "sqlite": {
+      "phase": "sqlite",
+      "source": "76751d5d9813578c",
+      "started": "2026-12-31T05:50:37.715283+00:00",
+      "passed": true,
+      "platform": "Darwin arm64",
+      "python": "3.12.16",
+      "isolation": "builtin",
+      "seconds": 123.418,
+      "files": 1,
+      "filesDigest": "d34ea33843faf8f5b4237b8f250480a7fcb8b74f814b4d4912f6a72d64b33185"
+    },
+    "postgres": {
+      "phase": "postgres",
+      "source": "76751d5d9813578c",
+      "started": "2026-12-31T05:52:41.106258+00:00",
+      "passed": true,
+      "platform": "Darwin arm64",
+      "python": "3.12.16",
+      "isolation": "builtin",
+      "seconds": 214.974,
+      "files": 1,
+      "filesDigest": "3f3c1e2d9f9e8e0b7a37c92f29d13ec0c88a8070054ee238904a46d48ec00b1d"
+    },
+    "browser": {
+      "phase": "browser",
+      "source": "76751d5d9813578c",
+      "started": "2026-12-31T05:53:31.242487+00:00",
+      "passed": true,
+      "platform": "Darwin arm64",
+      "python": "3.12.16",
+      "isolation": "builtin",
+      "seconds": 288.002,
+      "files": 503,
+      "filesDigest": "57009c47de3d25493b3e293b5a99a998996e90783d4ec93ce4d9982577fac1e9"
+    },
+    "recovery": {
+      "phase": "recovery",
+      "source": "76751d5d9813578c",
+      "started": "2026-12-31T05:52:32.066003+00:00",
+      "passed": true,
+      "platform": "Darwin arm64",
+      "python": "3.12.16",
+      "isolation": "builtin",
+      "seconds": 38.645,
+      "files": 16,
+      "filesDigest": "ec508ce52057dcbb75887c9f1010b6961497be4ad4bdcfcebb65b5b6fc57aed7"
+    },
+    "manual": {
+      "phase": "manual",
+      "source": "76751d5d9813578c",
+      "started": "2026-12-31T05:51:30.482664+00:00",
+      "passed": true,
+      "platform": "Darwin arm64",
+      "python": "3.12.16",
+      "isolation": "builtin",
+      "seconds": 35.288,
+      "files": 41,
+      "filesDigest": "d48238766c80de39be795b735992d1486c8f6bd4c9922af6ee49a9b2926ed74e"
+    },
+    "examples": {
+      "phase": "examples",
+      "source": "76751d5d9813578c",
+      "started": "2026-12-31T05:55:01.588250+00:00",
+      "passed": true,
+      "platform": "Darwin arm64",
+      "python": "3.12.16",
+      "isolation": "builtin",
+      "seconds": 17.179,
+      "files": 41,
+      "filesDigest": "3984dc420353209ab89851c0e3617937e16ad1705f7488c9a9a575716bc246d6"
+    },
+    "office": {
+      "phase": "office",
+      "source": "76751d5d9813578c",
+      "started": "2026-12-31T05:52:05.758202+00:00",
+      "passed": true,
+      "platform": "Darwin arm64",
+      "python": "3.12.16",
+      "isolation": "builtin",
+      "seconds": 10.706,
+      "files": 1,
+      "filesDigest": "8392e583cc09bf688186b370ab526af8a982d33eaf29ac97fc48284142bec88b"
+    },
+    "load": {
+      "phase": "load",
+      "source": "76751d5d9813578c",
+      "started": "2026-12-31T06:01:13.311081+00:00",
+      "passed": true,
+      "platform": "Darwin arm64",
+      "python": "3.12.16",
+      "isolation": "builtin",
+      "seconds": 601.464,
+      "files": 1,
+      "filesDigest": "88b4cb4e0d37c38eb99e36926e9f0416bc0e988481e370ddf6f0cbcdad22a7eb"
+    },
+    "board": {
+      "phase": "board",
+      "source": "76751d5d9813578c",
+      "started": "2026-12-31T06:20:10.005385+00:00",
+      "passed": true,
+      "platform": "Darwin arm64",
+      "python": "3.12.16",
+      "isolation": "builtin",
+      "seconds": 3.756,
+      "files": 21,
+      "filesDigest": "f61fc341d763e72c3c18b6284b84f6c6ef0451b2ea79f9f4e437f20d7917b306"
+    }
+  },
+  "scope": "macOS 单机合成数据。内置白名单环境只验证自有模板。强隔离结果见同源码 Linux 工作流。",
+  "browserScreens": 491,
+  "examples": {
+    "orders": 11,
+    "results": 14
+  },
+  "android": true,
+  "minContrast": 4.873
+}

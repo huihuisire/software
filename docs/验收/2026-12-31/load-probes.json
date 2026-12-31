@@ -1,0 +1,162 @@
+{
+  "source": "76751d5d9813578c",
+  "scope": "两组独立临时演练库与 20 会话并行运行，额外观察 HTTP 客户端连接复用和传输异常。保留每次请求原始结果，不做应用层重试。观察过程可能影响调用时序，不代替正式负载结果，也不能推断已定位或修复读取错误。",
+  "runs": [
+    {
+      "clientKeepaliveSeconds": "default",
+      "httpx": "0.28.1",
+      "httpcore": "1.0.9",
+      "concurrency": 20,
+      "duration": 600.002,
+      "requests": 12000,
+      "errors": 0,
+      "errorRate": 0.0,
+      "p50ms": 38.46,
+      "p95ms": 60.06,
+      "p99ms": 75.63,
+      "maxMs": 240.32,
+      "observations": [
+        {
+          "seconds": 60,
+          "requests": 1200,
+          "p95ms": 62.66,
+          "errors": 0
+        },
+        {
+          "seconds": 120,
+          "requests": 2400,
+          "p95ms": 59.19,
+          "errors": 0
+        },
+        {
+          "seconds": 180,
+          "requests": 3600,
+          "p95ms": 60.46,
+          "errors": 0
+        },
+        {
+          "seconds": 240,
+          "requests": 4800,
+          "p95ms": 60.37,
+          "errors": 0
+        },
+        {
+          "seconds": 300,
+          "requests": 6000,
+          "p95ms": 60.73,
+          "errors": 0
+        },
+        {
+          "seconds": 360,
+          "requests": 7200,
+          "p95ms": 60.86,
+          "errors": 0
+        },
+        {
+          "seconds": 420,
+          "requests": 8400,
+          "p95ms": 60.83,
+          "errors": 0
+        },
+        {
+          "seconds": 480,
+          "requests": 9600,
+          "p95ms": 60.83,
+          "errors": 0
+        },
+        {
+          "seconds": 540,
+          "requests": 10800,
+          "p95ms": 60.37,
+          "errors": 0
+        },
+        {
+          "seconds": 600,
+          "requests": 12000,
+          "p95ms": 60.06,
+          "errors": 0
+        }
+      ],
+      "failures": [],
+      "httpExceptions": []
+    },
+    {
+      "clientKeepaliveSeconds": 3,
+      "httpx": "0.28.1",
+      "httpcore": "1.0.9",
+      "concurrency": 20,
+      "duration": 600.002,
+      "requests": 12000,
+      "errors": 0,
+      "errorRate": 0.0,
+      "p50ms": 34.87,
+      "p95ms": 54.64,
+      "p99ms": 73.29,
+      "maxMs": 143.72,
+      "observations": [
+        {
+          "seconds": 60,
+          "requests": 1200,
+          "p95ms": 57.64,
+          "errors": 0
+        },
+        {
+          "seconds": 120,
+          "requests": 2400,
+          "p95ms": 56.2,
+          "errors": 0
+        },
+        {
+          "seconds": 180,
+          "requests": 3600,
+          "p95ms": 54.76,
+          "errors": 0
+        },
+        {
+          "seconds": 240,
+          "requests": 4800,
+          "p95ms": 54.67,
+          "errors": 0
+        },
+        {
+          "seconds": 300,
+          "requests": 6000,
+          "p95ms": 55.44,
+          "errors": 0
+        },
+        {
+          "seconds": 360,
+          "requests": 7200,
+          "p95ms": 55.75,
+          "errors": 0
+        },
+        {
+          "seconds": 420,
+          "requests": 8400,
+          "p95ms": 55.23,
+          "errors": 0
+        },
+        {
+          "seconds": 480,
+          "requests": 9600,
+          "p95ms": 55.69,
+          "errors": 0
+        },
+        {
+          "seconds": 540,
+          "requests": 10800,
+          "p95ms": 55.11,
+          "errors": 0
+        },
+        {
+          "seconds": 600,
+          "requests": 12000,
+          "p95ms": 54.64,
+          "errors": 0
+        }
+      ],
+      "failures": [],
+      "httpExceptions": []
+    }
+  ]
+}

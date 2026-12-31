@@ -1,0 +1,1702 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <title>交付规范与样本 · 页舟</title>
+    <style>
+      :root {
+        --ink: #132240;
+        --muted: #53627b;
+        --blue: #3449c7;
+        --bg: #f8f8f4;
+        --line: #d9dfdf;
+        --forest: #126b55;
+        color: var(--ink);
+        background: var(--bg);
+        font:
+          16px/1.65 system-ui,
+          "PingFang SC",
+          "Microsoft YaHei",
+          sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p,
+      ul,
+      figure,
+      dl,
+      dd {
+        margin: 0;
+      }
+      html {
+        scroll-padding-top: 25px;
+      }
+      main,
+      header,
+      footer {
+        width: min(1176px, 92%);
+        margin: auto;
+      }
+      button,
+      input,
+      a,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select,
+      a {
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button,
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 0;
+        background: none;
+        text-decoration: none;
+        min-height: 44px;
+        padding: 0;
+        transition:
+          background 0.16s,
+          color 0.16s,
+          box-shadow 0.16s;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #5869ee;
+        outline-offset: 3px;
+      }
+      svg {
+        width: 19px;
+        height: 19px;
+        flex-shrink: 0;
+        vertical-align: middle;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+      }
+      sup,
+      code,
+      time,
+      .num,
+      .eyebrow {
+        font:
+          500 0.81rem/1.45 ui-monospace,
+          SFMono-Regular,
+          Consolas,
+          monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      header,
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+      header {
+        padding: 18px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        font-weight: 750;
+        font-size: 1.3rem;
+        white-space: nowrap;
+      }
+      .brand svg {
+        width: 35px;
+        height: 35px;
+        stroke: none;
+      }
+      .meta {
+        color: var(--muted);
+        font-size: 0.84rem;
+        border-left: 1px solid var(--line);
+        padding-left: 15px;
+      }
+      header time {
+        margin-left: auto;
+        color: var(--muted);
+      }
+      #print {
+        border: 1px solid #c9ced8;
+        border-radius: 32px;
+        padding: 0 17px;
+        font-size: 0.87rem;
+      }
+      #print:hover,
+      .file:hover {
+        background: #e8edff;
+        color: var(--blue);
+      }
+      .intro {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 30px 0 27px;
+        gap: 24px;
+      }
+      h1 {
+        font-size: clamp(2.1rem, 3.2vw, 3.15rem);
+        line-height: 1.25;
+        letter-spacing: -0.045em;
+      }
+      .intro p {
+        font-size: 0.97rem;
+        color: var(--muted);
+        margin-top: 7px;
+      }
+      .numbers {
+        display: flex;
+        gap: 40px;
+      }
+      .numbers dt {
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+      .numbers dd {
+        font-size: 2.05rem;
+        letter-spacing: -0.055em;
+        font-weight: 590;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.25;
+      }
+      nav {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        padding: 5px;
+        border-radius: 15px;
+        background: #e9ebe8;
+        gap: 4px;
+      }
+      nav button {
+        color: #43516a;
+        font-size: 1rem;
+        border-radius: 11px;
+        justify-content: flex-start;
+        padding: 6px 8%;
+        gap: 13px;
+        font-weight: 580;
+        min-height: 51px;
+      }
+      nav .num {
+        opacity: 0.95;
+        font-size: 0.76rem;
+        color: #58647d;
+      }
+      nav button:hover {
+        background: #f4f4f0;
+      }
+      nav button[aria-selected="true"] {
+        background: var(--ink);
+        color: white;
+        box-shadow: 0 2px 4px #17264920;
+      }
+      nav button[aria-selected="true"] .num {
+        color: #afe8d3;
+      }
+      .short {
+        display: none;
+      }
+      #panel {
+        margin-top: 20px;
+        border-radius: 20px;
+        display: grid;
+        grid-template-columns: 0.95fr 1.05fr;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 0 0 1px #dce1e1;
+      }
+      .gallery {
+        background: var(--tone, #dfe5fa);
+        isolation: isolate;
+        position: relative;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        min-height: 432px;
+        transition: background 0.3s;
+      }
+      .gallery:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: radial-gradient(#11264a24 0.8px, transparent 1px);
+        background-size: 14px 14px;
+        mask-image: linear-gradient(105deg, black, transparent);
+      }
+      .gallery figcaption {
+        color: var(--ink);
+        font-size: 0.79rem;
+        font-weight: 550;
+        position: absolute;
+        left: 23px;
+        top: 20px;
+        display: flex;
+        gap: 7px;
+        align-items: center;
+      }
+      #zoom {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        min-height: 0;
+        cursor: zoom-in;
+      }
+      #zoom:focus-visible {
+        outline-offset: -5px;
+      }
+      #zoom img {
+        position: absolute;
+        height: 74%;
+        width: auto;
+        max-width: 67%;
+        object-fit: contain;
+        box-shadow:
+          0 17px 38px -10px #15213a46,
+          0 1px 2px #10213820;
+        transform: translateX(16%) rotate(4deg);
+        transition: transform 0.36s cubic-bezier(0.19, 1, 0.22, 1);
+      }
+      #zoom .rear {
+        height: 68%;
+        transform: translate(-24%, 0) rotate(-9deg);
+        filter: brightness(0.95);
+      }
+      #zoom .solo {
+        transform: rotate(-3deg);
+        height: 75%;
+      }
+      #zoom.mobile img {
+        border-radius: 8%/4%;
+        outline: 5px solid #172844;
+        transform: translate(41%, 0) rotate(6deg);
+      }
+      #zoom.mobile .rear {
+        transform: translate(-50%) rotate(-7deg);
+      }
+      @media (hover: hover) {
+        #zoom:hover img:not(.rear) {
+          transform: translate(21%, -1.6%) rotate(1deg);
+        }
+        #zoom:hover .rear {
+          transform: translate(-31%, 1%) rotate(-12deg);
+        }
+        #zoom:hover .solo:not(.rear) {
+          transform: translateY(-2%) rotate(0deg);
+        }
+        #zoom.mobile:hover img:not(.rear) {
+          transform: translate(48%, -1%) rotate(3deg);
+        }
+        #zoom.mobile:hover .rear {
+          transform: translate(-55%, 1%) rotate(-9deg);
+        }
+      }
+      #zoom .expand {
+        position: absolute;
+        right: 19px;
+        bottom: 17px;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #fff;
+        color: var(--ink);
+      }
+      #glabel {
+        position: absolute;
+        bottom: 17px;
+        left: 22px;
+        font-size: 0.79rem;
+        color: #364663;
+        pointer-events: none;
+      }
+      .summary {
+        padding: clamp(22px, 3vw, 44px) clamp(22px, 3.2vw, 48px);
+        align-self: center;
+      }
+      .eyebrow {
+        display: flex;
+        gap: 11px;
+        align-items: center;
+        color: var(--blue);
+        font-size: 0.82rem;
+        font-weight: 650;
+        letter-spacing: 0.035em;
+      }
+      .eyebrow:before {
+        content: "";
+        width: 19px;
+        height: 3px;
+        background: currentColor;
+      }
+      h2 {
+        font-size: clamp(1.55rem, 2.4vw, 2rem);
+        letter-spacing: -0.035em;
+        line-height: 1.36;
+      }
+      .summary h2 {
+        margin-top: 8px;
+      }
+      #checks {
+        list-style: none;
+        padding: 0;
+        display: grid;
+        gap: 9px;
+        margin: 19px 0;
+      }
+      #checks li {
+        display: grid;
+        grid-template-columns: 21px 1fr;
+        gap: 10px;
+        font-size: 0.965rem;
+        line-height: 1.7;
+      }
+      #checks svg {
+        color: var(--forest);
+        margin-top: 4px;
+        width: 17px;
+        height: 17px;
+      }
+      #boundary {
+        color: var(--muted);
+        font-size: 0.87rem;
+        line-height: 1.68;
+        padding-top: 15px;
+        border-top: 1px solid var(--line);
+      }
+      #downloads {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+        margin-top: 21px;
+      }
+      .file {
+        border: 1px solid #c7cfdc;
+        border-radius: 9px;
+        padding: 0 15px;
+        font-size: 0.88rem;
+        font-weight: 550;
+        min-height: 46px;
+      }
+      .file:first-child {
+        background: var(--blue);
+        color: white;
+        border-color: var(--blue);
+      }
+      .file:first-child:hover {
+        background: #2037ad;
+      }
+      .file svg {
+        height: 17px;
+        width: 17px;
+      }
+      .pane-enter {
+        animation: arrive 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+      @keyframes arrive {
+        from {
+          opacity: 0.1;
+          transform: translateY(7px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      #sourcearea {
+        margin-top: 38px;
+      }
+      #tools,
+      .heading,
+      .rowtitle,
+      .refmeta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .heading {
+        justify-content: space-between;
+      }
+      .heading h2 {
+        font-size: 1.55rem;
+      }
+      .heading span {
+        font-size: 0.88rem;
+        color: var(--muted);
+      }
+      #tools {
+        margin: 16px 0;
+        flex-wrap: wrap;
+      }
+      #scope,
+      .search {
+        background: white;
+        border: 1px solid #c8cfda;
+        border-radius: 9px;
+        min-height: 46px;
+        color: var(--ink);
+        font-size: 0.9rem;
+      }
+      #scope {
+        padding: 0 12px;
+      }
+      .search {
+        padding: 0 12px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex: 1 1 270px;
+        max-width: 398px;
+        margin-left: auto;
+      }
+      .search svg {
+        color: var(--muted);
+      }
+      .search input {
+        border: none;
+        background: none;
+        flex: 1;
+        width: 0;
+        min-width: 0;
+        height: 42px;
+      }
+      .search input::placeholder {
+        color: #606d85;
+      }
+      .search input:focus-visible {
+        outline: 0;
+      }
+      .search:focus-within {
+        outline: 3px solid var(--blue);
+        outline-offset: 2px;
+      }
+      #filters {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+      #filters button {
+        padding: 0 13px;
+        font-size: 0.9rem;
+        color: var(--muted);
+        border-radius: 8px;
+      }
+      #filters button[aria-pressed="true"] {
+        color: #253aaf;
+        background: #e3e8fc;
+        font-weight: 620;
+      }
+      #filters button:hover {
+        color: #2337a9;
+      }
+      #result {
+        border-top: 1px solid #bcc6d2;
+      }
+      .source {
+        padding: 21px 0;
+        display: grid;
+        grid-template-columns: 146px minmax(0, 1fr) 52px;
+        gap: 22px;
+        border-bottom: 1px solid var(--line);
+      }
+      .source:hover .rowtitle {
+        color: var(--blue);
+      }
+      .refmeta {
+        display: flex;
+        align-items: start;
+        gap: 6px;
+        flex-direction: column;
+      }
+      .refmeta span {
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 5px;
+        background: #e4e9f8;
+        color: #2e418e;
+      }
+      .refmeta .case {
+        color: #08604e;
+        background: #dbeee5;
+      }
+      .refmeta time {
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+      .rowtitle {
+        font-size: 1.02rem;
+        font-weight: 660;
+        line-height: 1.5;
+        letter-spacing: 0.005em;
+      }
+      .source p {
+        font-size: 0.91rem;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .source a {
+        width: 46px;
+        border: 1px solid #cbd3dc;
+        border-radius: 50%;
+        height: 46px;
+        align-self: center;
+        color: var(--blue);
+      }
+      .source a:hover {
+        background: var(--blue);
+        color: white;
+      }
+      #empty {
+        text-align: center;
+        padding: 38px 0;
+        color: var(--muted);
+      }
+      #reset {
+        color: var(--blue);
+        font-weight: 650;
+      }
+      footer {
+        justify-content: space-between;
+        font-size: 0.8rem;
+        line-height: 1.8;
+        color: var(--muted);
+        padding: 25px 0 48px;
+      }
+      footer code {
+        white-space: nowrap;
+      }
+      dialog {
+        border: none;
+        border-radius: 16px;
+        background: #eef1f6;
+        width: min(96vw, 935px);
+        margin: auto;
+        padding: 0;
+        max-height: 94dvh;
+        color: var(--ink);
+      }
+      dialog::backdrop {
+        background: #09152bcc;
+      }
+      dialog[open] {
+        display: flex;
+        flex-direction: column;
+      }
+      .dialoghead {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 7px 13px 7px 20px;
+        background: white;
+      }
+      .dialoghead button {
+        width: 44px;
+        flex-shrink: 0;
+        border-radius: 10px;
+      }
+      .dialoghead button:hover {
+        background: #edf0ff;
+      }
+      .dialoghead h2 {
+        font-size: 1.1rem;
+        line-height: 1.4;
+        margin-right: auto;
+      }
+      .dialogview {
+        min-height: 0;
+        overflow: auto;
+        display: grid;
+        place-items: center;
+        padding: 18px;
+      }
+      .dialogview img {
+        max-width: 100%;
+        display: block;
+        box-shadow: 0 6px 22px #17203f22;
+      }
+      body:has(dialog[open]) {
+        overflow: hidden;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 970px) {
+        .numbers {
+          gap: 16px;
+        }
+        .numbers dd {
+          font-size: 1.6rem;
+        }
+        .intro p {
+          font-size: 0.9rem;
+        }
+        #panel {
+          grid-template-columns: 0.83fr 1.17fr;
+        }
+        .summary {
+          padding: 25px 20px;
+        }
+        .summary h2 {
+          font-size: 1.55rem;
+        }
+        nav button {
+          justify-content: center;
+          gap: 6px;
+          padding: 3px;
+          font-size: 0.93rem;
+        }
+        .source {
+          grid-template-columns: 118px minmax(0, 1fr) 45px;
+          gap: 15px;
+        }
+        .gallery {
+          min-height: 388px;
+        }
+        #zoom img {
+          height: auto;
+          width: 64%;
+          max-height: 68%;
+        }
+        #zoom .rear {
+          height: auto;
+          width: 60%;
+        }
+        #zoom .solo {
+          height: auto;
+          width: 70%;
+        }
+        #zoom.mobile img {
+          width: 40%;
+        }
+        .search {
+          max-width: none;
+        }
+      }
+      @media (max-width: 810px) {
+        .numbers {
+          display: none;
+        }
+        .gallery figcaption {
+          top: 14px;
+          left: 15px;
+        }
+        #glabel {
+          left: 14px;
+          max-width: 65%;
+        }
+        nav .num {
+          display: none;
+        }
+        #tools {
+          gap: 8px;
+        }
+        .source {
+          grid-template-columns: 108px minmax(0, 1fr) 44px;
+        }
+        .search {
+          flex-basis: 200px;
+        }
+      }
+      @media (max-width: 680px) {
+        main,
+        header,
+        footer {
+          width: 91%;
+        }
+        header {
+          padding: 10px 0;
+          gap: 10px;
+        }
+        .brand {
+          font-size: 1.1rem;
+          gap: 6px;
+        }
+        .brand svg {
+          width: 31px;
+          height: 31px;
+        }
+        .meta {
+          display: none;
+        }
+        header time {
+          font-size: 0.73rem;
+        }
+        #print {
+          padding: 0 12px;
+          font-size: 0.8rem;
+        }
+        #print svg {
+          width: 15px;
+        }
+        .intro {
+          padding: 22px 0 19px;
+        }
+        .intro h1 {
+          font-size: 1.9rem;
+        }
+        .intro p {
+          font-size: 0.86rem;
+          line-height: 1.62;
+        }
+        nav {
+          padding: 4px;
+          gap: 2px;
+          border-radius: 11px;
+        }
+        nav button {
+          font-size: 0.89rem;
+          min-height: 44px;
+          border-radius: 8px;
+          padding: 0;
+        }
+        .long {
+          display: none;
+        }
+        .short {
+          display: inline;
+        }
+        #panel {
+          display: block;
+          margin-top: 14px;
+          border-radius: 14px;
+        }
+        .gallery {
+          height: 260px;
+          min-height: 0;
+        }
+        #zoom img {
+          width: auto;
+          max-height: 73%;
+          height: 73%;
+          max-width: 50%;
+        }
+        #zoom .rear {
+          width: auto;
+          max-height: 68%;
+          height: 68%;
+        }
+        #zoom .solo {
+          width: auto;
+          height: 75%;
+        }
+        #zoom.mobile img {
+          width: auto;
+          height: 75%;
+          max-width: 39%;
+          outline-width: 3px;
+        }
+        .gallery figcaption {
+          font-size: 0.73rem;
+          top: 10px;
+          left: 14px;
+          gap: 5px;
+        }
+        .gallery figcaption svg {
+          width: 16px;
+        }
+        #glabel {
+          font-size: 0.72rem;
+          bottom: 9px;
+        }
+        #zoom .expand {
+          right: 11px;
+          bottom: 11px;
+        }
+        .summary {
+          padding: 20px;
+        }
+        .summary h2 {
+          font-size: 1.4rem;
+        }
+        .eyebrow {
+          font-size: 0.78rem;
+        }
+        #checks {
+          margin: 14px 0;
+          gap: 7px;
+        }
+        #checks li {
+          font-size: 0.9rem;
+          gap: 7px;
+          grid-template-columns: 17px 1fr;
+        }
+        #boundary {
+          font-size: 0.81rem;
+          padding-top: 12px;
+        }
+        #downloads {
+          margin-top: 16px;
+          gap: 8px;
+        }
+        .file {
+          font-size: 0.81rem;
+          padding: 0 12px;
+          gap: 6px;
+        }
+        #sourcearea {
+          margin-top: 28px;
+        }
+        .heading h2 {
+          font-size: 1.25rem;
+        }
+        .heading span {
+          font-size: 0.82rem;
+        }
+        #tools {
+          margin: 12px 0;
+          display: grid;
+          grid-template-columns: auto minmax(0, 1fr);
+          gap: 8px;
+        }
+        #filters {
+          grid-column: 1/-1;
+          grid-row: 2;
+          justify-content: start;
+        }
+        #filters button {
+          font-size: 0.85rem;
+          padding: 0 11px;
+        }
+        .search {
+          min-width: 0;
+          margin: 0;
+          padding: 0 8px;
+          gap: 4px;
+        }
+        .search input {
+          font-size: 16px;
+        }
+        .search input::placeholder {
+          font-size: 0.84rem;
+        }
+        #scope {
+          font-size: 0.82rem;
+          padding: 0 7px;
+        }
+        .source {
+          grid-template-columns: 1fr 44px;
+          gap: 9px 12px;
+          padding: 18px 0;
+        }
+        .refmeta {
+          grid-column: 1/-1;
+          flex-direction: row;
+          align-items: center;
+          gap: 12px;
+        }
+        .source p {
+          font-size: 0.84rem;
+        }
+        .rowtitle {
+          font-size: 0.96rem;
+        }
+        .source a {
+          width: 44px;
+          height: 44px;
+          align-self: start;
+        }
+        footer {
+          flex-direction: column;
+          align-items: flex-start;
+          padding-bottom: 30px;
+          gap: 9px;
+        }
+        .dialoghead {
+          padding: 6px 7px 6px 13px;
+          gap: 4px;
+        }
+        .dialoghead h2 {
+          font-size: 0.94rem;
+        }
+        .dialogview {
+          padding: 8px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          animation: none !important;
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      @media print {
+        html,
+        body {
+          background: white;
+        }
+        header,
+        main,
+        footer {
+          width: 100%;
+        }
+        header {
+          padding: 0 0 12px;
+        }
+        nav,
+        #tools,
+        #downloads,
+        #print,
+        dialog,
+        #zoom .expand,
+        .source a {
+          display: none !important;
+        }
+        #panel {
+          border: none;
+          box-shadow: none;
+          display: block;
+        }
+        .gallery {
+          display: none;
+        }
+        .summary {
+          padding: 0;
+        }
+        #sourcearea {
+          margin-top: 20px;
+        }
+        .source {
+          grid-template-columns: 105px 1fr;
+          padding: 12px 0;
+          break-inside: avoid;
+        }
+        .source div:nth-child(2):after {
+          content: attr(data-url);
+          display: block;
+          overflow-wrap: anywhere;
+          font: 9pt/1.5 monospace;
+          color: #364663;
+        }
+        * {
+          animation: none !important;
+        }
+        footer {
+          padding: 15px 0;
+        }
+        .intro {
+          padding: 15px 0;
+        }
+        .intro p {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg
+          aria-hidden="true"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 42 42"
+          fill="none"
+        >
+          <rect x="1" y="1" width="40" height="40" rx="12" fill="#3548cb" />
+          <path d="M20 6 8 25l12-2V6Z" fill="#fff" />
+          <path d="m23 11 10 12-10-1V11Z" fill="#abebcf" />
+          <path d="M7 28c10-1 19-5 28-2l-6 7H13z" fill="white" /></svg
+        >页舟
+      </div>
+      <span class="meta">交付资料室</span>
+      <time datetime="2026-12-31">核对日 2026.12.31</time>
+      <button id="print" type="button" title="打印当前服务与检索结果">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1" /></svg
+        >打印
+      </button>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <h1>交付规范与样本</h1>
+          <p>按服务查阅办理依据、公开案例与演练文件。</p>
+        </div>
+        <dl class="numbers">
+          <div>
+            <dt>服务类别</dt>
+            <dd>05</dd>
+          </div>
+          <div>
+            <dt>标准与指南</dt>
+            <dd id="official"></dd>
+          </div>
+          <div>
+            <dt>公开案例</dt>
+            <dd id="examples"></dd>
+          </div>
+        </dl>
+      </div>
+      <nav role="tablist" aria-label="选择服务"></nav>
+      <section id="panel" role="tabpanel">
+        <figure class="gallery">
+          <figcaption>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5" /></svg
+            >合成样本
+          </figcaption>
+          <button id="zoom" type="button" aria-label="放大查看演练样本"></button
+          ><span id="glabel"></span>
+        </figure>
+        <div class="summary">
+          <p class="eyebrow" id="eyebrow"></p>
+          <h2 id="name"></h2>
+          <ul id="checks"></ul>
+          <p id="boundary"></p>
+          <div id="downloads" aria-label="配套演练样本"></div>
+        </div>
+      </section>
+      <section id="sourcearea" aria-labelledby="h-sources">
+        <div class="heading">
+          <h2 id="h-sources">依据与公开案例</h2>
+          <span id="count" aria-live="polite"></span>
+        </div>
+        <div id="tools">
+          <select id="scope" aria-label="检索范围">
+            <option value="current">当前服务</option>
+            <option value="all">全部服务</option>
+          </select>
+          <div id="filters" role="group" aria-label="来源类型">
+            <button data-mode="both" aria-pressed="true">全部</button
+            ><button data-mode="rule" aria-pressed="false">标准与指南</button
+            ><button data-mode="case" aria-pressed="false">公开案例</button>
+          </div>
+          <label class="search"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 6 6" /></svg
+            ><input
+              id="query"
+              type="search"
+              aria-label="搜索标题、日期或关键词"
+              placeholder="查标题、日期或关键词"
+          /></label>
+        </div>
+        <div id="result"></div>
+        <div id="empty" hidden>
+          没有找到符合条件的依据。<br /><button type="button" id="reset">
+            清除筛选
+          </button>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p>
+        页舟内部演练资料。文件使用虚构信息，不具申报或证明效力。日期以来源标注的发布时间、更新日或事件日为准。点击原文时才访问外部网站。
+      </p>
+      <code id="edition"></code>
+    </footer>
+    <dialog aria-labelledby="picture">
+      <div class="dialoghead">
+        <h2 id="picture"></h2>
+        <button id="prev" aria-label="上一张">←</button
+        ><button id="next" aria-label="下一张">→</button
+        ><button id="close" aria-label="关闭大图">✕</button>
+      </div>
+      <div class="dialogview"><img id="large" alt="" /></div>
+    </dialog>
+
+    <script>
+      const book = {
+        version: "cn-20261231.2",
+        checked: "2026-12-31",
+        sources: {
+          "gb-doc": {
+            type: "推荐性国标",
+            name: "GB/T 8567-2006 计算机软件文档编制规范",
+            date: "2006-03-14",
+            url: "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=84C42B6277D2714B7176B10C6E6B1A44",
+            note: "国家标准全文公开系统标注现行。按 7.23 核对说明书范围、环境、角色、操作和异常处理。7.11 和 7.14 用于需求与数据库文档选项。依合同裁剪，未做符合性认证。",
+          },
+          "gb-test": {
+            type: "推荐性国标",
+            name: "GB/T 9386-2008 计算机软件测试文档编制规范",
+            date: "2008-04-11",
+            url: "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=FF19A3A7A277347B1DF61379F5EA5276",
+            note: "国家标准全文公开系统标注现行。参照第 6 章和 9.3、10.3.3、11.3 区分用例、环境、输入、预期、实测、偏差与结论。测试记录不能代替项目验收签署。",
+          },
+          "manual-jn": {
+            type: "公开案例",
+            name: "济南公共资源交易中心 · 定标与评审的两份操作手册",
+            date: "2026-12-24",
+            url: "https://jnggzy.jinan.gov.cn/col/col76230/art/2026/art_445ba145b8127409689c23708ead5ed8.html",
+            note: "实读通知中两份 DOCX，按招标代理、定标委员会区分读者，目录列页码，功能介绍后按任务配图。只借鉴组织方式。",
+          },
+          "soft-law": {
+            type: "部门规章",
+            name: "国家版权局 · 计算机软件著作权登记办法",
+            date: "2002-02-20",
+            url: "https://www.ncac.gov.cn/xxfb/flfg/bmgz/202410/t20241015_869486.html",
+            note: "第 7 至 13、17 至 18、21 条。核对统一申请表、鉴别材料和证明文件。普通交存分源程序与一种文档，各取前后连续 30 页，不足 60 页全取。除特定情况外每页分别不少于 50、30 行。A4 纸。特殊情况、例外交存及封存另核。",
+          },
+          "soft-case": {
+            type: "公开案例",
+            name: "清华大学能源与动力工程系 · 抽水蓄能电站软件登记成果",
+            date: "2026-09-08",
+            url: "https://www.depe.tsinghua.edu.cn/info/1303/1755.htm",
+            note: "采用成果页面所列的证书日期。核对名称、版本和证书标识的区别。成果清单未公开全套申报原件，不能反推具体受理格式。",
+          },
+          "works-law": {
+            type: "部门规章",
+            name: "国家版权局 · 作品自愿登记试行办法",
+            date: "1994-12-31",
+            url: "https://www.ncac.gov.cn/xxfb/flfg/bmgz/202410/t20241015_869484.html",
+            note: "第 3、4、8 条。核实适用登记机关、主体、身份和权利归属证明。作品样本、创作记录及必要授权分开留存。",
+          },
+          "works-bj": {
+            type: "地方办事指南",
+            name: "国家政务服务平台 · 北京市作品自愿登记",
+            date: null,
+            url: "https://gjzwfw.www.gov.cn/fwmh/item/v3/item_TE1100000000371742200073900100001.do",
+            note: "仅作北京办事示例。区分作者本名和作品署名，标明创作性质、原作出处、完成与首次发表情况。其他地区须按当地要求复核。",
+          },
+          "works-case": {
+            type: "公开案例",
+            name: "检察机关知识产权保护典型案例 · 虚假发表说明及权属争议",
+            date: "2026-04-22",
+            url: "https://www.zqjcy.gov.cn/alpd/zdxal/202604/t20260423_7698897.shtml",
+            note: "用作反例。登记记录本身不足以替代原作和真实创作过程的核查，平台不得代写虚构的创作或发表经历。",
+          },
+          "contract-jm": {
+            type: "公开案例",
+            name: "江门市城市管理和综合执法局 · 生命线工程二期采购",
+            date: "2026-12-06",
+            url: "https://www.jiangmen.gov.cn/bmpd/jmscsglhzhzfj/zwgk/tzgg/content/post_3597677.html",
+            note: "第一节第四项列出具体交付品和对接测试报告。按实际合同核对目录和测试依据。该公告只能说明采购要求，不能证明已验收。",
+          },
+          "mi-create": {
+            type: "平台指南",
+            name: "小米 · 应用创建操作指南",
+            date: "2025-02-27",
+            url: "https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1072",
+            note: "中国大陆手机应用，展示信息及图形信息。竖图 4 至 5 张，1080 × 1920 PNG，每张至多 5 MB，图标 512 × 512 PNG。简介与应用介绍是不同字段。",
+          },
+          "mi-review": {
+            type: "平台指南",
+            name: "小米 · 应用审核规范",
+            date: "2023-09-15",
+            url: "https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1080",
+            note: "截图与闪屏章节写 3 至 5 张。针对新建应用，同时满足创建指南，取交集 4 至 5 张。图片需清晰、不重复并能反映实际功能。",
+          },
+          "hw-apk": {
+            type: "平台指南",
+            name: "华为 · 应用素材规范 · APK 应用（手机）",
+            date: "2026-12-16",
+            url: "https://developer.huawei.com/consumer/cn/doc/app/agc-help-app-material-requirement-0000001146534651#section2967104663313",
+            note: "限手机 APK 竖屏路径。选 PNG，图标 216 × 216，竖图 3 至 5 张、450 × 800，各至多 2 MB。HarmonyOS、平板与其他终端须另选规则。",
+          },
+          "app-case": {
+            type: "公开案例",
+            name: "小米应用商店 · 微博应用详情",
+            date: "2026-12-30",
+            url: "https://app.mi.com/details?id=com.sina.weibo",
+            note: "以查阅时商店显示的版本更新日为准。观察展示名称、版本、更新说明、包名、隐私政策的层次。上架页面会变化，不据此推断后台上传规格或数据行为。",
+          },
+          "acceptance-hn": {
+            type: "公开案例",
+            name: "河南财经政法大学 · 研究生教育管理信息化平台建设项目验收报告公示",
+            date: "2026-12-23",
+            url: "https://pdsbfx.zfcg.henan.gov.cn/henan/content?bz=1&channelCode=H601402&infoId=2065752",
+            note: "12 月 21 日验收，23 日公示。核对公告与一页验收单，区分项目、合同、标的及完成情况。验收日期、意见和签署由有权人员确认。",
+          },
+          "works-yiyang": {
+            type: "公开案例",
+            name: "国家版权局 · 湖南益阳将版权公共服务送到创作者身边",
+            date: "2026-12-18",
+            url: "https://www.ncac.gov.cn/xxfb/yjdt/202612/t20261230_1022080.html",
+            note: "以页面署名日期为准。报道涉及剪纸与插画、原创小说、戏曲手稿等登记服务。整理时按原作类型分别核查原图、章节和场次，具体编号是内部约定。",
+          },
+          "soft-thu": {
+            type: "公开案例",
+            name: "清华大学法学院 · 法制史智能问答小程序获国家版权局计算机软件著作权登记证书",
+            date: "2026-12-16",
+            url: "https://www.law.tsinghua.edu.cn/info/1134/20801.htm",
+            note: "12 月 4 日获证，16 日发布。公开报道将软件全称、简称、著作权人与共同开发团队分开说明。办理核对真实开发与归属关系，报道未公开全套申报原件。",
+          },
+          "r11-notes": {
+            type: "办理指南",
+            name: "中国版权保护中心 · 软件登记申请须知",
+            date: null,
+            url: "https://www.ccopyright.com.cn/index.php?optionid=1057",
+            note: "申请确认签章页由官网生成，原比例打印签章后上传清晰的 PDF 扫描件。保留申请文件，按消息中心通知处理补正。电子证书核对原文件及电子签章。",
+          },
+          "r11-files": {
+            type: "办理指南",
+            name: "中国版权保护中心 · 软件登记所需文件",
+            date: null,
+            url: "https://www.ccopyright.com.cn/index.php?optionid=1080",
+            note: "申请表、鉴别材料和证明文件分别准备。纵向排版，从左至右。按开发方式核对合同或任务书。修改他人软件、继受权利等情况需另核证明。",
+          },
+          "r11-form": {
+            type: "办理指南",
+            name: "中国版权保护中心 · 计算机软件著作权登记申请表填写说明",
+            date: null,
+            url: "https://www.ccopyright.com.cn/index.php?optionid=1081",
+            note: "核对全称、简称、版本、开发与发表、权利取得及范围、鉴别材料、硬件与软件环境、编程语言、源程序量、主要功能和技术特点。简称没有可留空。",
+          },
+          "r11-faq": {
+            type: "办理指南",
+            name: "中国版权保护中心 · 软件登记问题问答 · 鉴别材料页眉页脚",
+            date: null,
+            url: "https://www.ccopyright.com.cn/index.php?optionid=1087",
+            note: "建议页眉标注名称及版本，右上角编页。程序从正文、文档从目录开始分别连续编号。保留原文顺序并核对实际分页。",
+          },
+          "r11-integrity": {
+            type: "机构通知",
+            name: "中国版权保护中心 · 共同维护计算机软件版权登记良好生态",
+            date: "2026-03-15",
+            url: "https://www.ccopyright.com.cn/index.php?optionid=999&method=view&optionid=999&auto_id=1524",
+            note: "2026 年 3 月 15 日起使用更新后的申请表。重视原创、如实填报及规范代理。通知未给出统一的 AI 生成比例阈值。",
+          },
+          "soft-campus": {
+            type: "公开案例",
+            name: "江苏大学 · 关于规范计算机软件著作权登记申请的通知",
+            date: "2026-03-24",
+            url: "https://zscq.ujs.edu.cn/info/1201/16131.htm",
+            note: "本校对师生提出 AI 生成代码和文档限制、承诺及审核要求。用于识别单位差异，不能推广为对所有申请人的统一条款。",
+          },
+          "soft-enterprise": {
+            type: "公开案例",
+            name: "江苏省国资委 · 质安快码系统软件登记报道",
+            date: "2026-12-02",
+            url: "https://jsgzw.jiangsu.gov.cn/art/2026/12/2/art_61540_11871309.html",
+            note: "2026 年 11 月 27 日取得登记证书，12 月 2 日报道。按实际资料分列全称、简称、版本和权利人。报道没有公开完整申请表。",
+          },
+          "work-notes": {
+            type: "办理指南",
+            name: "中国版权保护中心 · 作品登记申请须知",
+            date: null,
+            url: "https://www.ccopyright.com.cn/index.php?optionid=1058",
+            note: "仅适用于该中心。按实际受理、缴费和补正通知核实时间。作品补正以接到通知为起点，不能照搬软件登记的起算口径。",
+          },
+          "work-files": {
+            type: "办理指南",
+            name: "中国版权保护中心 · 作品登记所需材料",
+            date: null,
+            url: "https://www.ccopyright.com.cn/index.php?optionid=1060",
+            note: "申请表、身份证明、权利归属证明、样本及登记承诺书分开核对。实物样本和委托代理另有材料要求。该中心的清单不可直接套用到其他登记机关。",
+          },
+          "work-form": {
+            type: "办理指南",
+            name: "中国版权保护中心 · 作品登记填表说明",
+            date: null,
+            url: "https://www.ccopyright.com.cn/index.php?optionid=1062",
+            note: "分别核对作品性质、创作完成日期和地点、发表信息、权属状况、权利范围、作者姓名与署名。再创作需核对原作品及权利人。签章承诺书使用官网模板。",
+          },
+        },
+        profiles: {
+          manual: ["gb-doc", "manual-jn"],
+          software: [
+            "soft-law",
+            "r11-notes",
+            "r11-files",
+            "r11-form",
+            "r11-faq",
+            "r11-integrity",
+            "soft-thu",
+            "soft-enterprise",
+            "soft-case",
+            "soft-campus",
+          ],
+          works: [
+            "works-law",
+            "work-notes",
+            "work-files",
+            "work-form",
+            "works-bj",
+            "works-yiyang",
+            "works-case",
+          ],
+          acceptance: ["gb-doc", "gb-test", "contract-jm", "acceptance-hn"],
+          app: ["mi-create", "mi-review", "hw-apk", "app-case"],
+        },
+      };
+      const blobs = {};
+      const asset = (path) => blobs[path] || path;
+      const services = [
+        {
+          id: "manual",
+          label: "操作说明书",
+          short: "说明书",
+          title: "软件操作说明书",
+          type: "交付成品",
+          tone: "#dce8f9",
+          sample: "青竹出行 · 导读与操作页",
+          pictures: [
+            ["预览/manual.jpg", "新建项目 · 第 2 页"],
+            ["预览/manual2.jpg", "导读与操作目录 · 第 1 页"],
+          ],
+          checks: [
+            "在导读中列出名称、版本、角色、使用条件和求助方式。",
+            "每个任务都有动作、结果、图题和对应截图，换序时截图跟随原操作。",
+            "对照 Word 和 PDF 的目录与页码，检查遮盖、空白、文字溢出和错图。",
+          ],
+          note: "参考 GB/T 8567-2006 第 7.23 节。当前套餐按一个角色组织任务，上传截图可选 1 至 8 项。图中样本为三项。",
+          files: [
+            ["PDF 阅读版", "样本/BENCH-01.pdf"],
+            ["Word 编辑版", "样本/BENCH-01.docx"],
+          ],
+        },
+        {
+          id: "software",
+          label: "软件著作权",
+          short: "软著",
+          title: "软件著作权登记",
+          type: "内部核对稿",
+          tone: "#e1e3f5",
+          sample: "青竹任务清单软件 · 原文核对",
+          pictures: [
+            ["预览/software2.jpg", "文档目录与操作 · 第 1 页"],
+            ["预览/software.jpg", "源程序正文 · 第 1 页"],
+          ],
+          checks: [
+            "核对全称、简称、版本与权属。按开发、修改和继受情况分别核对证明。",
+            "普通交存分别核对程序和文档。各取首尾连续 30 页，不足 60 页的材料全部选取。",
+            "程序从正文、文档从目录起编。右上角列连续页码，另保留原文行号和短页提醒。",
+          ],
+          note: "样本有短页，不能直接申报。正式签章页由官网生成。AI 参与和原创性有疑问时需人工核实，校内要求只适用于相应单位。",
+          files: [
+            ["文档核对稿", "样本/02-文档核对稿.pdf"],
+            ["程序核对稿", "样本/02-程序核对稿.pdf"],
+            ["演练源码", "../../演练样本/02-software/程序.txt"],
+          ],
+        },
+        {
+          id: "works",
+          label: "作品登记",
+          short: "作品",
+          title: "美术、小说与剧本登记",
+          type: "原作核对",
+          tone: "#f0e3c8",
+          sample: "《竹渡》 · 演练插画",
+          pictures: [["../../演练样本/03-art/01-青竹.png", "竹渡 · 数字插画"]],
+          checks: [
+            "区分作者本名、作品署名和权利人，核实创作性质与权利范围。",
+            "美术核图序和署名，小说核章节，剧本核场次。合作、委托或改编要补充对应的权属依据。",
+            "按实际受理机关核实申请表、样本、承诺书及授权，保留原件和过程记录。",
+          ],
+          note: "三份文件由 AI 辅助制作，仅供演练。版权中心的作品补正从接到通知后起算，软件补正则核对通知发出日。",
+          files: [
+            [
+              "插画 · 竹渡",
+              "../../演练样本/03-art/01-青竹.png",
+              "竹渡-演练插画.png",
+            ],
+            [
+              "小说 · 两章",
+              "../../演练样本/04-novel/原作.txt",
+              "一张往返票-演练小说.txt",
+            ],
+            [
+              "剧本 · 两场",
+              "../../演练样本/05-script/原作.txt",
+              "多留十秒-演练剧本.txt",
+            ],
+          ],
+        },
+        {
+          id: "acceptance",
+          label: "项目验收",
+          short: "验收",
+          title: "软件项目验收文档",
+          type: "合同交付章节",
+          tone: "#d7ebe3",
+          sample: "青竹项目 · 测试与验收",
+          pictures: [
+            ["预览/acceptance.jpg", "第 8 章 · 验收文档"],
+            ["预览/acceptance2.jpg", "第 7 章 · 测试文档"],
+          ],
+          checks: [
+            "先对照合同、项目编号和变更，确认本次约定的章节和验收范围。",
+            "把每项结论追溯到条款、环境、用例、实际执行及证据来源。",
+            "样本中 C1 有对应运行记录，C2 缺少性能证据，保留“未验证”。",
+          ],
+          note: "参考 GB/T 8567-2006、GB/T 9386-2008 和公开验收单。这里选取 8 章中的两份。意见、签署与盖章由授权人员办理。",
+          files: [
+            ["测试文档", "样本/CHAPTER-07.docx"],
+            ["验收文档", "样本/CHAPTER-08.docx"],
+            ["合同样本", "../../演练样本/06-docs/contract.txt"],
+          ],
+        },
+        {
+          id: "app",
+          label: "应用市场",
+          short: "市场",
+          title: "手机应用市场材料",
+          type: "分市场交付",
+          tone: "#dbecef",
+          sample: "青竹 · 同一画面的两套规格",
+          pictures: [
+            ["样本/07-小米首图.png", "小米手机 · 1080 × 1920"],
+            ["样本/07-华为首图.png", "华为手机 APK · 450 × 800"],
+          ],
+          checks: [
+            "小米创建手机应用采用 4 至 5 张竖图，1080 × 1920，单张不超过 5 MB。图标为 512 × 512。",
+            "华为手机 APK 采用 3 至 5 张竖图，450 × 800。图标为 216 × 216，图标与截图均不超过 2 MB。",
+            "同购两个市场按交集准备 4 至 5 张不同的原始竖图，逐包核对包名、版本、画幅和顺序。",
+          ],
+          note: "这里选取每个市场的第一张图和填报信息。样本来自自有 Android 演练程序。未提交市场，不能据此推断已上架或隐私合规。",
+          files: [
+            ["小米首图", "样本/07-小米首图.png"],
+            ["华为首图", "样本/07-华为首图.png"],
+            ["小米填报", "样本/07-小米填报信息.json"],
+            ["华为填报", "样本/07-华为填报信息.json"],
+          ],
+        },
+      ];
+      const $ = (selector) => document.querySelector(selector);
+      const all = (selector) => Array.from(document.querySelectorAll(selector));
+      const el = (tag, text, cls) => {
+        const n = document.createElement(tag);
+        n.textContent = text;
+        if (cls) n.className = cls;
+        return n;
+      };
+      const icon = (d) => {
+        const svg = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "svg",
+        );
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("aria-hidden", "true");
+        const path = document.createElementNS(svg.namespaceURI, "path");
+        path.setAttribute("d", d);
+        svg.append(path);
+        return svg;
+      };
+      const entries = Object.entries(book.sources);
+      const cases = entries.filter(([, v]) => v.type === "公开案例").length;
+      $("#official").textContent = String(entries.length - cases).padStart(
+        2,
+        "0",
+      );
+      $("#examples").textContent = String(cases).padStart(2, "0");
+      $("#edition").textContent = book.version;
+      let current,
+        mode = "both",
+        index = 0;
+      function showSources() {
+        const term = $("#query").value.trim().toLocaleLowerCase();
+        const scope = $("#scope").value === "current";
+        const matches = entries
+          .filter(([key, v]) => {
+            if (scope && !book.profiles[current.id].includes(key)) return false;
+            if (
+              mode !== "both" &&
+              (v.type === "公开案例") !== (mode === "case")
+            )
+              return false;
+            const tags = services
+              .filter((s) => book.profiles[s.id].includes(key))
+              .map((s) => s.title + s.short);
+            return [v.name, v.type, v.date, v.note, ...tags]
+              .join(" ")
+              .toLocaleLowerCase()
+              .includes(term);
+          })
+          .sort(
+            ([, a], [, b]) =>
+              Number(a.type === "公开案例") - Number(b.type === "公开案例") ||
+              (b.date || "").localeCompare(a.date || ""),
+          );
+        $("#count").textContent = matches.length + " 条来源";
+        $("#empty").hidden = !!matches.length;
+        $("#result").replaceChildren();
+        for (const [, v] of matches) {
+          const row = el("article", "", "source");
+          const ref = el("div", "", "refmeta");
+          const dt = el("time", v.date || "原页未标日期");
+          if (v.date) dt.dateTime = v.date;
+          ref.append(
+            el("span", v.type, v.type === "公开案例" ? "case" : ""),
+            dt,
+          );
+          const body = el("div", "");
+          body.dataset.url = v.url;
+          const link = el("a", "");
+          link.href = v.url;
+          link.rel = "noopener noreferrer";
+          link.target = "_blank";
+          link.title = "在新窗口查看原文";
+          link.setAttribute("aria-label", "查看原文　" + v.name);
+          link.append(icon("M6 18 18 6M7 6h11v11"));
+          body.append(el("h3", v.name, "rowtitle"), el("p", v.note));
+          row.append(ref, body, link);
+          $("#result").append(row);
+        }
+      }
+      function filters(which) {
+        mode = which;
+        all("#filters button").forEach((b) =>
+          b.setAttribute("aria-pressed", String(b.dataset.mode === mode)),
+        );
+        showSources();
+      }
+      function reset() {
+        $("#scope").value = "current";
+        $("#query").value = "";
+        filters("both");
+      }
+      function select(s) {
+        current = s;
+        const pane = $("#panel");
+        pane.setAttribute("aria-labelledby", "tab-" + s.id);
+        all("nav button").forEach((b) => {
+          const on = b.id === "tab-" + s.id;
+          b.setAttribute("aria-selected", String(on));
+          b.tabIndex = on ? 0 : -1;
+        });
+        $(".gallery").style.setProperty("--tone", s.tone);
+        const zoom = $("#zoom");
+        zoom.classList.toggle("mobile", s.id === "app");
+        zoom.replaceChildren();
+        for (let i = s.pictures.length - 1; i >= 0; i--) {
+          const [path, title] = s.pictures[i];
+          const image = new Image();
+          image.alt = title;
+          image.src = asset(path);
+          image.className = i ? "rear" : s.pictures.length === 1 ? "solo" : "";
+          zoom.append(image);
+        }
+        const expand = el("span", "", "expand");
+        expand.append(icon("M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"));
+        zoom.append(expand);
+        $("#glabel").textContent = s.sample;
+        $("#eyebrow").textContent = s.type;
+        $("#name").textContent = s.title;
+        $("#boundary").textContent = s.note;
+        $("#checks").replaceChildren(
+          ...s.checks.map((x) => {
+            const item = el("li", "");
+            item.append(icon("M3 12l5 5L21 5"), el("span", x));
+            return item;
+          }),
+        );
+        $("#downloads").replaceChildren(
+          ...s.files.map(([label, path, name]) => {
+            const a = el("a", label, "file");
+            a.href = asset(path);
+            const filename = name || path.split("/").pop();
+            if (
+              !blobs[path] &&
+              location.protocol === "file:" &&
+              !path.endsWith(".docx")
+            ) {
+              a.target = "_blank";
+              a.rel = "noopener noreferrer";
+              a.title = "打开 " + filename;
+              a.prepend(icon("M14 4h6v6M20 4 10 14M10 4H4v16h16v-6"));
+            } else {
+              a.download = filename;
+              a.title = "下载 " + filename;
+              a.prepend(icon("M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"));
+            }
+            return a;
+          }),
+        );
+        const box = $(".summary");
+        box.classList.remove("pane-enter");
+        void box.offsetWidth;
+        box.classList.add("pane-enter");
+        reset();
+      }
+      const nav = $("nav");
+      for (const [n, s] of services.entries()) {
+        const b = el("button", "");
+        b.id = "tab-" + s.id;
+        b.type = "button";
+        b.setAttribute("role", "tab");
+        b.setAttribute("aria-controls", "panel");
+        b.setAttribute("aria-label", s.label);
+        b.append(
+          el("span", "0" + (n + 1), "num"),
+          el("span", s.label, "long"),
+          el("span", s.short, "short"),
+        );
+        b.onclick = () => select(s);
+        nav.append(b);
+      }
+      nav.onkeydown = (e) => {
+        const i = services.indexOf(current);
+        const k = {
+          ArrowLeft: (i + 4) % 5,
+          ArrowRight: (i + 1) % 5,
+          Home: 0,
+          End: 4,
+        }[e.key];
+        if (k === undefined) return;
+        e.preventDefault();
+        select(services[k]);
+        nav.children[k].focus();
+      };
+      const dialog = $("dialog");
+      function picture(n) {
+        const images = current.pictures;
+        index = (n + images.length) % images.length;
+        const [file, title] = images[index];
+        $("#large").src = asset(file);
+        $("#large").alt = title;
+        $("#picture").textContent = title;
+        $("#prev").hidden = $("#next").hidden = images.length < 2;
+        $(".dialogview").scrollTop = 0;
+      }
+      $("#zoom").onclick = () => {
+        picture(0);
+        dialog.showModal();
+        $("#close").focus();
+      };
+      $("#close").onclick = () => dialog.close();
+      dialog.onclose = () => $("#zoom").focus({ preventScroll: true });
+      dialog.onclick = (e) => {
+        if (e.target === dialog) dialog.close();
+      };
+      dialog.onkeydown = (e) => {
+        if (e.key === "ArrowLeft") picture(index - 1);
+        if (e.key === "ArrowRight") picture(index + 1);
+      };
+      $("#prev").onclick = () => picture(index - 1);
+      $("#next").onclick = () => picture(index + 1);
+      $("#scope").onchange = showSources;
+      $("#query").oninput = showSources;
+      $("#print").onclick = () => window.print();
+      $("#reset").onclick = () => {
+        reset();
+        $("#query").focus();
+      };
+      all("#filters button").forEach(
+        (b) => (b.onclick = () => filters(b.dataset.mode)),
+      );
+      select(services.find((s) => location.hash === "#" + s.id) || services[0]);
+    </script>
+  </body>
+</html>

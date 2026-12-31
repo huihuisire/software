@@ -1,0 +1,13 @@
+{
+  "status": "自有移动 Web，Chromium 触屏模拟",
+  "digests": [
+    "232107fb31f493074f5263fec02a8c0a76887aea9cc0a565b8ecc16b88b86a15",
+    "f9a184a6965982601a96b7db55c25298e10366dc9766537fe893f11e31c57327",
+    "2c53f5fe7bcd3fb82203a198945475fb4d2a5fd166df1189b3b643f26a005642",
+    "6cd456273160540cc779d7df1eabeaa7991f73853465dfc21f903495cb1d296f"
+  ],
+  "package": "cn.example.qingzhu",
+  "version": "V1.0",
+  "permissions": [],
+  "sdks": []
+}
