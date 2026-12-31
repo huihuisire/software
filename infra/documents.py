@@ -3,18 +3,20 @@
 import argparse
 import io
 import json
+import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from contextlib import closing
 from pathlib import Path
+from xml.sax.saxutils import escape
 from zipfile import ZipFile
 
-import pypdfium2 as pdfium
 from PIL import ImageStat
-from pypdf import PdfReader
 
 from infra import samples
+from infra.pdf_checks import checked_pdf
 from infra.verify import OUT, save
 from infra.visual import grid
 from services.config import ROOT, Settings
@@ -26,6 +28,26 @@ FOLDER = OUT / "office"
 PDF = FOLDER / "pdf"
 
 
+def office_env(profile: Path):
+    """Give headless macOS builds a Chinese fallback without changing user settings."""
+    env = os.environ.copy()
+    font = Path("/System/Library/Fonts/Hiragino Sans GB.ttc")
+    if sys.platform == "darwin" and font.is_file() and not env.get("FONTCONFIG_FILE"):
+        folder = profile / "cjk"
+        folder.mkdir()
+        (folder / font.name).symlink_to(font)
+        config = profile / "fonts.conf"
+        config.write_text(
+            f"<fontconfig><dir>{escape(str(folder))}</dir>"
+            f"<cachedir>{escape(str(profile / 'cache'))}</cachedir>"
+            "<alias><family>Microsoft YaHei</family>"
+            "<prefer><family>Hiragino Sans GB</family></prefer></alias></fontconfig>",
+            encoding="utf8",
+        )
+        env.update(FONTCONFIG_FILE=str(config), SAL_FONTPATH=str(folder))
+    return env
+
+
 def prepare():
     expected = json.loads((ROOT / "tests/fixtures/baseline.json").read_text("utf8"))
     PDF.mkdir(exist_ok=True, parents=True)
@@ -34,7 +56,10 @@ def prepare():
         stem = f"BENCH-{i:02}"
         original = OUT / "benchmark" / (stem + ".docx")
         shutil.copyfile(original, FOLDER / original.name)
-        items[stem] = [[title, name, "核对结果"] for name in expected["manualPaths"]]
+        items[stem] = [
+            [title, f"{n:02d} {name}", f"图 {n} {name}的操作界面", "核对结果"]
+            for n, name in enumerate(expected["manualPaths"], 1)
+        ]
     fields, files = samples.acceptance()
     job = Job(
         "DOC-QA",
@@ -70,21 +95,15 @@ def check(items, office):
         if manual:
             files.append(("native", OUT / "benchmark" / (stem + ".pdf")))
         for kind, path in files:
-            pages = PdfReader(path).pages
-            assert len(pages) == len(expected), (stem, kind, len(pages))
-            with pdfium.PdfDocument(path) as rendered:
-                for i, words in enumerate(expected):
-                    text = "".join(pages[i].extract_text().split())
-                    assert all("".join(w.split()) in text for w in words), (stem, kind, i, words)
-                    with closing(rendered[i]) as page:
-                        bitmap = page.render(scale=1.25)
+            with checked_pdf(path, expected, f"{stem} {kind}") as rendered:
+                for i in range(len(rendered)):
+                    with closing(rendered[i]) as page, closing(page.render(scale=1.25)) as bitmap:
                         picture = bitmap.to_pil()
                         assert max(ImageStat.Stat(picture).stddev) > 5, (stem, kind, i)
                         file = folder / f"{kind}-{stem}-{i + 1}.png"
                         picture.save(file)
                         sheets[kind].append(file)
-                        bitmap.close()
-            case[kind] = {"pages": len(pages), "sha256": sha(path.read_bytes())}
+            case[kind] = {"pages": len(expected), "sha256": sha(path.read_bytes())}
         cases.append(case)
     for kind, files in sheets.items():
         if kind == "chapters":
@@ -131,6 +150,7 @@ def main():
                 ],
                 timeout=180,
                 check=True,
+                env=office_env(Path(temp)),
             )
         args.renderer = subprocess.check_output(["soffice", "--version"], text=True).strip()
     check(items, args.renderer)

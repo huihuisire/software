@@ -6,8 +6,8 @@ import time
 from pathlib import Path
 
 from docx import Document
-from pypdf import PdfReader
 
+from infra.pdf_checks import checked_pdf
 from services.config import ROOT, Settings
 from services.db import sha
 from services.production.manual import Job, produce
@@ -55,8 +55,10 @@ def _run(dest: Path, fixtures: Path):
         )
         sample = {"id": job.rid, "name": name, "firstPass": False}
         stamp = time.monotonic()
+        stage = "生成"
         try:
             result = produce(job)
+            stage = "采集证据"
             sample["fixture"] = sha(path.read_bytes())
             sample["screenshots"] = [s["digest"] for s in result.evidence["steps"]]
             assert len(set(sample["screenshots"])) == 3 and distinct.isdisjoint(sample["screenshots"])
@@ -64,12 +66,14 @@ def _run(dest: Path, fixtures: Path):
             assert sorted(o.kind for o in result.outputs) == expected["files"]
             assert [a["title"] for a in result.evidence["steps"]] == expected["manualPaths"]
             for o in result.outputs:
+                stage = o.kind
                 if o.kind == "pdf":
-                    pages = PdfReader(io.BytesIO(o.data)).pages
-                    assert len(pages) == 3
-                    for k, p in enumerate(pages):
-                        text = "".join(p.extract_text().split())
-                        assert name in text and expected["manualPaths"][k] in text
+                    words = [
+                        [name, f"{k:02d} {title}", f"图 {k} {title}的操作界面", "核对结果"]
+                        for k, title in enumerate(expected["manualPaths"], 1)
+                    ]
+                    with checked_pdf(o.data, words, job.rid):
+                        pass
                 else:
                     doc = Document(io.BytesIO(o.data))
                     assert len(doc.inline_shapes) == 3
@@ -81,7 +85,9 @@ def _run(dest: Path, fixtures: Path):
             sample.update(firstPass=True, cost=result.cost, pages=3)
         except Exception as e:  # noqa: BLE001 - retain every failed fixture, including renderer errors
             sample["failure"] = type(e).__name__
+            sample["stage"] = stage
             sample["action"] = "转人工复核"
+            print(job.rid, stage, type(e).__name__, str(e) if isinstance(e, AssertionError) else "")
         sample["seconds"] = round(time.monotonic() - stamp, 3)
         samples.append(sample)
         print(job.rid, sample["firstPass"], sample["seconds"], flush=True)
