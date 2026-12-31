@@ -8,7 +8,7 @@ from pydantic import Field
 
 from services import storage
 from services.api.auth import DB, Customer
-from services.catalog import DAY, SOFTWARE_COLLATION, active, operation_specs
+from services.catalog import DAY, FILING_COLLATIONS, active, operation_specs
 from services.db import now, sha, uid
 from services.security import Body, check, protect, require, reveal
 
@@ -44,7 +44,7 @@ def task_options(t, req, fields):
         original = json.loads(
             t.scalar("SELECT policy FROM inputs WHERE request_id=? AND version=1", req["id"])
         )
-        if original.get("collation") != SOFTWARE_COLLATION:
+        if original.get("collation") not in FILING_COLLATIONS:
             return [slot for slot in slots if slot["key"] in ("program", "document", "rights")]
     return slots
 

@@ -19,6 +19,7 @@ from pypdf import PdfReader
 from services.catalog import manual_cost_steps, manual_order
 from services.db import sha
 from services.production import manual_intro
+from services.production.printed_pdf import print_pdf
 from services.production.types import Job, Missing, Output, Product, Review, Transient
 from services.runner.browser import STEPS, Blocked, browser, capture
 from services.security import sensitive
@@ -236,7 +237,7 @@ def render_pdf(engine, model):
         })""")
         if not good:
             raise Review("版心溢出或截图缺失")
-        return page.pdf(prefer_css_page_size=True, print_background=True)
+        return print_pdf(page)
     finally:
         page.close()
 

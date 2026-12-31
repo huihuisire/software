@@ -1,0 +1,188 @@
+{
+  "scope": "macOS arm64，Python 3.12.16，独立测试库，合成订单。默认只运行内置白名单模板。Linux 隔离和全量门槛另见实际提交的工作流。",
+  "source": "a052c4e58e883022",
+  "commit": "7c929f74c4e4d7f402c593e65e8073eccafd77de",
+  "external": false,
+  "phases": {
+    "static": {
+      "seconds": 8.689,
+      "started": "2026-12-31T07:18:39.887547+00:00",
+      "passed": true,
+      "files": 8,
+      "digest": "2d875865243a676ac7b3ac6da8ce70507fe8195c71038ff5130314fdbda59554"
+    },
+    "sqlite": {
+      "seconds": 167.374,
+      "started": "2026-12-31T07:18:39.887549+00:00",
+      "passed": true,
+      "files": 1,
+      "digest": "051fca246612e72baeb79bb6cc01b81393f8659d38ff31f3440d82c70632d762"
+    },
+    "postgres": {
+      "seconds": 281.491,
+      "started": "2026-12-31T07:18:39.887540+00:00",
+      "passed": true,
+      "files": 1,
+      "digest": "7957ea5472ad1e08758de4f79240df10d53b1f82205f2c08f955f5d02552b7a0"
+    },
+    "browser": {
+      "seconds": 310.096,
+      "started": "2026-12-31T07:18:48.551563+00:00",
+      "passed": true,
+      "files": 503,
+      "digest": "d7e47f670b176e961c2e7468ad7a1239f35628eee24b3627b869bebb0df4b330"
+    },
+    "recovery": {
+      "seconds": 46.304,
+      "started": "2026-12-31T07:20:04.201619+00:00",
+      "passed": true,
+      "files": 16,
+      "digest": "5bd3edd8c45cfb7f5859b5473088f5a3f8805a9555b7a62885edb94f13a39201"
+    },
+    "manual": {
+      "seconds": 48.751,
+      "started": "2026-12-31T07:18:39.887543+00:00",
+      "passed": true,
+      "files": 41,
+      "digest": "4e6b21ef5aab833922eeefbec785da7b0f7d684f62ef64e5ccd31fe169c6e0bd"
+    },
+    "examples": {
+      "seconds": 20.474,
+      "started": "2026-12-31T07:19:43.731202+00:00",
+      "passed": true,
+      "files": 41,
+      "digest": "9eb5c68a32573d9426cee929a1d0396c09972c95d5adaec26a8483218b8778be"
+    },
+    "office": {
+      "seconds": 15.099,
+      "started": "2026-12-31T07:19:28.614479+00:00",
+      "passed": true,
+      "files": 1,
+      "digest": "e1e50a47555b3f11df4fa1bab6f09c5f7ecd2692d1aaa647d9cd4907fbc7b6de"
+    },
+    "load": {
+      "seconds": 602.668,
+      "started": "2026-12-31T07:18:39.887644+00:00",
+      "passed": true,
+      "files": 1,
+      "digest": "44bd8c6f4825fd5f36902131ed7f01276324ce491cd077f78dfcc20fdf5bc7c8"
+    },
+    "board": {
+      "seconds": 3.476,
+      "started": "2026-12-31T07:23:58.710265+00:00",
+      "passed": true,
+      "files": 21,
+      "digest": "f61fc341d763e72c3c18b6284b84f6c6ef0451b2ea79f9f4e437f20d7917b306"
+    }
+  },
+  "tests": {
+    "SQLite": {
+      "passed": 303,
+      "seconds": 166.114,
+      "casesDigest": "a1cbeae5bb66c86c146af131e01c7dc7ac675b28df6af129f73bd9cf1cc7a3c3",
+      "junitDigest": "90d24ba457e425407ba2c54a31ea37485426ecbef8d61a038a10c64c038c5cdf"
+    },
+    "PostgreSQL": {
+      "passed": 300,
+      "seconds": 271.53,
+      "casesDigest": "db00d34b7b511b60a2d60b025c7905dddf491d5c9b2c939e2aa561e2446a183a",
+      "junitDigest": "bf16de440a3c712a337508db5068141382ca74081c2334110404bfbe5f31f75e"
+    }
+  },
+  "loadSha256": "ad1821e28c2b6bd0a0c820dbfef0644e76a8f6e17169c25f2cd15d32874aa6ab",
+  "screens": 491,
+  "widths": [
+    360,
+    390,
+    768,
+    1440
+  ],
+  "playwrightCases": 19,
+  "minimumTextContrast": 4.873,
+  "manualFirstPass": 20,
+  "distinctScreenshots": 60,
+  "documentPages": 186,
+  "examples": {
+    "orders": 11,
+    "results": 14
+  },
+  "byService": {
+    "manual": {
+      "cases": 2,
+      "passed": 1,
+      "blocked": 1,
+      "mismatches": 0,
+      "p95ms": 2229,
+      "modelCents": 0,
+      "paidCohort": 0,
+      "ramp": false
+    },
+    "software": {
+      "cases": 2,
+      "passed": 1,
+      "blocked": 1,
+      "mismatches": 0,
+      "p95ms": 1780,
+      "modelCents": 0,
+      "paidCohort": 0,
+      "ramp": false
+    },
+    "works": {
+      "cases": 6,
+      "passed": 3,
+      "blocked": 3,
+      "mismatches": 0,
+      "p95ms": 1122,
+      "modelCents": 0,
+      "paidCohort": 0,
+      "ramp": false
+    },
+    "app": {
+      "cases": 2,
+      "passed": 1,
+      "blocked": 1,
+      "mismatches": 0,
+      "p95ms": 1597,
+      "modelCents": 0,
+      "paidCohort": 0,
+      "ramp": false
+    },
+    "acceptance": {
+      "cases": 2,
+      "passed": 1,
+      "blocked": 1,
+      "mismatches": 0,
+      "p95ms": 1121,
+      "modelCents": 0,
+      "paidCohort": 0,
+      "ramp": false
+    },
+    "pilot": {
+      "cases": 4,
+      "passed": 3,
+      "blocked": 1,
+      "mismatches": 0,
+      "p95ms": 1122,
+      "modelCents": 0,
+      "paidCohort": 0,
+      "ramp": false
+    }
+  },
+  "recovery": {
+    "interruptedMs": 4478,
+    "oldSessionRejected": true,
+    "toQueryAndDownloadMs": 467,
+    "snapshotAgeMs": 420,
+    "sets": 1
+  },
+  "android": {
+    "ownCode": true,
+    "coldStarts": 2,
+    "screens": 4,
+    "identical": true,
+    "blocked": [
+      "权限清单不一致",
+      "SDK清单不一致"
+    ]
+  }
+}

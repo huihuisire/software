@@ -72,6 +72,8 @@ ILLUSTRATIONS = [
             "collation.jpg",
             "390-collation.png",
             "1440-collation.png",
+            "360-reflow.png",
+            "1440-reflow.png",
             "390-filing.png",
             "1440-filing.png",
             "390-software-tech.png",

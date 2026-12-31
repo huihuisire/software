@@ -41,6 +41,14 @@ interface Artifact {
   area: string;
   expires: number;
 }
+export type Reflow =
+  | { reason: string }
+  | {
+      total: number;
+      selected: number;
+      nonempty: number;
+      pages: { page: number; from: number; to: number; nonempty: number }[];
+    };
 interface Proof {
   filing?: { missing: string[]; notes: string[]; checks: string[] };
   rule?: {
@@ -64,6 +72,7 @@ interface Proof {
       selected: number;
       ranges: [number, number][];
       attention?: { page: number; lines: number; nonempty: number }[];
+      reflow?: Reflow;
     }[];
   };
   steps?: {

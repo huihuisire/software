@@ -12,7 +12,8 @@ CATALOG = {p["id"]: p for p in json.loads((ROOT / "packages/contracts/catalog.js
 OPERATIONS = CATALOG["manual"]["operations"]
 STAGES = json.loads((ROOT / "packages/contracts/status.json").read_text("utf8"))
 REGISTRATION = {"works", "software"}
-SOFTWARE_COLLATION = "a4-demo-2"
+SOFTWARE_COLLATION = "a4-demo-3"
+FILING_COLLATIONS = ("a4-demo-2", SOFTWARE_COLLATION)
 PREVIOUS_COLLATION = "a4-demo-1"
 BEIJING = timezone(timedelta(hours=8))
 DAY = 86400000

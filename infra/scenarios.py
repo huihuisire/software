@@ -167,6 +167,18 @@ def registration_copies(ops):
     expect(box).to_contain_text("原页 3 非空 23 行")
     expect(box).to_contain_text("原页 1 非空 4 行")
     widths(ops, "collation", False, center=box)
+    reflow = box.locator(".reflow")
+    reflow.locator("summary").focus()
+    ops.keyboard.press("Enter")
+    expect(reflow).to_contain_text("试排 2 页")
+    expect(reflow).to_contain_text("目录起点尚未确认")
+    table = reflow.get_by_role("table", name="程序试排与原行对照")
+    expect(table.locator("tbody tr")).to_have_count(2)
+    expect(table).to_contain_text("1–61")
+    expect(table).to_contain_text("62–123")
+    widths(ops, "reflow", False, center=reflow)
+    reflow.locator("summary").click()
+    expect(table).not_to_be_visible()
     box.locator(".filing summary").click()
     expect(box).to_contain_text("无法唯一确认目录起点")
     expect(box).to_contain_text("开发目的")
@@ -181,6 +193,15 @@ def registration_copies(ops):
         assert index["inputVersion"] == 1
         assert sha(z.read("内部核对清单.txt")) == index["reviewChecklist"]["digest"]
         assert sha(z.read("内部填表对照.txt")) == index["filing"]["digest"]
+        trial = index["collation"]["documents"][0]["reflow"]
+        assert trial["nonempty"] == 123 and trial["total"] == trial["selected"] == 2
+        assert sha(z.read(trial["name"])) == trial["digest"]
+        with checked_pdf(
+            z.read(trial["name"]),
+            [["内部试排", "非空 61 行", "row_57 = 57"], ["试排页 2 / 2", "非空 62 行", "row_119 = 119"]],
+            "程序试排",
+        ) as pdf:
+            assert len(pdf) == 2
         for i, (kind, pages) in enumerate([("程序", 3), ("文档", 1)]):
             item = index["collation"]["documents"][i]
             raw = z.read(item["name"])
@@ -289,7 +310,9 @@ def capture_order(
     page.reload()
     expect(page.get_by_text("最终结果", exact=True)).to_be_visible()
     assert page.locator("form").count() == 0
-    assert not page.get_by_text(re.compile("预览|留言|批注|修改需求|内部意见|提示词|下载原件")).count()
+    assert not page.get_by_text(
+        re.compile("预览|留言|批注|修改需求|内部意见|提示词|下载原件|试排|核对稿")
+    ).count()
     if other:
         other.goto(url + "/me/" + rid)
         expect(other.get_by_role("alert")).to_be_visible()

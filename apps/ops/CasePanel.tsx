@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { Feedback } from "../../packages/ui/common";
 import {
   download,
@@ -8,7 +9,7 @@ import {
   useData,
 } from "../../packages/ui/api";
 import { Approve, Flag, Reason, Reload, type Update } from "./controls";
-import type { CaseRow } from "./Queue";
+import type { CaseRow, Reflow } from "./Queue";
 
 const receiptNames: Record<string, string> = {
   unknown: "回执不明",
@@ -27,6 +28,91 @@ const labels: Record<string, string> = {
   caseNo: "办件号",
   kind: "事件",
 };
+
+function ReflowDetails({ kind, plan }: { kind: string; plan: Reflow }) {
+  const rows = useRef<HTMLDivElement>(null);
+  if ("reason" in plan)
+    return (
+      <p>
+        {kind}未另行试排。{plan.reason}
+      </p>
+    );
+  const gap = plan.pages.findIndex(
+    (p, i, pages) => i > 0 && p.page !== pages[i - 1].page + 1,
+  );
+  function showJoin() {
+    const box = rows.current;
+    const start = box?.querySelector("tr.after-gap");
+    const head = box?.querySelector("thead");
+    if (!box || !start || !head) return;
+    const top =
+      start.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    const offset =
+      head.getBoundingClientRect().height +
+      (start.previousElementSibling?.getBoundingClientRect().height ?? 0) * 2;
+    box.focus({ preventScroll: true });
+    box.scrollTo({ top: box.scrollTop + top - offset });
+  }
+  return (
+    <div>
+      <p>
+        <strong>{kind}</strong>　{kind === "文档" ? "从目录起" : "全文"}非空{" "}
+        <span className="reflow-value">{plan.nonempty} 行</span>，
+        <span className="reflow-value">试排 {plan.total} 页</span>，
+        {plan.selected === plan.total ? "全部选取" : "首尾各选 30 页"}。
+      </p>
+      {gap > 0 && (
+        <div className="join-link">
+          <span>
+            未选试排第 {plan.pages[gap - 1].page + 1}
+            {plan.pages[gap].page > plan.pages[gap - 1].page + 2 &&
+              "–" + (plan.pages[gap].page - 1)}{" "}
+            页
+          </span>
+          <button
+            type="button"
+            aria-label={kind + "定位首尾衔接处"}
+            onClick={showJoin}
+          >
+            定位衔接处
+          </button>
+        </div>
+      )}
+      <div
+        className="reflow-rows"
+        ref={rows}
+        tabIndex={plan.selected > 5 ? 0 : undefined}
+        role="region"
+        aria-label={kind + "试排页序"}
+      >
+        <table aria-label={kind + "试排与原行对照"}>
+          <thead>
+            <tr>
+              <th>PDF 页</th>
+              <th>试排页</th>
+              <th>原文行号</th>
+              <th>非空行</th>
+            </tr>
+          </thead>
+          <tbody>
+            {plan.pages.map((p, i) => (
+              <tr key={p.page} className={i === gap ? "after-gap" : undefined}>
+                <th scope="row">{i + 1}</th>
+                <td>{p.page}</td>
+                <td>
+                  {p.from}–<wbr />
+                  {p.to}
+                </td>
+                <td>{p.nonempty}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 function Collation({ item, done }: { item: CaseRow; done: Update }) {
   const artifact = item.files?.find((file) => file.slot === "collation");
   if (!artifact) return null;
@@ -37,6 +123,9 @@ function Collation({ item, done }: { item: CaseRow; done: Update }) {
       r.evidence?.artifacts.some((f) => f.file === artifact.id),
   );
   const copy = run?.evidence?.collation;
+  const trials = copy?.documents.flatMap((d) =>
+    d.reflow ? [{ kind: d.kind, plan: d.reflow }] : [],
+  );
   const filing = run?.evidence?.filing;
   if (!copy && !filing) return null;
   const available =
@@ -76,7 +165,7 @@ function Collation({ item, done }: { item: CaseRow; done: Update }) {
                 </small>
                 {!!doc.attention?.length && (
                   <small className="line-attention">
-                    待核对　
+                    待核对 ·{" "}
                     {doc.attention
                       .slice(0, 3)
                       .map((p) => `原页 ${p.page} 非空 ${p.nonempty} 行`)
@@ -96,6 +185,24 @@ function Collation({ item, done }: { item: CaseRow; done: Update }) {
         {copy?.documents.some((d) => d.attention?.length) &&
           "短页及空白行已列入清单，请按原件核实适用情形。"}
       </p>
+      {trials && trials.length > 0 && (
+        <details className="reflow">
+          <summary>
+            <span>非空行试排</span>
+            <small className="when-closed">
+              {trials.some((t) => "pages" in t.plan) ? "查看页序" : "查看原因"}
+            </small>
+            <small className="when-open">收起</small>
+            <ChevronRight size={16} aria-hidden="true" />
+          </summary>
+          <div className="enter">
+            {trials.map(({ kind, plan }) => (
+              <ReflowDetails key={kind} kind={kind} plan={plan} />
+            ))}
+            <p>试排保留空行和原行号。原稿待核项仍需逐项确认。</p>
+          </div>
+        </details>
+      )}
       {filing && (
         <details className="filing">
           <summary>

@@ -10,9 +10,10 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from docx import Document
 from docx.oxml.ns import qn
 
-from services.catalog import PREVIOUS_COLLATION, SOFTWARE_COLLATION
+from services.catalog import FILING_COLLATIONS, PREVIOUS_COLLATION, SOFTWARE_COLLATION
 from services.db import pack, sha
 from services.production import filing
+from services.production.reflow import Reflow
 from services.production.types import Job, Missing, Output, Product, Review
 from services.references import requires_filing, stamp
 from services.security import sensitive
@@ -56,12 +57,14 @@ def original_lines(text):
         yield text[start:]
 
 
-def paginate(lines, per_page):
+def paginate(lines, per_page, *, trial=None):
     """演练版普通交存。仅选择已有行，不补行、不改写。"""
     if per_page < 1:
         raise Review("缺少可分页内容")
     first, last = [], deque(maxlen=30)
     for i, batch in enumerate(batched(lines, per_page)):
+        if trial is not None:
+            trial.observe(batch)
         page = {
             "page": i + 1,
             "from": i * per_page + 1,
@@ -174,7 +177,7 @@ def check_rights(job, *, filing_required):
             raise Review("非文本权属文件，请人工核对原件与授权")
 
 
-def program_lines(job, mapping):
+def program_lines(job, mapping, *, trial=None):
     raw = job.files["program"]
     source = (
         list(members(raw)) if extension(job.names["program"]) == "zip" else [(job.names["program"], raw)]
@@ -185,7 +188,9 @@ def program_lines(job, mapping):
         if extension(name) in IMAGE:
             raise Review("程序包含非文本文件，请核对文件范围")
         text = content.decode("utf-8-sig")
-        labels.update(match(text, job.fields, source=job.policy.get("collation") == SOFTWARE_COLLATION))
+        if trial is not None:
+            trial.check_text(text)
+        labels.update(match(text, job.fields, source=job.policy.get("collation") in FILING_COLLATIONS))
         begin = count + 1
         for line in original_lines(text):
             count += 1
@@ -197,12 +202,14 @@ def program_lines(job, mapping):
 
 def software(job, archive, *, filing_required):
     profile = job.policy.get("collation")
-    if profile not in (None, PREVIOUS_COLLATION, SOFTWARE_COLLATION):
+    if profile not in (None, PREVIOUS_COLLATION, *FILING_COLLATIONS):
         raise Review("未识别的登记排版规则，请核实原版本")
-    if (profile == SOFTWARE_COLLATION) != filing_required:
+    if (profile in FILING_COLLATIONS) != filing_required:
         raise Review("登记排版规则与文档依据版本不一致")
     mapping = []
-    program = paginate(program_lines(job, mapping), 50)
+    trials = {"程序": Reflow(50), "文档": Reflow(30)} if profile == SOFTWARE_COLLATION else {}
+    trial = trials.get("程序")
+    program = paginate(program_lines(job, mapping, trial=trial), 50, trial=trial)
     document = job.files["document"]
     if extension(job.names["document"]) == "docx":
         doc = Document(io.BytesIO(document))
@@ -220,13 +227,22 @@ def software(job, archive, *, filing_required):
     match(text, job.fields, ("title", "version", "owner"))
     result = {"sourceIndex": mapping, "inputVersion": job.version}
     offset = 0
-    if profile == SOFTWARE_COLLATION:
+    if trials:
+        trials["文档"].check_text(text)
+    if profile in FILING_COLLATIONS:
         text, result["documentStart"] = filing.from_contents(text, archive)
         offset = result["documentStart"]["start"] - 1
+    if trials:
+        trial = trials["文档"]
+        trial.offset = offset
+        if extension(job.names["document"]) == "docx":
+            trial.reason = "Word 文档须核对原件的打印分页。"
+        elif not result["documentStart"]["contents"]:
+            trial.reason = "目录起点尚未确认，请先核对原件。"
     selections = []
     for key, pages, per_page in (
         ("程序", program, 50),
-        ("文档", paginate(original_lines(text), 30), 30),
+        ("文档", paginate(original_lines(text), 30, trial=trials.get("文档")), 30),
     ):
         selections.append((key, pages[-1]["to"], per_page, pages))
         result[key] = []
@@ -242,7 +258,7 @@ def software(job, archive, *, filing_required):
     if profile:
         from services.production.collation import print_copies
 
-        result["collation"] = print_copies(job, archive, selections)
+        result["collation"] = print_copies(job, archive, selections, trials=trials)
     return result
 
 
@@ -313,6 +329,14 @@ def checklist(job, index):
             ]
         )
         for doc in index["collation"]["documents"]:
+            if extra := doc.get("reflow"):
+                if "name" in extra:
+                    checks.append(
+                        f"{doc['kind']}另附非空行试排稿，按原行顺序排为 {extra['total']} 页，选取 {extra['selected']} 页。"
+                        "保留空行和原行号。请核对原始分页、实际内容和适用要求，试排不能消除原稿待核项。"
+                    )
+                else:
+                    checks.append(f"{doc['kind']}未另行试排。{extra['reason']}")
             for page in doc["attention"]:
                 checks.append(
                     f"{doc['kind']}原页 {page['page']} 共 {page['lines']} 行，非空 {page['nonempty']} 行，低于通常每页 {doc['perPage']} 行的核对值。请核对原件与适用情形。"

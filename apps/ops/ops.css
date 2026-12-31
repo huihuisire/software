@@ -923,6 +923,115 @@ button.queue-row:hover {
   color: var(--amber);
   margin-top: 4px;
 }
+.reflow {
+  margin-top: 12px;
+  background: var(--paper);
+  border: 1px solid #cce1db;
+  border-radius: var(--control);
+  font-size: 0.86rem;
+}
+.reflow summary {
+  display: flex;
+  gap: 6px;
+  padding: 11px 12px;
+  align-items: center;
+  color: var(--jade);
+  cursor: pointer;
+  font-weight: 600;
+  border-radius: var(--control);
+  transition: background-color var(--press) var(--ease);
+}
+.reflow summary::-webkit-details-marker {
+  display: none;
+}
+.reflow summary small {
+  margin-left: auto;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.reflow summary:is(:hover, :focus-visible) {
+  background: var(--mint);
+}
+.reflow :is(summary, .reflow-rows):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.reflow[open] .when-closed,
+.reflow:not([open]) .when-open {
+  display: none;
+}
+.reflow summary svg {
+  transition: transform var(--step) var(--ease);
+}
+.reflow[open] summary svg {
+  transform: rotate(90deg);
+}
+.reflow > div {
+  display: grid;
+  gap: 10px;
+  padding: 8px 12px 12px;
+}
+.reflow > div > p:last-child {
+  color: var(--muted);
+  font-size: 0.81rem;
+}
+.reflow-value {
+  white-space: nowrap;
+}
+.reflow-rows {
+  max-height: 12.4rem;
+  overflow: auto;
+  scroll-behavior: smooth;
+  margin-top: 8px;
+  border-radius: 6px;
+}
+.join-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.81rem;
+}
+.join-link button {
+  min-height: 44px;
+  padding-inline: 6px;
+  color: var(--primary);
+  font-weight: 600;
+  border-radius: 6px;
+}
+.join-link button:is(:focus-visible, :hover) {
+  background: var(--soft);
+}
+.join-link + .reflow-rows {
+  margin-top: 0;
+}
+.reflow table {
+  width: 100%;
+  table-layout: fixed;
+  text-align: center;
+  border-spacing: 0;
+  font-size: 0.8rem;
+}
+.reflow thead th {
+  position: sticky;
+  top: 0;
+  color: var(--jade);
+  background: var(--mint);
+}
+.reflow thead th:first-child {
+  width: 21%;
+}
+.reflow thead th:nth-child(3) {
+  width: 35%;
+}
+.reflow :is(th, td) {
+  padding: 5px 1px;
+  border-bottom: 1px solid var(--line);
+}
+.reflow .after-gap > * {
+  border-top: 2px dashed var(--jade);
+}
 .filing {
   margin-top: 12px;
   border: 1px solid #d9e1f9;

@@ -9,7 +9,7 @@ from cryptography.exceptions import InvalidTag
 from fastapi import HTTPException
 
 from services import storage
-from services.catalog import REGISTRATION, SOFTWARE_COLLATION
+from services.catalog import FILING_COLLATIONS, REGISTRATION
 from services.config import ROOT
 from services.db import pack, sha
 from services.production.types import Review
@@ -47,7 +47,7 @@ def snapshot(service, markets=()):
 
 def stamp(service, policy):
     if "reference" not in policy:
-        if policy.get("collation") == SOFTWARE_COLLATION:
+        if policy.get("collation") in FILING_COLLATIONS:
             raise Review("新版登记核对稿缺少文档依据")
         return None  # Legacy orders were submitted before the first catalogue.
     ref = policy["reference"]

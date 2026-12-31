@@ -142,6 +142,17 @@
         margin-left: auto;
         color: var(--muted);
       }
+      #sheet {
+        border-radius: 32px;
+        padding: 0 17px;
+        font-size: 0.87rem;
+        font-weight: 600;
+        color: var(--forest);
+        background: #e1f2eb;
+      }
+      #sheet:hover {
+        background: #c8e8dc;
+      }
       #print {
         border: 1px solid #c9ced8;
         border-radius: 32px;
@@ -757,6 +768,10 @@
         #print svg {
           width: 15px;
         }
+        #sheet {
+          font-size: 0.81rem;
+          padding: 0 12px;
+        }
         .intro {
           padding: 22px 0 19px;
         }
@@ -941,6 +956,17 @@
           padding: 8px;
         }
       }
+      @media (max-width: 520px) {
+        header time {
+          display: none;
+        }
+        #sheet {
+          margin-left: auto;
+        }
+        #sheet svg {
+          width: 16px;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         *,
         *:before,
@@ -967,6 +993,7 @@
         #tools,
         #downloads,
         #print,
+        #sheet,
         dialog,
         #zoom .expand,
         .source a {
@@ -1030,7 +1057,14 @@
       </div>
       <span class="meta">交付资料室</span>
       <time datetime="2026-12-31">核对日 2026.12.31</time>
-      <button id="print" type="button" title="打印当前服务与检索结果">
+      <a
+        id="sheet"
+        title="交付前核对表 · 可勾选的七页 PDF"
+        aria-label="交付前核对表，可勾选的七页 PDF"
+        ><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 3h9l4 4v14H6zM14 3v5h5M9 14l2 2 5-5" /></svg
+        >核对表</a
+      ><button id="print" type="button" title="打印当前服务与检索结果">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1" /></svg
         >打印
@@ -1063,7 +1097,7 @@
           <figcaption>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5" /></svg
-            >合成样本
+            >演练样本
           </figcaption>
           <button id="zoom" type="button" aria-label="放大查看演练样本"></button
           ><span id="glabel"></span>
@@ -1112,7 +1146,8 @@
     </main>
     <footer>
       <p>
-        页舟内部演练资料。文件使用虚构信息，不具申报或证明效力。日期以来源标注的发布时间、更新日或事件日为准。点击原文时才访问外部网站。
+        核对日为 2026 年 12 月 31
+        日。自有或合成样本仅用于内部演练，不具申报或证明效力。日期以来源标注的发布时间、更新日或事件日为准。点击原文时才访问外部网站。
       </p>
       <code id="edition"></code>
     </footer>
@@ -1378,17 +1413,22 @@
           pictures: [
             ["预览/software2.jpg", "文档目录与操作 · 第 1 页"],
             ["预览/software.jpg", "源程序正文 · 第 1 页"],
+            ["试排/分页对照.jpg", "长稿的第 31 页"],
           ],
           checks: [
             "核对全称、简称、版本与权属。按开发、修改和继受情况分别核对证明。",
             "普通交存分别核对程序和文档。各取首尾连续 30 页，不足 60 页的材料全部选取。",
-            "程序从正文、文档从目录起编。右上角列连续页码，另保留原文行号和短页提醒。",
+            "程序从正文、文档从目录起编。程序每页通常至少 50 行，文档至少 30 行。空行保留并单独计数。",
           ],
-          note: "样本有短页，不能直接申报。正式签章页由官网生成。AI 参与和原创性有疑问时需人工核实，校内要求只适用于相应单位。",
+          note: "短稿来自 02 号演练单，长稿采用本仓库 3,517 行源码。对照两种分页的第 31 页。试排不消除原稿提醒。AI 参与、权属和签章仍须复核，样本不能直接申报。",
           files: [
             ["文档核对稿", "样本/02-文档核对稿.pdf"],
             ["程序核对稿", "样本/02-程序核对稿.pdf"],
             ["演练源码", "../../演练样本/02-software/程序.txt"],
+            ["短稿试排", "试排/02-程序试排稿.pdf"],
+            ["长稿 · 固定分页", "试排/程序固定分页.pdf"],
+            ["长稿 · 非空行试排", "试排/程序非空行试排.pdf"],
+            ["分页对照图", "试排/分页对照.jpg"],
           ],
         },
         {
@@ -1502,6 +1542,13 @@
       );
       $("#examples").textContent = String(cases).padStart(2, "0");
       $("#edition").textContent = book.version;
+      const sheet = "交付前核对表.pdf";
+      const checklist = $("#sheet");
+      checklist.href = asset(sheet);
+      if (!blobs[sheet] && location.protocol === "file:") {
+        checklist.target = "_blank";
+        checklist.rel = "noopener noreferrer";
+      } else checklist.download = sheet;
       let current,
         mode = "both",
         index = 0;
@@ -1580,7 +1627,7 @@
         const zoom = $("#zoom");
         zoom.classList.toggle("mobile", s.id === "app");
         zoom.replaceChildren();
-        for (let i = s.pictures.length - 1; i >= 0; i--) {
+        for (let i = Math.min(2, s.pictures.length) - 1; i >= 0; i--) {
           const [path, title] = s.pictures[i];
           const image = new Image();
           image.alt = title;

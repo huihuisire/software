@@ -1,0 +1,508 @@
+{
+  "fixedFile": "程序固定分页.pdf",
+  "fixedDigest": "9929ceedb888c7f87ecf57af09b7a84a29affe7b9062a32d9e197d80e19338c4",
+  "source": "ac3f3271f779a77d",
+  "inputCommit": "55317c02076cb6fdaf76b2b33dd4c58eec0528ae",
+  "scope": "以同一批接口代码检查非空行试排及原文衔接。只生成试排选取页，不代表完整软件项目、办理事实或受理结论。",
+  "profile": "a4-demo-3",
+  "file": "程序非空行试排.pdf",
+  "fixedLayoutSha256": "e736c770f4ec4579921b84c5e5be838bf49e843ab5ba833f2d3e8a4e8554cde0",
+  "fixedTotal": 71,
+  "fixedAttention": 51,
+  "inputLines": 3517,
+  "blankLines": 390,
+  "trial": {
+    "name": "程序/非空行试排.pdf",
+    "digest": "3bf68dfe8594ae9480d3296288816803b41893b7664ecbb2a99e1c9890936599",
+    "total": 62,
+    "selected": 60,
+    "ranges": [
+      [
+        1,
+        30
+      ],
+      [
+        33,
+        62
+      ]
+    ],
+    "nonempty": 3127,
+    "pages": [
+      {
+        "page": 1,
+        "from": 1,
+        "to": 57,
+        "nonempty": 50,
+        "digest": "8c3134727237ba13c1acbcd92f7d756f079a1fd1e0b27eef8cdcd214c5265fe6"
+      },
+      {
+        "page": 2,
+        "from": 58,
+        "to": 113,
+        "nonempty": 50,
+        "digest": "7ce64d20b6eb4b10ba2c0bc380542fb361e8718b23fbb6290f6f232b31e7c607"
+      },
+      {
+        "page": 3,
+        "from": 114,
+        "to": 177,
+        "nonempty": 51,
+        "digest": "8e8a2fed46484f8eb37e25cda969a0fe2ec0433db00ad4ca5bf311b9e0441b79"
+      },
+      {
+        "page": 4,
+        "from": 178,
+        "to": 244,
+        "nonempty": 50,
+        "digest": "88855ab164dac9091bb0a698340a63adad1e21ef3942305ecf2c4bfe5086df3f"
+      },
+      {
+        "page": 5,
+        "from": 245,
+        "to": 297,
+        "nonempty": 51,
+        "digest": "80f2dfcf479e5a811f951e130464dfe18d95a91ab39de8aee0da7088e6f897b0"
+      },
+      {
+        "page": 6,
+        "from": 298,
+        "to": 366,
+        "nonempty": 50,
+        "digest": "860d8a3b90487f44ab766da3934b95a185ce27fee1f0365a763f81cc77ab1e21"
+      },
+      {
+        "page": 7,
+        "from": 367,
+        "to": 435,
+        "nonempty": 51,
+        "digest": "7aef7db4eb00ea381cc646d350a54a8cd56e59ba751cac7eb1cb6b9653a003fb"
+      },
+      {
+        "page": 8,
+        "from": 436,
+        "to": 491,
+        "nonempty": 50,
+        "digest": "03a6983197e6449f31b29d4552944239308994227b7c3b340c2ef787b0ecb645"
+      },
+      {
+        "page": 9,
+        "from": 492,
+        "to": 551,
+        "nonempty": 50,
+        "digest": "4b6263af15e542a82f6913df889ec866d4024b108f91b36d9361506752869493"
+      },
+      {
+        "page": 10,
+        "from": 552,
+        "to": 604,
+        "nonempty": 51,
+        "digest": "bdb91ad3ffc3669b3f7250ef357ae00fc9dc635237d49444302e704cae7573dd"
+      },
+      {
+        "page": 11,
+        "from": 605,
+        "to": 666,
+        "nonempty": 50,
+        "digest": "59b001d1a0a1ac0fa53409cb04fec1fbc164b70c5dee982fb3ccaedafd2cbbee"
+      },
+      {
+        "page": 12,
+        "from": 667,
+        "to": 721,
+        "nonempty": 51,
+        "digest": "97bea61e8f1c3bcbab273f22dd559d5a693e54c20a6bd6cedd1ba928b9de5d1c"
+      },
+      {
+        "page": 13,
+        "from": 722,
+        "to": 782,
+        "nonempty": 50,
+        "digest": "fcf5b56388419af3ea32fe60b51bbd5103b6ed480db8a631514699cfb1d9c63a"
+      },
+      {
+        "page": 14,
+        "from": 783,
+        "to": 841,
+        "nonempty": 51,
+        "digest": "a554d15d759cf22a827c149498e8689d7ea1802195227b4896c993eb34e40fd3"
+      },
+      {
+        "page": 15,
+        "from": 842,
+        "to": 897,
+        "nonempty": 50,
+        "digest": "1a5f236012a1bff30b735e047bda2690da4faf20961f658e3fd99705b952438f"
+      },
+      {
+        "page": 16,
+        "from": 898,
+        "to": 956,
+        "nonempty": 50,
+        "digest": "fccfe3d61bc558d83382fffc0e80045d608b6ba74ddae28b6d0e1a4fb1b3d86c"
+      },
+      {
+        "page": 17,
+        "from": 957,
+        "to": 1011,
+        "nonempty": 51,
+        "digest": "6030f5faf78cd1ef216ac361caad84535c310bd6c96b57e87afaac18806a348e"
+      },
+      {
+        "page": 18,
+        "from": 1012,
+        "to": 1067,
+        "nonempty": 50,
+        "digest": "e5c258c1ffd19c226c715173546e9cb0cf9d40bd380cb9932357181c7a75664c"
+      },
+      {
+        "page": 19,
+        "from": 1068,
+        "to": 1125,
+        "nonempty": 51,
+        "digest": "365d674c6ce6b771c7773f03a5c2979ca3672b9be3b6a0edec9382e4c2a7c60f"
+      },
+      {
+        "page": 20,
+        "from": 1126,
+        "to": 1188,
+        "nonempty": 50,
+        "digest": "46eac68071a2ef34cf9086cd7dc64d026e08bc98466405a8cc4b2c6332aa7a8d"
+      },
+      {
+        "page": 21,
+        "from": 1189,
+        "to": 1246,
+        "nonempty": 51,
+        "digest": "39d551064bb1482547cfa6d739c14b813965493a6355441aaaaa4273fe063be6"
+      },
+      {
+        "page": 22,
+        "from": 1247,
+        "to": 1301,
+        "nonempty": 50,
+        "digest": "b6ba0dcef819fd7357d50a440a41e2e24a7bf54a55df25a3b6aa732602ab135f"
+      },
+      {
+        "page": 23,
+        "from": 1302,
+        "to": 1352,
+        "nonempty": 51,
+        "digest": "dffd1a8aaeb90d50f2f8159441dbdfb1e82e80e79549e42e46b172b87a3ccd86"
+      },
+      {
+        "page": 24,
+        "from": 1353,
+        "to": 1410,
+        "nonempty": 50,
+        "digest": "806904eeff5d6fef02682449ba844410fcf474f4926c006bd67b3afa3fb00581"
+      },
+      {
+        "page": 25,
+        "from": 1411,
+        "to": 1465,
+        "nonempty": 50,
+        "digest": "71ca3bb70e16bb9f909c0dd246a10be163b592f0a9ecbcb9ae8ee1a40b6ce635"
+      },
+      {
+        "page": 26,
+        "from": 1466,
+        "to": 1520,
+        "nonempty": 51,
+        "digest": "b277f43d6c0347b50498f8e5018ba015c7a116473bfc7c3f0ec377cd68cddbc1"
+      },
+      {
+        "page": 27,
+        "from": 1521,
+        "to": 1572,
+        "nonempty": 50,
+        "digest": "39772e9d8a24465f23974e82d5cef82af7f8e28974564d85ecbef44c5ffe698a"
+      },
+      {
+        "page": 28,
+        "from": 1573,
+        "to": 1632,
+        "nonempty": 51,
+        "digest": "dfe162e9858aa3798ff3837f7728ab974a30df4f93ab910f000e148e35573665"
+      },
+      {
+        "page": 29,
+        "from": 1633,
+        "to": 1692,
+        "nonempty": 50,
+        "digest": "e9ff5d689a0a1b236c6991d128855a5ac45026576a7de6f1899f05c0bf8c37e1"
+      },
+      {
+        "page": 30,
+        "from": 1693,
+        "to": 1743,
+        "nonempty": 51,
+        "digest": "91e62f5f862209b4457b68b02913ce5a9fdb152b1ef895aa229babb10343937d"
+      },
+      {
+        "page": 33,
+        "from": 1854,
+        "to": 1912,
+        "nonempty": 51,
+        "digest": "81561f2ad0a7a103691e7b74dbe8e14e969957617ea63b23491d10f970b8b8c6"
+      },
+      {
+        "page": 34,
+        "from": 1913,
+        "to": 1963,
+        "nonempty": 50,
+        "digest": "ddb2dc4384a5cafa423314f2685226919659d853ef67ee3d479a2d6c7d108d98"
+      },
+      {
+        "page": 35,
+        "from": 1964,
+        "to": 2025,
+        "nonempty": 51,
+        "digest": "d1da939588eb5a30d440c8cd8347788151c19660731b8535ffa580419ab21f41"
+      },
+      {
+        "page": 36,
+        "from": 2026,
+        "to": 2081,
+        "nonempty": 50,
+        "digest": "04b8c6ac7d154bde4bfbde3bf67c8a4d66da1594f48d13b20964d3fea187f2f7"
+      },
+      {
+        "page": 37,
+        "from": 2082,
+        "to": 2140,
+        "nonempty": 51,
+        "digest": "b04e05d980196aaf79ce8fae64d4c44c8cf55d38287b2cb02b5fe17d5d9ca6cf"
+      },
+      {
+        "page": 38,
+        "from": 2141,
+        "to": 2190,
+        "nonempty": 50,
+        "digest": "e6fa7616f5cc94d4f7731e9eb16f8d645d87ee589d39a379300212adb8221053"
+      },
+      {
+        "page": 39,
+        "from": 2191,
+        "to": 2240,
+        "nonempty": 50,
+        "digest": "67805a026e3d61081c0bd6b8a9fa56ac18018d9189cf30447b49f5446c565f68"
+      },
+      {
+        "page": 40,
+        "from": 2241,
+        "to": 2291,
+        "nonempty": 51,
+        "digest": "ebf47089d63218d98af2c1938ad422191bedca2e1427e3b9e566f033c2720636"
+      },
+      {
+        "page": 41,
+        "from": 2292,
+        "to": 2345,
+        "nonempty": 50,
+        "digest": "e1f98f67930ac925b1e72a303e62b23262ffc0862143fee2ca7ee83f16e94180"
+      },
+      {
+        "page": 42,
+        "from": 2346,
+        "to": 2402,
+        "nonempty": 51,
+        "digest": "36da5f2d4bf8659d528d1f7ec56247d1c9fb04d1577e103634f0cb9e4ccbf0bb"
+      },
+      {
+        "page": 43,
+        "from": 2403,
+        "to": 2464,
+        "nonempty": 50,
+        "digest": "a58976b5958967302ee2eab371e2b8dc835d12765f00646c59aa27b8ff32ffb0"
+      },
+      {
+        "page": 44,
+        "from": 2465,
+        "to": 2515,
+        "nonempty": 51,
+        "digest": "4fd7ddc7019594c66e4008d3e3b0092beaab1b0c0ca33a9b8df1f73b8dc95969"
+      },
+      {
+        "page": 45,
+        "from": 2516,
+        "to": 2567,
+        "nonempty": 50,
+        "digest": "5d85977b8208fd52292fe40b3238fc3d553596cc8b992b5b66349a31aca6f49b"
+      },
+      {
+        "page": 46,
+        "from": 2568,
+        "to": 2626,
+        "nonempty": 51,
+        "digest": "4e758a98cd457fef34027468b3ab2138ed7bdf5fd99ea10e9cfa637f54e806c7"
+      },
+      {
+        "page": 47,
+        "from": 2627,
+        "to": 2676,
+        "nonempty": 50,
+        "digest": "ecbdc5649bbf3cc605bb677866ebfdfc1eb62dbfb175e1f25aa22d031cce6fb9"
+      },
+      {
+        "page": 48,
+        "from": 2677,
+        "to": 2734,
+        "nonempty": 50,
+        "digest": "239ed31c37da12f22403d6c359fffbf9198dea1f0309ddaca10e278675c5f39e"
+      },
+      {
+        "page": 49,
+        "from": 2735,
+        "to": 2791,
+        "nonempty": 51,
+        "digest": "c1242c0b9b585f0c3497d8509ec738ed3c64ceae3d09a73444ffcd0a7e007876"
+      },
+      {
+        "page": 50,
+        "from": 2792,
+        "to": 2842,
+        "nonempty": 50,
+        "digest": "d5c42abcfd9de380b9238e0acbde12c7c2d1ab7ca0519d13ce67db5f004db69d"
+      },
+      {
+        "page": 51,
+        "from": 2843,
+        "to": 2901,
+        "nonempty": 51,
+        "digest": "24676c1437e88946f959abe0c54fde344a7c043f07deeba2bb331305cb5d1462"
+      },
+      {
+        "page": 52,
+        "from": 2902,
+        "to": 2955,
+        "nonempty": 50,
+        "digest": "516a33c6f7cf096b008deb755fdcbb0d8608a96997fa0d34e63e5c591674583b"
+      },
+      {
+        "page": 53,
+        "from": 2956,
+        "to": 3010,
+        "nonempty": 51,
+        "digest": "ad37141dd133e4def09a962d063100909c47b6c0789a2b119d07b80d6927f624"
+      },
+      {
+        "page": 54,
+        "from": 3011,
+        "to": 3067,
+        "nonempty": 50,
+        "digest": "417e7f2de7c353da27bbeef0f476c9520f4ac03462e6fa0361a4603bed1d74ef"
+      },
+      {
+        "page": 55,
+        "from": 3068,
+        "to": 3125,
+        "nonempty": 50,
+        "digest": "307892c9bf8f2eebf558c74af803f134145bfe7d743ee394c64a15086acd9562"
+      },
+      {
+        "page": 56,
+        "from": 3126,
+        "to": 3186,
+        "nonempty": 51,
+        "digest": "ea93c1c886671ab309bacaad4d62331632de582a267a81bb58a6fd11f614eb41"
+      },
+      {
+        "page": 57,
+        "from": 3187,
+        "to": 3236,
+        "nonempty": 50,
+        "digest": "d3566312d54f0363203880403049c0404982d8febf43b20d29156055e853401e"
+      },
+      {
+        "page": 58,
+        "from": 3237,
+        "to": 3287,
+        "nonempty": 51,
+        "digest": "7da6695332ac9aada9629f8c33fed818c5730d7b89df27e49150309617a2d21a"
+      },
+      {
+        "page": 59,
+        "from": 3288,
+        "to": 3345,
+        "nonempty": 50,
+        "digest": "d1ba2994cbe06581211ac295732c73f993a6edce65cf488df7cc46861dd4e010"
+      },
+      {
+        "page": 60,
+        "from": 3346,
+        "to": 3404,
+        "nonempty": 51,
+        "digest": "420c8a56513f292496f5fd0d34c2480cc80f4fddfb8924b39a6671c9569d3039"
+      },
+      {
+        "page": 61,
+        "from": 3405,
+        "to": 3460,
+        "nonempty": 50,
+        "digest": "26554b1688c8ab1fccf7d44d1422cabad4cda819d3a9a1b151e6076f4101dde3"
+      },
+      {
+        "page": 62,
+        "from": 3461,
+        "to": 3517,
+        "nonempty": 51,
+        "digest": "884ff9d696cb95cc1b74a6cc915fb535c47a2944483de67537e7da55fe44fce8"
+      }
+    ]
+  },
+  "verification": "独立提取公开提交的 15 份输入，逐页核对起止行、非空行、摘要、连续编号和试排页。PDFium、pypdf 核对，Poppler 独立渲染 60 页均非空。",
+  "printing": {
+    "method": "同一次排版中，分别留存刚生成的 PDF 和完成字体边界规范化的副本。使用 PDFium 1.15 倍、Poppler 88 DPI 在同机分别做前后像素对照。对照用的两份中间文件保留摘要。早期归档样本另有自己的构建与核对记录。",
+    "files": [
+      {
+        "name": "程序固定分页.pdf",
+        "before": "dbda93dab022dcd72b1c5f7cda03f775acd3e26940bf1e09cd9c48691af290fe",
+        "after": "9929ceedb888c7f87ecf57af09b7a84a29affe7b9062a32d9e197d80e19338c4",
+        "pages": 60,
+        "contentStreamsEqual": true,
+        "pdfiumTextEqual": true,
+        "pdfiumPixelsEqual": true,
+        "popplerPixelsEqual": true,
+        "earlierWarnings": 120,
+        "currentWarnings": 0
+      },
+      {
+        "name": "程序非空行试排.pdf",
+        "before": "0a43cb3869d317007df47ebd25684e035ea37d3ce176322bb01dcac3694e5012",
+        "after": "3bf68dfe8594ae9480d3296288816803b41893b7664ecbb2a99e1c9890936599",
+        "pages": 60,
+        "contentStreamsEqual": true,
+        "pdfiumTextEqual": true,
+        "pdfiumPixelsEqual": true,
+        "popplerPixelsEqual": true,
+        "earlierWarnings": 120,
+        "currentWarnings": 0
+      }
+    ]
+  },
+  "short": {
+    "sample": "02-software",
+    "input": "e17d47a9617d309fb9309fbf5d31b61705f1cfc6d4c597c082f93d3c1ebc674f",
+    "lines": 57,
+    "nonempty": 50,
+    "trialFile": "02-程序试排稿.pdf",
+    "trialDigest": "5fcd2b65aa28f6f90a5a687453e89699482631157e5b5fa0a824b7445cedb9ae",
+    "documentLines": 32,
+    "documentNonempty": 27,
+    "documentSkipped": "全文非空行不足 30 行，不填补内容。",
+    "internalPacketDenied": [
+      "甲",
+      "乙",
+      "客服",
+      "营销"
+    ],
+    "deniedHttp": 403,
+    "external": false
+  },
+  "files": {
+    "程序非空行试排.pdf": "3bf68dfe8594ae9480d3296288816803b41893b7664ecbb2a99e1c9890936599",
+    "程序固定分页.pdf": "9929ceedb888c7f87ecf57af09b7a84a29affe7b9062a32d9e197d80e19338c4",
+    "分页对照.jpg": "58ae043dc598756ec6c7a5cd84c2ee6b621091de261ed07126d24a9f7c4141ba",
+    "02-程序试排稿.pdf": "5fcd2b65aa28f6f90a5a687453e89699482631157e5b5fa0a824b7445cedb9ae"
+  }
+}

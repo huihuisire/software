@@ -10,8 +10,10 @@ import pypdfium2.raw as pdf_api
 from playwright.sync_api import Error as BrowserError
 from pypdf import PdfReader
 
-from services.catalog import SOFTWARE_COLLATION
+from services.catalog import FILING_COLLATIONS
 from services.db import sha
+from services.production.printed_pdf import print_pdf
+from services.production.reflow import SkipReflow, page_index
 from services.production.types import Review, Transient
 from services.runner.browser import browser
 
@@ -39,6 +41,14 @@ footer { position:absolute; bottom:11mm; left:17mm; right:17mm; font-size:9pt;
 .source .line { font-size:9pt; line-height:4.25mm; font-family:'Menlo','Liberation Mono',monospace }
 .compact .line { font-size:9.5pt; line-height:5.2mm }
 .source.compact .line { font-size:8pt; line-height:3.8mm }
+.trial header strong { color:#006855 }
+.trial h1 { border-color:#007967 }
+.source.trial.compact { padding-right:13mm }
+.source.trial.compact .line { line-height:3.5mm }
+.source.trial.compact .line span { letter-spacing:-.014em }
+.source.trial.compact .line b { font-size:7pt; line-height:1.15 }
+.trial .line:has(:empty) b { font-size:6.5pt; line-height:1.1 }
+.trial .line span:empty { font-size:6pt; line-height:1 }
 """
 
 
@@ -68,15 +78,24 @@ def sheet(job, kind, item, total, number, count):
     )
     title, version = (html.escape(job.fields[k]) for k in ("title", "version"))
     style = "source" if kind == "程序" else "document"
+    trial = "nonempty" in item
+    label = "内部试排" if trial else "内部核对"
+    legend = (
+        f"试排页 {item['page']} / {total}　非空 {item['nonempty']} 行"
+        if trial
+        else f"原页 {item['page']} / {total}"
+    )
+    if trial:
+        style += " trial"
     folio = (
         f'<span class="folio">第 {number} 页</span>'
-        if job.policy.get("collation") == SOFTWARE_COLLATION
+        if job.policy.get("collation") in FILING_COLLATIONS
         else ""
     )
     return f"""<section class="{style}">
-    <header><strong>内部核对 · {kind}</strong><span>原文第 {item["from"]} 至 {item["to"]} 行</span>{folio}</header>
+    <header><strong>{label} · {kind}</strong><span>原文第 {item["from"]} 至 {item["to"]} 行</span>{folio}</header>
     <h1>{title}<span>{version}</span></h1><main>{content}</main>
-    <footer><span>演练材料　输入 v{job.version}</span><span>原页 {item["page"]} / {total}</span>
+    <footer><span>演练材料　输入 v{job.version}</span><span>{legend}</span>
     <span>选取 {number} / {count}</span></footer></section>"""
 
 
@@ -118,6 +137,36 @@ def matches_body(text, page, top, expected):
     )
 
 
+def matches_numbers(text, top, expected):
+    numbers = text.get_text_bounded(right=82, top=top, bottom=62).split()
+    if numbers == expected:
+        return True
+    # PDFium may join the labels of a blank row and its neighbour. Re-split
+    # only if *every* digit already matches and the ink is on distinct rows.
+    if "".join(numbers) != "".join(expected):
+        return False
+    rows = []
+    baseline = right = None
+    for i in range(text.count_chars()):
+        char = chr(pdf_api.FPDFText_GetUnicode(text, i))
+        if char.isspace():
+            continue
+        x, y, edge, _ = text.get_charbox(i)
+        if x >= 82 or not 62 < y <= top:
+            continue
+        if not "0" <= char <= "9" or edge > 82 or pdf_api.FPDFText_IsGenerated(text, i) != 0:
+            return False
+        if baseline is None or baseline - y > 5:
+            rows.append(char)
+            baseline = y
+        elif abs(baseline - y) <= 1 and x >= right:
+            rows[-1] += char
+        else:
+            return False
+        right = edge
+    return rows == expected
+
+
 def verify(data, job, kind, pages, total, bounds):
     reader = PdfReader(io.BytesIO(data))
     if len(reader.pages) != len(pages):
@@ -132,22 +181,26 @@ def verify(data, job, kind, pages, total, bounds):
                 if abs(page.get_width() - 595) > 2 or abs(page.get_height() - 842) > 2:
                     raise Review("核对稿纸张尺寸异常")
                 start = page.get_height() - top * 0.75
-                numbers = text.get_text_bounded(right=82, top=start + 2, bottom=62).split()
-                if numbers != [str(n) for n in range(item["from"], item["to"] + 1)]:
+                numbers = [str(n) for n in range(item["from"], item["to"] + 1)]
+                if not matches_numbers(text, start + 2, numbers):
                     raise Review("核对稿原文行号不符，请核对原始分页")
                 if not matches_body(text, reader.pages[i], start + 2, compact(item["text"])):
                     raise Review("核对稿正文与选取行不一致，请核对原件或字体")
                 heading = compact(text.get_text_bounded(bottom=start))
-                if job.policy.get("collation") == SOFTWARE_COLLATION:
+                if job.policy.get("collation") in FILING_COLLATIONS:
                     folio = compact(text.get_text_bounded(left=470, bottom=780))
                     if folio != f"第{i + 1}页":
                         raise Review("核对稿右上角连续页码不符")
                 footer = compact(text.get_text_bounded(top=62))
-                expected = (
-                    f"演练材料输入v{job.version}原页{item['page']}/{total}选取{i + 1}/{len(pages)}"
-                )
+                label = "内部核对"
+                sequence = f"原页{item['page']}/{total}"
+                if "nonempty" in item:
+                    label = "内部试排"
+                    nonempty = sum(bool(line.strip()) for line in item["text"].split("\n"))
+                    sequence = f"试排页{item['page']}/{total}非空{nonempty}行"
+                expected = f"演练材料输入v{job.version}{sequence}选取{i + 1}/{len(pages)}"
                 if (
-                    f"内部核对·{kind}原文第{item['from']}至{item['to']}行" not in heading
+                    f"{label}·{kind}原文第{item['from']}至{item['to']}行" not in heading
                     or any(compact(job.fields[k]) not in heading for k in ("title", "version"))
                     or expected != footer
                 ):
@@ -169,13 +222,45 @@ def render(tab, job, kind, pages, total):
         return main.getBoundingClientRect().top-s.getBoundingClientRect().top;
     })""")
     if len(bounds) != len(pages) or not all(bounds):
+        if pages and "nonempty" in pages[0]:
+            raise SkipReflow("试排版面容纳不下全部原行，请按原稿核实。")
         raise Review("核对稿无法按原有行数排版，请人工核实长行与原始分页")
-    data = tab.pdf(prefer_css_page_size=True, print_background=True)
+    data = print_pdf(tab)
     verify(data, job, kind, pages, total, bounds)
     return data
 
 
-def print_copies(job, archive, selections):
+def page_ranges(pages):
+    ranges = []
+    for page in pages:
+        n = page["page"]
+        if ranges and ranges[-1][1] + 1 == n:
+            ranges[-1][1] = n
+        else:
+            ranges.append([n, n])
+    return ranges
+
+
+def print_trial(tab, job, archive, kind, trial):
+    try:
+        count, pages = trial.propose()
+        data = render(tab, job, kind, pages, count)
+    except SkipReflow as exc:
+        return {"reason": str(exc)}
+    name = kind + "/非空行试排.pdf"
+    archive.writestr(name, data)
+    return {
+        "name": name,
+        "digest": sha(data),
+        "total": count,
+        "selected": len(pages),
+        "ranges": page_ranges(pages),
+        "nonempty": trial.nonempty,
+        "pages": page_index(pages),
+    }
+
+
+def print_copies(job, archive, selections, *, trials=None):
     documents = []
     try:
         with browser() as engine:
@@ -186,13 +271,6 @@ def print_copies(job, archive, selections):
                 data = render(tab, job, kind, pages, total)
                 name = kind + "/核对稿.pdf"
                 archive.writestr(name, data)
-                ranges = []
-                for page in pages:
-                    n = page["page"]
-                    if ranges and ranges[-1][1] + 1 == n:
-                        ranges[-1][1] = n
-                    else:
-                        ranges.append([n, n])
                 # Preserve physical lines. Flag blank lines separately and never
                 # presume a short final page is exempt from the ordinary rule.
                 attention = []
@@ -212,11 +290,13 @@ def print_copies(job, archive, selections):
                         "perPage": size,
                         "total": total,
                         "selected": len(pages),
-                        "ranges": ranges,
+                        "ranges": page_ranges(pages),
                         "digest": sha(data),
                         **({"attention": attention} if "reference" in job.policy else {}),
                     }
                 )
+                if attention and trials and kind in trials:
+                    documents[-1]["reflow"] = print_trial(tab, job, archive, kind, trials[kind])
     except BrowserError as exc:
         raise Transient("登记核对稿排版暂不可用") from exc
     return {"profile": job.policy["collation"], "documents": documents}

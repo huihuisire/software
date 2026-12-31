@@ -184,6 +184,26 @@ def inspect_registration(portal, case, detail):
                 cursor = page["to"] + 1
                 words.append([fields["title"], fields["version"], f"第 {n} 页"])
             assert cursor == len(raw) + 1
+            trial = doc["reflow"]
+            if kind == "程序":
+                assert trial["total"] == trial["selected"] == 1
+                assert trial["pages"] == [
+                    {
+                        "page": 1,
+                        "from": 1,
+                        "to": 57,
+                        "nonempty": 50,
+                        "digest": sha("\n".join(raw).encode()),
+                    }
+                ]
+                data = archive.read(trial["name"])
+                assert sha(data) == trial["digest"]
+                with checked_pdf(
+                    data, [["内部试排", "非空 50 行", "原文第 1 至 57 行", "main()"]], "试排"
+                ) as pdf:
+                    assert len(pdf) == 1
+            else:
+                assert "不足 30 行" in trial["reason"]
             with checked_pdf(archive.read(doc["name"]), words, kind) as pdf:
                 for n in range(len(pdf)):
                     with closing(pdf[n]) as page, closing(page.get_textpage()) as content:
