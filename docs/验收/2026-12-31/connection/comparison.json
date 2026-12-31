@@ -1,0 +1,64 @@
+{
+  "scope": "旧快照的两组对照均在独立临时库运行。唯一配置差别为第二组临时指定服务端连接保留 10 秒。两组都记录服务端关闭空闲连接和客户端读取响应头时刻，观测本身和其他并行任务均会影响时序。单次结果不作为容量结论。",
+  "source": "76751d5d9813578c",
+  "commit": "c3ef432040bbf77d9a06f934af670d81b3a71953",
+  "clientKeepaliveSeconds": 5,
+  "groups": [
+    {
+      "duration": 600.002,
+      "concurrency": 20,
+      "requests": 12000,
+      "errors": 1,
+      "errorRate": 8.333333333333333e-05,
+      "p50ms": 48.27,
+      "p95ms": 163.21,
+      "p99ms": 299.53,
+      "maxMs": 583.97,
+      "failures": [
+        {
+          "round": 399,
+          "type": "ReadError"
+        }
+      ],
+      "events": [
+        {
+          "idleMs": 4983.99,
+          "uses": 26,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 4.71,
+          "closeDeltaMs": -1.55
+        }
+      ],
+      "serverIdleClosures": 908,
+      "serverKeepaliveSeconds": 5
+    },
+    {
+      "duration": 600.002,
+      "concurrency": 20,
+      "requests": 12000,
+      "errors": 0,
+      "errorRate": 0.0,
+      "p50ms": 51.05,
+      "p95ms": 160.6,
+      "p99ms": 290.92,
+      "maxMs": 1085.72,
+      "failures": [],
+      "events": [],
+      "serverIdleClosures": 0,
+      "serverKeepaliveSeconds": 10
+    }
+  ]
+}

@@ -1,0 +1,678 @@
+{
+  "scope": "macOS 回环健康查询，刻意集中在 5 秒空闲边界的独立诊断，不代表实际流量。27 个独立客户端，每组 8 轮，每轮各发两次。每轮第二次请求对准第一次收到响应头后 5 秒附近。偶数轮晚 35 毫秒读完首次响应。下列偏移是计划时刻，实际调度会有误差。",
+  "clientKeepaliveSeconds": 5,
+  "path": "/api/health",
+  "offsetsMs": [
+    -10,
+    -6,
+    -4,
+    -3,
+    -2,
+    -1.75,
+    -1.5,
+    -1.25,
+    -1,
+    -0.75,
+    -0.5,
+    -0.25,
+    0,
+    0.25,
+    0.5,
+    0.75,
+    1,
+    1.25,
+    1.5,
+    1.75,
+    2,
+    2.25,
+    3,
+    4,
+    5,
+    8,
+    10
+  ],
+  "meaning": "按临时连接对应服务端空闲关闭和客户端读响应头两个时刻。closeDeltaMs 为前者减后者，记录时间可受调度影响。idleMs 从客户端上次将连接放回池中起算。未保存端口、请求体或凭据。",
+  "previous": "c3ef432040bbf77d9a06f934af670d81b3a71953",
+  "fixed": "baca78188821442452f0d7905c8ed938496eccd8",
+  "groups": [
+    {
+      "source": "76751d5d9813578c",
+      "method": "原配置",
+      "serverKeepaliveSeconds": 5,
+      "requests": 432,
+      "errors": 24,
+      "cycles": [
+        {
+          "delayConsumeMs": 0,
+          "failedOffsets": [
+            -1.25,
+            -1,
+            -0.25
+          ]
+        },
+        {
+          "delayConsumeMs": 35,
+          "failedOffsets": [
+            0
+          ]
+        },
+        {
+          "delayConsumeMs": 0,
+          "failedOffsets": [
+            -3,
+            -1.5,
+            -1
+          ]
+        },
+        {
+          "delayConsumeMs": 35,
+          "failedOffsets": [
+            -1,
+            -0.5,
+            -0.25
+          ]
+        },
+        {
+          "delayConsumeMs": 0,
+          "failedOffsets": [
+            -1.5,
+            -1
+          ]
+        },
+        {
+          "delayConsumeMs": 35,
+          "failedOffsets": [
+            -1,
+            -0.75,
+            -0.5,
+            -0.25,
+            0.5
+          ]
+        },
+        {
+          "delayConsumeMs": 0,
+          "failedOffsets": [
+            -0.75,
+            -0.5
+          ]
+        },
+        {
+          "delayConsumeMs": 35,
+          "failedOffsets": [
+            -0.5,
+            -0.25,
+            0,
+            0.5,
+            1
+          ]
+        }
+      ],
+      "events": [
+        {
+          "idleMs": 4999.94,
+          "uses": 2,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 0.51,
+          "closeDeltaMs": -0.101
+        },
+        {
+          "idleMs": 5000.7,
+          "uses": 2,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 1.05,
+          "closeDeltaMs": -0.755
+        },
+        {
+          "idleMs": 5000.32,
+          "uses": 2,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 0.97,
+          "closeDeltaMs": -0.617
+        },
+        {
+          "idleMs": 4964.96,
+          "uses": 3,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 0.57,
+          "closeDeltaMs": -0.343
+        },
+        {
+          "idleMs": 5001.47,
+          "uses": 4,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 0.91,
+          "closeDeltaMs": -1.857
+        },
+        {
+          "idleMs": 5000.01,
+          "uses": 6,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 0.5,
+          "closeDeltaMs": -0.306
+        },
+        {
+          "idleMs": 5007.42,
+          "uses": 6,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 10.27,
+          "closeDeltaMs": -3.421
+        },
+        {
+          "idleMs": 4961.27,
+          "uses": 2,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 0.14,
+          "closeDeltaMs": -0.212
+        },
+        {
+          "idleMs": 4962.78,
+          "uses": 3,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 0.12,
+          "closeDeltaMs": -0.024
+        },
+        {
+          "idleMs": 4939.2,
+          "uses": 3,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 0.95,
+          "closeDeltaMs": -1.124
+        },
+        {
+          "idleMs": 4999.66,
+          "uses": 2,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 0.75,
+          "closeDeltaMs": -0.484
+        },
+        {
+          "idleMs": 4999.27,
+          "uses": 4,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 1.12,
+          "closeDeltaMs": 0.082
+        },
+        {
+          "idleMs": 4964.92,
+          "uses": 3,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 0.11,
+          "closeDeltaMs": -0.345
+        },
+        {
+          "idleMs": 4965.08,
+          "uses": 3,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 0.1,
+          "closeDeltaMs": -0.259
+        },
+        {
+          "idleMs": 4965.1,
+          "uses": 2,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 1.15,
+          "closeDeltaMs": 0.102
+        },
+        {
+          "idleMs": 4965.07,
+          "uses": 3,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 0.74,
+          "closeDeltaMs": -0.115
+        },
+        {
+          "idleMs": 4966.04,
+          "uses": 3,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 0.95,
+          "closeDeltaMs": -0.837
+        },
+        {
+          "idleMs": 5000.24,
+          "uses": 2,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 1.62,
+          "closeDeltaMs": -1.096
+        },
+        {
+          "idleMs": 5001.27,
+          "uses": 2,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 1.16,
+          "closeDeltaMs": -1.552
+        },
+        {
+          "idleMs": 4966.09,
+          "uses": 3,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 0.95,
+          "closeDeltaMs": -0.701
+        },
+        {
+          "idleMs": 4966.47,
+          "uses": 3,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 1.23,
+          "closeDeltaMs": -1.086
+        },
+        {
+          "idleMs": 4965.95,
+          "uses": 3,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 1.49,
+          "closeDeltaMs": -0.613
+        },
+        {
+          "idleMs": 4966.24,
+          "uses": 2,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 1.35,
+          "closeDeltaMs": -0.866
+        },
+        {
+          "idleMs": 4967.91,
+          "uses": 3,
+          "exceptionChain": [
+            [
+              "ReadError",
+              null
+            ],
+            [
+              "BrokenResourceError",
+              null
+            ],
+            [
+              "ConnectionResetError",
+              54
+            ]
+          ],
+          "responseMs": 1.35,
+          "closeDeltaMs": -2.211
+        }
+      ]
+    },
+    {
+      "source": "76751d5d9813578c",
+      "method": "旧版临时指定 10 秒",
+      "serverKeepaliveSeconds": 10,
+      "requests": 432,
+      "errors": 0,
+      "cycles": [
+        {
+          "delayConsumeMs": 0,
+          "failedOffsets": []
+        },
+        {
+          "delayConsumeMs": 35,
+          "failedOffsets": []
+        },
+        {
+          "delayConsumeMs": 0,
+          "failedOffsets": []
+        },
+        {
+          "delayConsumeMs": 35,
+          "failedOffsets": []
+        },
+        {
+          "delayConsumeMs": 0,
+          "failedOffsets": []
+        },
+        {
+          "delayConsumeMs": 35,
+          "failedOffsets": []
+        },
+        {
+          "delayConsumeMs": 0,
+          "failedOffsets": []
+        },
+        {
+          "delayConsumeMs": 35,
+          "failedOffsets": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "source": "6a673974b10460dd",
+      "method": "修复后启动配置",
+      "serverKeepaliveSeconds": 10,
+      "requests": 432,
+      "errors": 0,
+      "cycles": [
+        {
+          "delayConsumeMs": 0,
+          "failedOffsets": []
+        },
+        {
+          "delayConsumeMs": 35,
+          "failedOffsets": []
+        },
+        {
+          "delayConsumeMs": 0,
+          "failedOffsets": []
+        },
+        {
+          "delayConsumeMs": 35,
+          "failedOffsets": []
+        },
+        {
+          "delayConsumeMs": 0,
+          "failedOffsets": []
+        },
+        {
+          "delayConsumeMs": 35,
+          "failedOffsets": []
+        },
+        {
+          "delayConsumeMs": 0,
+          "failedOffsets": []
+        },
+        {
+          "delayConsumeMs": 35,
+          "failedOffsets": []
+        }
+      ],
+      "events": []
+    }
+  ]
+}

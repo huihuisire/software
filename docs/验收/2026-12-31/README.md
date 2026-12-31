@@ -36,4 +36,4 @@
 | 运维与负载 | [备份与恢复](rehearsal/recovery.json) · [跨版本回退](upgrade.json) · [解压运行](package.json) · [并行作业期间](load-parallel.json) · [单独复测](load.json) · [两组额外观察](load-probes.json) |
 | 验收范围 | [本机阶段与摘要](quality.json) · [数据库用例统计](tests.json) · [Linux 隔离复验](linux.json) · [计划进度和缺测投入](progress.json) · [看板](board/overview.jpg) · [看板交互](board/report.json) |
 
-本机程序源码标识为 `76751d5d9813578c`。表中保留部分代表画面和脱敏统计，按[手册](../../03-工程架构与运行手册.md)可重新生成完整输出。每次运行会生成新编号与时间。Linux 与本机独立建库、生成数据并统计，具体提交和运行条件见各自记录。
+本批文档样本的程序标识为 `76751d5d9813578c`。同日另做了[空闲连接修复与全量复验](connection/README.md)，标识为 `6a673974b10460dd`。表中保留部分代表画面和脱敏统计，按[手册](../../03-工程架构与运行手册.md)可重新生成完整输出。每次运行会生成新编号与时间。Linux 与本机独立建库、生成数据并统计，具体提交和运行条件见各自记录。
