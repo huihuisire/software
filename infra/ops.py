@@ -203,7 +203,10 @@ EXTENSIONS = {
 
 def distributable(name):
     path = PurePosixPath(name)
-    if name in ROOT_FILES:
+    if name in ROOT_FILES or name in {
+        "infra/android_sample/AndroidManifest.xml",
+        "infra/android_sample/MainActivity.java",
+    }:
         return True
     return (
         len(path.parts) > 1
