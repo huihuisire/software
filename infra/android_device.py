@@ -23,7 +23,12 @@ SOURCE = ROOT / "infra/android_sample"
 ICON = SOURCE / "res/drawable-nodpi/qingzhu.png"
 PACKAGE = "cn.example.qingzhu"
 VERSION = "V1.0"
-PATHS = (("项目概览", "春季展览"), ("我的任务", "整理参展清单"), ("团队统计", "林荫组"))
+PATHS = (
+    ("项目概览", "春季展览"),
+    ("我的任务", "整理参展清单"),
+    ("团队统计", "林荫组"),
+    ("近期日程", "布展协调会"),
+)
 RESOLUTION = (1080, 2160)
 
 
@@ -344,7 +349,7 @@ class NativeSample:
                 require(image.size == RESOLUTION, "采集画幅不符")
                 image.verify()
             images.append(data)
-        require(len(set(map(sha, images))) == 3, "输出截图重复")
+        require(len(set(map(sha, images))) == len(PATHS), "输出截图重复")
         return images
 
 

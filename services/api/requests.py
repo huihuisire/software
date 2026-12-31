@@ -20,6 +20,7 @@ from services.catalog import (
     validate_fields,
 )
 from services.db import now, pack, sha, uid
+from services.references import snapshot as reference_snapshot
 from services.security import Body, check, protect, protect_json, require, reveal
 
 router = APIRouter()
@@ -165,6 +166,9 @@ def snapshot(t, req):
     version = req["version"] + 1
     if version == 1:
         policy = json.loads(req["policy"])
+        reference = reference_snapshot(svc, policy["markets"])
+        if reference:
+            policy["reference"] = reference
         if svc in REGISTRATION:
             category = fields.get("category", "软件")
             rule = t.one(
@@ -184,12 +188,15 @@ def snapshot(t, req):
             if svc == "software":
                 policy["collation"] = SOFTWARE_COLLATION
         if svc == "app":
-            for channel in policy["markets"]:
+            from services.production.market import submission_rules
+
+            rules = submission_rules(fields, manifest, policy["markets"], MARKETS)
+            for channel, rule in rules.items():
                 t.insert(
                     "markets",
                     request_id=rid,
                     channel=channel,
-                    rule=pack(MARKETS[channel]),
+                    rule=pack(rule),
                     state="queued",
                 )
         policy["due"] = now() + 7 * DAY

@@ -321,12 +321,14 @@ function Upload({
   slot,
   name,
   description,
+  error,
   disabled,
   onUpload,
 }: {
   slot: Slot;
   name?: string;
   description?: string;
+  error?: string;
   disabled: boolean;
   onUpload: (file: File) => Promise<void>;
 }) {
@@ -350,6 +352,8 @@ function Upload({
       <div className="file-area">
         <input
           id={"file-" + slot.key}
+          aria-invalid={!!error}
+          aria-describedby={error ? "issue-" + slot.key : undefined}
           type="file"
           disabled={disabled || op.busy}
           accept={slot.types.map((x) => "." + x).join(",")}
@@ -363,6 +367,11 @@ function Upload({
         <span>{op.busy ? "正在上传并检查…" : name || "选择文件"}</span>
         {name && <small>重新选择</small>}
       </div>
+      {error && (
+        <div id={"issue-" + slot.key}>
+          <Feedback error={error} />
+        </div>
+      )}
       <Feedback {...op} retry={retry ? () => send(retry) : undefined} />
     </div>
   );
@@ -390,6 +399,7 @@ function Form({
   const [saveError, saveFail] = useState("");
   const [conflicted, conflict] = useState(false);
   const [sending, sendStatus] = useState(0);
+  const [fileIssue, markFile] = useState<{ slot: string; message: string }>();
   const [confirm, setConfirm] = useState(false);
   const [discard, setDiscard] = useState<{
     key: string;
@@ -406,12 +416,29 @@ function Form({
   const editing = useRef(last.current);
   const timer = useRef<number | undefined>(undefined);
   const nextFocus = useRef("");
-  const fields = s.fields.filter((i) => applicable(i, v));
+  const mi = service === "app" && draft.markets.includes("小米演练");
+  const description = Array.from(String(v.description || "").trim()).length;
+  const fields = s.fields
+    .filter((i) => applicable(i, v))
+    .map((i) =>
+      i.key === "brief" && mi && description > 34
+        ? { ...i, optional: false }
+        : i,
+    );
   const operations = operationList(s, v);
   const slots = operations.length
     ? operations.map((op) => op.slot)
-    : s.uploads.filter((i) => applicable(i, v));
+    : s.uploads
+        .filter((i) => applicable(i, v))
+        .map((i) =>
+          service === "app" && i.key === "screen4"
+            ? { ...i, optional: !mi, label: i.label + (mi ? "" : "（可选）") }
+            : i,
+        );
   const remaining = operations.filter((op) => !files[op.slot.key]);
+  const screenshots = slots.filter(
+    (i) => i.key.startsWith("screen") && files[i.key],
+  ).length;
   const locked = action.busy || sending > 0 || conflicted;
   function checkConflict(e: unknown) {
     if (
@@ -529,6 +556,7 @@ function Form({
       setDiscard(undefined);
       setFiles(nextFiles);
       set(values);
+      if (key === "description" && mi) delete nextErrors.brief;
       errors(nextErrors);
       action.setError("");
     };
@@ -569,28 +597,43 @@ function Form({
         v.role !== "项目管理员"
       )
         bad.role = "请填写项目管理员，或选择上传截图。";
+      if (mi) {
+        const units = Array.from(String(v.title || "")).reduce(
+          (total, ch) => total + (ch.codePointAt(0)! <= 127 ? 1 : 2),
+          0,
+        );
+        if (units > 30)
+          bad.title =
+            "小米应用名称最多 30 个英文字符，汉字按 2 个计算。请核对登记名称。";
+        if (description < 20)
+          bad.description = "请根据实际功能填写至少 20 个字符。";
+        if (description > 34 && !String(v.brief || "").trim())
+          bad.brief = "应用介绍超过 34 个字符，请另填一句话简介。";
+      }
     }
     errors(bad);
     if (Object.keys(bad).length) {
       document.getElementById("field-" + Object.keys(bad)[0])?.focus();
       return;
     }
-    action.run(async () => {
-      if (to > step && step === 1) {
-        const missing = slots.find((i) => !i.optional && !files[i.key]);
-        if (missing) {
-          document.getElementById("file-" + missing.key)?.focus();
-          throw new ApiError(422, "请上传" + missing.label);
-        }
-        if (
-          service === "manual" &&
-          slots.length &&
-          !slots.some((i) => files[i.key])
-        ) {
-          document.getElementById("file-" + slots[0].key)?.focus();
-          throw new ApiError(422, "请至少上传一张截图。");
-        }
+    if (to > step && step === 1) {
+      const missing = slots.find((i) => !i.optional && !files[i.key]);
+      function invalidFile(slot: string, message: string) {
+        markFile({ slot, message });
+        document.getElementById("file-" + slot)?.focus();
       }
+      if (missing) return invalidFile(missing.key, "请上传" + missing.label);
+      if (service === "app" && files.screen5 && !files.screen4)
+        return invalidFile("screen4", "截图需要连续编号，请先上传竖屏截图 4。");
+      if (
+        service === "manual" &&
+        slots.length &&
+        !slots.some((i) => files[i.key])
+      )
+        return invalidFile(slots[0].key, "请至少上传一张截图。");
+    }
+    markFile(undefined);
+    action.run(async () => {
       const returning = step === 2 && to < step && v.consent;
       const nextValues = returning ? { ...v, consent: false } : v;
       await persist(nextValues);
@@ -697,6 +740,17 @@ function Form({
                     </span>
                   </div>
                 )}
+                {service === "app" && (
+                  <div role="status" className="note upload-count">
+                    <strong>已上传 {screenshots} 张截图</strong>
+                    <span>
+                      {mi
+                        ? "请按展示顺序上传 4 至 5 张不同的竖图。"
+                        : "请按展示顺序上传 3 至 5 张不同的竖图。"}
+                      请使用同一版本的真实画面，宽度至少 320 像素。
+                    </span>
+                  </div>
+                )}
                 {service === "software" && (
                   <p className="note">
                     演练程序和文档需能核对名称、版本，文档及权属材料还需能核对权利人。请保留原件，无法识别时转人工。
@@ -707,23 +761,42 @@ function Form({
                     {v.category === "美术"
                       ? "按「01-作者署名.png」标注图集顺序与署名，多张原图合为 ZIP。"
                       : "原作需能核对名称、版本和作者，章节或场次按顺序编号。"}{" "}
-                    权属与协议文件无法核实时转人工。
+                    {v.creation !== "独创" && (
+                      <>
+                        授权原件需能核对作品名称、作者署名、权利人。
+                        {v.creation === "改编" && "改编还需标明原作来源。"}
+                      </>
+                    )}
+                    请保持原件完整，无法核实时转人工。
                   </p>
                 )}
                 {service === "acceptance" && (
-                  <div className="row">
-                    <a className="link" download href="/examples/contract.txt">
-                      下载合同条款示例
-                    </a>
-                    <a className="link" download href="/examples/facts.json">
-                      下载证据清单示例
-                    </a>
-                  </div>
+                  <>
+                    <p className="note">
+                      请按示例提供合同条款与证据。测试记录需列明环境、输入、预期和实际结果。涉及变更，请在证据的
+                      against 字段写明变更后的条款编号与正文。
+                    </p>
+                    <div className="row">
+                      <a
+                        className="link"
+                        download
+                        href="/examples/contract.txt"
+                      >
+                        下载合同条款示例
+                      </a>
+                      <a className="link" download href="/examples/facts.json">
+                        下载证据清单示例
+                      </a>
+                    </div>
+                  </>
                 )}
                 {slots.map((i, index) => (
                   <Upload
                     key={i.key}
                     slot={i}
+                    error={
+                      fileIssue?.slot === i.key ? fileIssue.message : undefined
+                    }
                     description={
                       operations[index]?.title || operations[index]?.action
                     }
@@ -743,6 +816,7 @@ function Form({
                         if (uploaded.revision !== undefined)
                           revision.current = uploaded.revision;
                         setFiles((old) => ({ ...old, [i.key]: file.name }));
+                        markFile(undefined);
                         action.setError("");
                       } catch (e) {
                         checkConflict(e);

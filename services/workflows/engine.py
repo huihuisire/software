@@ -14,6 +14,7 @@ from services.api.trade import eligible, issuing, stage
 from services.catalog import REGISTRATION, manual_cost_steps
 from services.db import now, pack, uid
 from services.production.types import Job, Missing, Review, Transient
+from services.references import check_input, stamp
 from services.security import protect_json, reveal
 
 
@@ -42,10 +43,12 @@ def schedule(t, req, channel="", *, retry=False):
         "model": policy.get("model", "disabled"),
         "tool": policy.get("collation", "local-1"),
     }
+    if "reference" in policy:
+        versions["reference"] = policy["reference"]["version"]
     if channel:
         rule = t.scalar("SELECT rule FROM markets WHERE request_id=? AND channel=?", rid, channel)
         versions["rule"] = json.loads(rule)["version"]
-        versions["tool"] = "app-pack-1"
+        versions["tool"] = "app-pack-2" if "reference" in policy else "app-pack-1"
         t.execute(
             """UPDATE results SET status='superseded'
                WHERE request_id=? AND channel=? AND status='candidate'""",
@@ -310,6 +313,7 @@ def load(db, run):
         if policy.get("rule", {}).get("valid_until", now() + 10000) <= now():
             raise Review("在途单规则已到期")
         manifest = json.loads(item["manifest"])
+        check_input(item, fields, manifest, policy)
         files = {k: storage.get(t, rid, v["id"], "original") for k, v in manifest.items()}
         rule = t.scalar("SELECT rule FROM markets WHERE request_id=? AND channel=?", rid, run["channel"])
         return Job(
@@ -339,7 +343,11 @@ def build(job):
         from services.production.pilot import produce
     else:
         raise Review("未配置该生产流程")
-    return produce(job)
+    reference = stamp(job.service, job.policy)
+    product = produce(job)
+    if reference:
+        product.evidence["reference"] = reference
+    return product
 
 
 def current(t, run):

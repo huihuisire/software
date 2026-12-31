@@ -130,6 +130,17 @@ def print_copies(job, archive, selections):
                         ranges[-1][1] = n
                     else:
                         ranges.append([n, n])
+                # Preserve physical lines. Flag blank lines separately and never
+                # presume a short final page is exempt from the ordinary rule.
+                attention = []
+                if "reference" in job.policy:
+                    for p in pages:
+                        rows = p["text"].split("\n")
+                        nonempty = sum(bool(line.strip()) for line in rows)
+                        if nonempty < size:
+                            attention.append(
+                                {"page": p["page"], "lines": len(rows), "nonempty": nonempty}
+                            )
                 documents.append(
                     {
                         "name": name,
@@ -140,6 +151,7 @@ def print_copies(job, archive, selections):
                         "selected": len(pages),
                         "ranges": ranges,
                         "digest": sha(data),
+                        **({"attention": attention} if "reference" in job.policy else {}),
                     }
                 )
     except BrowserError as exc:

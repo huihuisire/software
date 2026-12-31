@@ -824,3 +824,90 @@ button.queue-row:hover {
     padding-left: 6px;
   }
 }
+
+.section > summary svg {
+  transition: transform var(--step) var(--ease);
+}
+.section[open] .document-sources {
+  animation: sources-in var(--step) var(--ease);
+}
+@keyframes sources-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+.document-sources {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.reference-date,
+.reference-tip,
+.document-sources li > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.reference-date {
+  border-radius: var(--control);
+  color: var(--primary);
+  background: var(--soft);
+  padding: 10px 12px;
+  flex-wrap: wrap;
+}
+.reference-date code {
+  margin-left: auto;
+  font-size: 0.8rem;
+}
+.document-sources ul {
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+.document-sources li {
+  margin: 0 0 18px 3px;
+  padding-inline-start: 15px;
+  border-inline-start: 2px solid var(--line);
+}
+.document-sources li > div {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8025rem;
+}
+.document-sources li span {
+  color: var(--primary);
+  font-weight: 600;
+}
+.document-sources .case-source span {
+  color: var(--jade);
+}
+.document-sources a {
+  display: inline-block;
+  color: var(--ink);
+  padding: 6px 0;
+  font-weight: 600;
+  transition: color var(--press) var(--ease);
+}
+.document-sources a svg {
+  vertical-align: middle;
+  color: var(--primary);
+  margin-left: 4px;
+}
+.document-sources a:is(:focus-visible, :hover) {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.reference-tip {
+  font-size: 0.84rem;
+  color: var(--muted);
+  align-items: flex-start;
+}
+.reference-tip svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.collation .line-attention {
+  color: var(--amber);
+  margin-top: 4px;
+}

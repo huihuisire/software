@@ -15,6 +15,7 @@ import {
 } from "../../packages/ui/api";
 import { Feedback, Loading, Modal } from "../../packages/ui/common";
 import { Approve, Empty, Flag, Reload, status, type Update } from "./controls";
+import { DocumentSources, type Reference } from "./DocumentSources";
 import { CasePanel } from "./CasePanel";
 import { MarketComparison, MarketReview } from "./MarketReview";
 import { EvidenceLinks } from "./Business";
@@ -46,6 +47,8 @@ interface Proof {
     height: number;
     icon: number;
     count: number;
+    maxImageBytes?: number;
+    maxIconBytes?: number;
     version: string;
   };
   comparison?: { verified: boolean; basis: string };
@@ -59,6 +62,7 @@ interface Proof {
       total: number;
       selected: number;
       ranges: [number, number][];
+      attention?: { page: number; lines: number; nonempty: number }[];
     }[];
   };
   steps?: {
@@ -155,6 +159,7 @@ export interface CaseRow extends Row {
     created: number;
   }[];
   policy?: {
+    reference?: Reference;
     rule?: {
       agency: string;
       version: string;
@@ -438,6 +443,11 @@ function Drawer({
                   </div>
                 </div>
               ))}
+            </Entries>
+          )}
+          {review && item.policy?.reference && (
+            <Entries title="文档依据与公开案例">
+              <DocumentSources reference={item.policy.reference} />
             </Entries>
           )}
           {review && item.policy?.rule && <CasePanel item={item} done={done} />}

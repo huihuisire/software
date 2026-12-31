@@ -11,6 +11,7 @@ from services.api.requests import attachment, open_task
 from services.api.trade import stage, stop
 from services.catalog import REGISTRATION
 from services.db import now, pack, sha, uid
+from services.references import require_proof
 from services.security import Reason, check, require, reveal
 from services.workflows.engine import schedule
 
@@ -370,6 +371,8 @@ def publish(t, req, actor, reason, expected=None):
     policy = json.loads(
         t.scalar("SELECT policy FROM inputs WHERE request_id=? AND version=?", rid, req["version"])
     )
+    if svc != "app":
+        require_proof(t, req, candidates=None if svc in REGISTRATION else rows)
     if svc in REGISTRATION:
         from services.api.registration import verify_release
 

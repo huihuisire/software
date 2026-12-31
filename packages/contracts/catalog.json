@@ -39,6 +39,22 @@
         "key": "source",
         "label": "资料方式",
         "choices": ["自有测试站", "上传截图"]
+      },
+      {
+        "key": "preparation",
+        "label": "使用环境与准备工作",
+        "max": 100,
+        "optional": true,
+        "when": { "source": "上传截图" },
+        "placeholder": "例如 使用桌面浏览器，以项目管理员身份进入工作台"
+      },
+      {
+        "key": "recovery",
+        "label": "异常处理与求助方式",
+        "max": 100,
+        "optional": true,
+        "when": { "source": "上传截图" },
+        "placeholder": "例如 保存失败时先查询记录，再联系项目管理员"
       }
     ],
     "uploads": [],
@@ -423,10 +439,17 @@
       },
       {
         "key": "description",
-        "label": "应用简介",
+        "label": "应用介绍",
         "type": "textarea",
-        "placeholder": "按实际功能填写",
+        "placeholder": "按实际功能填写，小米手机应用至少 20 个字符",
         "max": 300
+      },
+      {
+        "key": "brief",
+        "label": "一句话简介",
+        "placeholder": "介绍超过 34 个字符时，小米需另填",
+        "optional": true,
+        "max": 34
       },
       {
         "key": "changes",
@@ -481,6 +504,18 @@
         "label": "竖屏截图 3",
         "types": ["png", "jpg", "jpeg"],
         "optional": false
+      },
+      {
+        "key": "screen4",
+        "label": "竖屏截图 4",
+        "types": ["png", "jpg", "jpeg"],
+        "optional": true
+      },
+      {
+        "key": "screen5",
+        "label": "竖屏截图 5（可选）",
+        "types": ["png", "jpg", "jpeg"],
+        "optional": true
       },
       {
         "key": "manifest",

@@ -13,6 +13,7 @@ from docx.oxml.ns import qn
 from services.catalog import SOFTWARE_COLLATION
 from services.db import pack, sha
 from services.production.types import Job, Missing, Output, Product, Review
+from services.references import stamp
 from services.security import sensitive
 from services.storage import IMAGE, extension, members
 
@@ -72,7 +73,7 @@ def paginate(lines, per_page):
     return [*first, *last]
 
 
-def match(text, fields, required=()):
+def match(text, fields, required=(), *, agreement=False):
     names = {
         "名称": "title",
         "软件全称": "title",
@@ -82,10 +83,17 @@ def match(text, fields, required=()):
         "作者": "author",
         "署名": "author",
     }
+    if agreement:
+        names.update(
+            作品名称="title",
+            作者署名="author",
+            原作来源="origin",
+            创作方式="creation",
+            授权范围="authorization",
+        )
     found = set()
-    for pair in re.finditer(
-        r"(?m)^[^\S\r\n]*(名称|软件全称|标题|版本|权利人|作者|署名)[^\S\r\n]*[:：]([^\r\n]*)", text
-    ):
+    labels = "|".join(names)
+    for pair in re.finditer(rf"(?m)^[^\S\r\n]*({labels})[^\S\r\n]*[:：]([^\r\n]*)", text):
         label, value = pair.groups()
         key = names[label]
         found.add(key)
@@ -102,13 +110,20 @@ def check_rights(job):
     fields = job.fields
     if fields["ai"] != "未使用" or fields["truthful"] != "可以":
         raise Review("需人工核实实际开发、AI 参与和签署条件")
-    if fields.get("origin", "ok").strip() == "":
+    if fields.get("creation") == "改编" and not fields.get("origin", "").strip():
         raise Review("缺少改编原作来源")
     if fields.get("creation", "独创") != "独创" and not job.files.get("agreement"):
         raise Missing("agreement")
-    for key in ("agreement", "rights", "draft"):
+    # These labels only identify a text original for collation. A human still checks
+    # the legal scope, author signatures and authenticity before a receipt is recorded.
+    required = {"rights": ("owner",), "draft": (), "agreement": ("title", "owner", "author")}
+    if fields.get("creation") == "改编":
+        required["agreement"] += ("origin",)
+    for key in required:
         if key in job.files and extension(job.names[key]) == "txt":
-            match(job.files[key].decode("utf-8-sig"), fields, ("owner",) if key == "rights" else ())
+            match(
+                job.files[key].decode("utf-8-sig"), fields, required[key], agreement=key == "agreement"
+            )
         elif key in job.files and key in ("rights", "agreement"):
             raise Review("非文本权属文件，请人工核对原件与授权")
 
@@ -226,6 +241,55 @@ def works(job, archive):
     return {"category": typ, "inventory": inventory}
 
 
+def checklist(job, index):
+    reference = job.policy["reference"]
+    checks = [
+        "按实际办理机构当日指南确认适用表格、签署人和代理权限。",
+        "核实申请主体、权利人、身份证明原件与本次授权范围，区分代领和本人领取。",
+        "按原件核对完成及首次发表情况，涉及许可、转让或继承时核对证明文件。",
+    ]
+    if job.service == "software":
+        checks.extend(
+            [
+                "按统一中文申请表核对申请人、软件名称、版本和签章，外文证明另核中文译本。",
+                "核实开发方式、共同权利人、归属合同或任务书、修改原软件的许可与实际改进。",
+                "确认普通交存适用。遇特殊情况、例外交存、涉密或封存要求暂停，交专人处理。",
+                "逐页复核源程序与一种文档的 A4 版面。原页按输入文字换行分组，空白行不视为有效内容，不增补、不推定尾页例外。",
+            ]
+        )
+        for doc in index["collation"]["documents"]:
+            for page in doc["attention"]:
+                checks.append(
+                    f"{doc['kind']}原页 {page['page']} 共 {page['lines']} 行，非空 {page['nonempty']} 行，低于通常每页 {doc['perPage']} 行的核对值。请核对原件与适用情形。"
+                )
+    else:
+        checks.extend(
+            [
+                "核对登记表、作者本名与作品署名、权利归属、创作说明及署名日期，查验原作与过程证据。",
+                {
+                    "美术": "核对原图数量、顺序与署名，确认表现形式和独创部分。",
+                    "小说": "逐章核对标题、正文和字数，查验手稿或历次创作记录。",
+                    "剧本": "逐场核对场次和正文，查验剧本版本与创作记录。",
+                }[job.fields["category"]],
+            ]
+        )
+        if job.fields["creation"] != "独创":
+            checks.append("核对共同作者、委托或职务关系及签署原件。改编另核原作来源和授权链。")
+    data = [
+        "登记材料内部核对清单　·　仅供演练",
+        "依据版本　" + reference["version"] + "　　核对日　" + reference["checked"],
+        "下列项目均待复核。本包不代替正式表格、签署或登记结论。",
+        "",
+    ]
+    data += ["□　" + line for line in checks]
+    data += [
+        "",
+        "本单参考资料",
+        *[entry["type"] + "　" + entry["name"] for entry in reference["sources"].values()],
+    ]
+    return "\n".join(data) + "\n"
+
+
 def produce(job: Job):
     check_rights(job)
     index = {
@@ -243,5 +307,10 @@ def produce(job: Job):
         index.update((software if job.service == "software" else works)(job, archive))
         if "collation" in index:
             index["checks"].extend(["原文页序与行号", "核对稿正文回读", "标题版本与版心"])
+        if "reference" in job.policy:
+            index["reference"] = stamp(job.service, job.policy)
+            notes = checklist(job, index).encode("utf8")
+            index["reviewChecklist"] = {"name": "内部核对清单.txt", "digest": sha(notes)}
+            archive.writestr("内部核对清单.txt", notes)
         archive.writestr("对照索引.json", pack(index))
     return Product([], index, [Output("内部登记核对.zip", "collation", dest.getvalue())], steps=5)

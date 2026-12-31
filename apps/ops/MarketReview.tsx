@@ -117,6 +117,9 @@ export function MarketComparison({ item }: { item: CaseRow }) {
                       {rule.width} × {rule.height}
                     </strong>
                     <small>{rule.count} 张 PNG</small>
+                    {rule.maxImageBytes && (
+                      <small>单张 ≤ {rule.maxImageBytes / 1000000} MB</small>
+                    )}
                   </>
                 ) : (
                   "—"
@@ -128,7 +131,10 @@ export function MarketComparison({ item }: { item: CaseRow }) {
             <th scope="row">图标</th>
             {channels.map(({ market, rule }) => (
               <td key={market.channel}>
-                {rule ? rule.icon + " × " + rule.icon : "—"}
+                <span>{rule ? rule.icon + " × " + rule.icon : "—"}</span>
+                {rule?.maxIconBytes && (
+                  <small>≤ {rule.maxIconBytes / 1000000} MB</small>
+                )}
               </td>
             ))}
           </tr>

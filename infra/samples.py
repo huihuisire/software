@@ -99,16 +99,16 @@ def market():
             "title": "青竹协作",
             "version": "V2.0",
             "package": "cn.example.qingzhu",
-            "description": "整理项目与个人任务。",
+            "description": "查看项目进度与待办任务，按团队统计完成情况并跟踪近期日程。",
             "changes": "新增团队统计",
-            "path": "项目概览，查看团队统计",
+            "path": "打开项目概览，依次切换我的任务、团队统计和近期日程。",
             "permissions": "无",
             "sdks": "无",
             "consent": True,
         },
         {
             "icon": ("图标.png", picture(0, width=512, height=512)),
-            **{f"screen{i}": (f"界面{i}.png", picture(i, width=720, height=1280)) for i in range(1, 4)},
+            **{f"screen{i}": (f"界面{i}.png", picture(i, width=720, height=1280)) for i in range(1, 5)},
         },
     )
 

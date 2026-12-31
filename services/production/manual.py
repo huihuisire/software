@@ -18,6 +18,7 @@ from pypdf import PdfReader
 
 from services.catalog import manual_cost_steps, manual_order
 from services.db import sha
+from services.production import manual_intro
 from services.production.types import Job, Missing, Output, Product, Review, Transient
 from services.runner.browser import STEPS, Blocked, browser, capture
 from services.security import sensitive
@@ -100,6 +101,7 @@ def pages(job, steps):
                 "template": job.policy["template"],
             }
         )
+    model[0]["guide"] = manual_intro.introduction(job, model)
     return model
 
 
@@ -148,11 +150,14 @@ def render_docx(model):
     doc = word_base()
     doc.core_properties.title = model[0]["title"] + "操作说明书"
     doc.sections[0].header.paragraphs[0].text = "软件操作说明书"
+    guide = model[0].get("guide")
+    if guide:
+        manual_intro.word(doc, model[0])
     for p in model:
         top = doc.add_paragraph(p["title"], "Title")
-        top.paragraph_format.page_break_before = p["number"] > 1
+        top.paragraph_format.page_break_before = bool(guide) or p["number"] > 1
         doc.add_paragraph(p["version"] + "　　适用角色　" + p["role"])
-        if p["number"] == 1:
+        if not guide and p["number"] == 1:
             doc.add_paragraph("目录　　" + p["contents"], "Caption")
         doc.add_heading(p["heading"], level=1)
         for i, line in enumerate(p["steps"], 1):
@@ -182,15 +187,23 @@ def render_pdf(engine, model):
     figure{margin:0;text-align:center;font-size:10pt;color:#495D79}aside{margin-top:6mm;border-left:3px solid ACCENT;
     padding:3mm 4mm;background:#f1f5fb}footer{position:absolute;bottom:12mm;left:23mm;right:23mm;text-align:center}
     """.replace("ACCENT", color)
+    guide = model[0].get("guide")
+    offset = int(bool(guide))
+    count = len(model) + offset
     sections = []
+    if guide:
+        css += manual_intro.CSS.replace("ACCENT", color)
+        sections.append(manual_intro.html(model[0], count))
     for p in model:
-        index = "<small>目录　　" + esc(p["contents"]) + "</small>" if p["number"] == 1 else ""
+        index = (
+            "<small>目录　　" + esc(p["contents"]) + "</small>" if not guide and p["number"] == 1 else ""
+        )
         sections.append(f"""<section><header>软件操作说明书</header>
         <h1>{esc(p["title"])}</h1><p>{esc(p["version"])}　　适用角色　{esc(p["role"])}</p>
         {index}<h2>{esc(p["heading"])}</h2>
         <p>1.　{esc(p["steps"][0])}</p><p>2.　{esc(p["steps"][1])}</p>
         <figure><img alt="{esc(p["caption"])}" src="data:image/png;base64,{base64.b64encode(p["image"]).decode()}">{esc(p["caption"])}</figure>
-        <aside>核对结果　{esc(p["expected"])}</aside><footer>{p["number"]} / {len(model)}</footer></section>""")
+        <aside>核对结果　{esc(p["expected"])}</aside><footer>{p["number"] + offset} / {count}</footer></section>""")
     page = engine.new_page()
     try:
         page.route("**/*", lambda route: route.abort())
@@ -208,6 +221,10 @@ def render_pdf(engine, model):
         good = page.locator("section").evaluate_all("""els=>els.every(s=>{
             const img=s.querySelector('img'), result=s.querySelector('aside');
             const limit=s.querySelector('footer').getBoundingClientRect().top-16;
+            if(s.classList.contains('intro')){
+                return s.querySelector('p:last-of-type').getBoundingClientRect().bottom<=limit &&
+                    s.scrollWidth<=s.clientWidth;
+            }
             const overflow=result.getBoundingClientRect().bottom-limit;
             if(overflow>0){
                 const available=img.getBoundingClientRect().height-Math.ceil(overflow)-4;
@@ -237,11 +254,20 @@ def check_document(docx, pdf, model):
         images = {sha(z.read(n)) for n in z.namelist() if n.startswith("word/media/")}
         if images != {sha(p["image"]) for p in model}:
             raise Review("文档与截图证据不匹配")
+    expected = [
+        [*[p[k] for k in ("heading", "expected", "title", "version", "role", "caption")], *p["steps"]]
+        for p in model
+    ]
+    if model[0].get("guide"):
+        expected.insert(0, manual_intro.expected(model[0]))
+        body = "".join("".join(p.text.split()) for p in doc.paragraphs)
+        if any("".join(word.split()) not in body for word in expected[0][1:]):
+            raise Review("Word 导读与本次操作目录不匹配")
     reader = PdfReader(io.BytesIO(pdf))
-    if len(reader.pages) != len(model):
+    if len(reader.pages) != len(expected):
         raise Review("PDF 分页异常")
     with pdfium.PdfDocument(pdf) as rendered:
-        for i, p in enumerate(model):
+        for i, words in enumerate(expected):
             with (
                 closing(rendered[i]) as page,
                 closing(page.render(scale=0.65)) as bitmap,
@@ -249,11 +275,10 @@ def check_document(docx, pdf, model):
             ):
                 normalized = "".join(text.get_text_bounded().split())
                 footer = "".join(text.get_text_bounded(top=62).split())
-                if footer != f"{i + 1}/{len(model)}":
+                if footer != f"{i + 1}/{len(expected)}":
                     raise Review("PDF 页码缺失或正文侵入页脚")
-                words = [p[k] for k in ("heading", "expected", "title", "version", "role", "caption")]
                 if max(ImageStat.Stat(bitmap.to_pil()).stddev) < 5 or any(
-                    "".join(value.split()) not in normalized for value in [*words, *p["steps"]]
+                    "".join(value.split()) not in normalized for value in words
                 ):
                     raise Review("PDF 空白或文字缺失")
 
@@ -283,7 +308,7 @@ def produce(job: Job):
         [Output("软件操作说明书.docx", "docx", docx), Output("软件操作说明书.pdf", "pdf", pdf)],
         {
             "steps": proof,
-            "pages": len(model),
+            "pages": len(model) + int(bool(model[0].get("guide"))),
             "checks": ["步骤覆盖", "插图摘要", "边界", "文字", "空白页"],
         },
         [Output(f"操作{i + 1}.png", "screenshot", p["image"]) for i, p in enumerate(model)],

@@ -19,7 +19,7 @@ from infra.verify import OUT, isolated, save
 from infra.visual import grid
 from services.db import pack, sha
 
-EXPECTED = {"小米演练": (1920, 512), "华为演练": (2160, 768)}
+EXPECTED = {"小米演练": (1080, 1920, 512), "华为演练": (450, 800, 216)}
 
 
 def check_pixels(png, source, size, width):
@@ -36,10 +36,10 @@ def check_pixels(png, source, size, width):
 def inspect_delivery(payload, manifest, images, observed):
     with ZipFile(io.BytesIO(payload)) as bundle:
         names = bundle.namelist()
-        require(len(names) == 5, "交付数量不符")
+        require(len(names) == 6, "交付数量不符")
         channel = names[0].split("/")[0]
         require(channel in EXPECTED and channel not in observed, "市场不符或重复")
-        height, icon = EXPECTED[channel]
+        width, height, icon = EXPECTED[channel]
         prefix = channel + "/"
         form = json.loads(bundle.read(prefix + "填报信息.json"))
         require(
@@ -56,13 +56,13 @@ def inspect_delivery(payload, manifest, images, observed):
         screens = []
         for number, original in enumerate(images, 1):
             data = bundle.read(prefix + f"截图/{number:02}.png")
-            check_pixels(data, original, (1080, height), height // 2)
+            check_pixels(data, original, (width, height), height // 2)
             screens.append(sha(data))
-        require(len(set(screens)) == 3, "三条路径截图不全")
+        require(len(set(screens)) == 4, "四条路径截图不全")
         observed[channel] = {
             "sha256": sha(payload),
             "screens": screens,
-            "width": 1080,
+            "width": width,
             "height": height,
             "icon": icon,
             "pixelsMatch": True,
@@ -75,9 +75,10 @@ def exercise(url, manifest, images):
         title="青竹",
         version=manifest["version"],
         package=manifest["package"],
-        path="打开项目概览，依次切换我的任务、团队统计",
+        path="打开项目概览，依次切换我的任务、团队统计和近期日程。",
         changes="新增项目与团队视图",
     )
+    manifest = {**manifest, "digests": [sha(image) for image in images]}
     files = {
         "icon": ("青竹.png", ICON.read_bytes()),
         "manifest": ("应用信息.json", pack(manifest).encode()),
@@ -95,7 +96,10 @@ def exercise(url, manifest, images):
         require(
             row["state"] == "review"
             and len(row["runs"]) == 2
-            and all(r["evidence"]["comparison"]["verified"] for r in row["runs"]),
+            and all(
+                r["evidence"]["comparison"]["verified"] and r["evidence"]["comparison"]["captureMatched"]
+                for r in row["runs"]
+            ),
             "包信息清单未通过核对",
         )
         require("results" not in client.call("me/requests/" + rid, account="甲"), "放行前出现文件")
@@ -161,7 +165,7 @@ def run(sdk):
         file = folder / f"native-{i}.png"
         file.write_bytes(data)
         paths.append(file)
-    grid(paths, folder / "overview.jpg", w=440, h=906, cols=3)
+    grid(paths, folder / "overview.jpg", w=390, h=805, cols=4)
     print(
         save(
             "android/report.json",

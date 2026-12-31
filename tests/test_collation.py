@@ -269,3 +269,23 @@ def test_line_iterator_preserves_original_breaks_and_all_page_boundaries():
             assert items[-1]["to"] == len(lines)
             for item in items:
                 assert item["text"] == "\n".join(lines[item["from"] - 1 : item["to"]])
+
+
+def test_checklist_flags_blank_and_partial_pages_without_filling_in_content(api):
+    lines = PROGRAM.splitlines()
+    lines[12] = "   "
+    raw = "\n".join(lines)
+    rid = request(api, files={**SOFT_FILES, "program": ("原程序.txt", raw.encode())})
+    index, files = review_zip(api, rid)
+    code, manual = index["collation"]["documents"]
+    assert code["attention"] == [
+        {"page": 1, "lines": 50, "nonempty": 49},
+        {"page": 2, "lines": 42, "nonempty": 42},
+    ]
+    assert manual["attention"] == [{"page": 1, "lines": 4, "nonempty": 4}]
+    notes = files["内部核对清单.txt"]
+    assert sha(notes) == index["reviewChecklist"]["digest"]
+    assert index["reference"]["version"] in notes.decode()
+    assert "程序原页 1" in notes.decode() and "不推定尾页例外" in notes.decode()
+    assert files["程序/0001.txt"].decode().split("\n")[12] == "   "
+    assert "内部核对" not in str(api.get("/me/requests/" + rid))

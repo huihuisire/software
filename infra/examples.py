@@ -6,6 +6,8 @@ from datetime import UTC, datetime
 from io import BytesIO
 from zipfile import ZipFile
 
+from infra.android_check import EXPECTED as MARKET_SIZES
+from infra.android_check import check_pixels
 from infra.browser_case import Portal
 from infra.ops import source_id
 from infra.verify import isolated, save
@@ -44,6 +46,20 @@ def samples():
         assert case["folder"] == folder and case["service"] == EXPECTED[folder][0]
         assert order["child"] == f"SAMPLE-{n:02}" and order["buyer"] == "甲" and order["test"] is True
         assert json.loads(read_file(SAMPLES / folder, "order.json")) == [order]
+        if case["service"] == "app":
+            files = case["uploads"]
+            package = json.loads(read_file(SAMPLES / folder, files["manifest"]))
+            assert package["digests"] == [
+                sha(read_file(SAMPLES / folder, files[f"screen{i}"])) for i in range(1, 5)
+            ]
+            assert len(set(package["digests"])) == 4
+            for key in ("version", "package"):
+                assert package[key] == case["fields"][key]
+        if case["service"] == "acceptance":
+            for name in ("contract.txt", "facts.json"):
+                assert read_file(SAMPLES / folder, name) == read_file(
+                    ROOT / "apps/public/examples", name
+                )
     return orders, cases
 
 
@@ -87,8 +103,25 @@ def inspect_output(rid, kind, content, agency, directory):
             if kind == "docx":
                 assert "word/document.xml" in names
             elif kind == "market":
-                assert len(names) == (6 if agency else 5)
+                assert len(names) == (7 if agency else 6)
                 assert sum(n.endswith("/审核记录.json") for n in names) == int(agency)
+                market = names[0].split("/")[0]
+                width, height, icon = MARKET_SIZES[market]
+                form = json.loads(archive.read(market + "/填报信息.json"))
+                assert form["market"] == market and form["screenshots"] == 4 and form["title"] == "青竹"
+                check_pixels(
+                    archive.read(market + "/图标.png"),
+                    read_file(SAMPLES / directory, "图标.png"),
+                    (icon, icon),
+                    icon,
+                )
+                for pos in range(1, 5):
+                    check_pixels(
+                        archive.read(f"{market}/截图/{pos:02}.png"),
+                        read_file(SAMPLES / directory, f"界面{pos}.png"),
+                        (width, height),
+                        height // 2,
+                    )
             elif directory == "06-docs":
                 assert sum(n.endswith(".docx") for n in names) == 8
             else:

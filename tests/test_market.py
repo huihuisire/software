@@ -12,7 +12,7 @@ APP = {
     "title": "青竹应用",
     "version": "V3.1",
     "package": "cn.example.qingzhu",
-    "description": "日程和项目管理",
+    "description": "查看项目进度与待办任务，按团队统计完成情况并跟踪近期日程。",
     "changes": "新增项目看板",
     "path": "打开首页，选择项目",
     "permissions": "CAMERA 扫码",
@@ -23,7 +23,7 @@ FILES = {
     "icon": ("图标.png", picture("blue", (512, 512))),
     **{
         f"screen{n}": (f"{n}.png", picture(c, (720, 1280)))
-        for n, c in enumerate(["green", "red", "navy"], 1)
+        for n, c in enumerate(["green", "red", "navy", "gold"], 1)
     },
 }
 
@@ -54,11 +54,10 @@ def test_only_failed_channel_retries(api, monkeypatch):
     for res in item["results"]:
         data = api.get("/me/results/" + res["id"] + "/download", binary=True)
         with ZipFile(io.BytesIO(data)) as z:
-            assert len(z.namelist()) == 5
+            assert len(z.namelist()) == 6
             screenshot = next(n for n in z.namelist() if n.endswith("01.png"))
             assert Image.open(io.BytesIO(z.read(screenshot))).size == (
-                1080,
-                1920 if "小米" in res["name"] else 2160,
+                (1080, 1920) if "小米" in res["name"] else (450, 800)
             )
 
 
@@ -125,12 +124,12 @@ def test_agency_preserves_materials_with_market_decision(api):
         assert item["name"].endswith(".zip")
         data = api.get("/me/results/" + item["id"] + "/download", binary=True)
         with ZipFile(io.BytesIO(data)) as z:
-            assert len(z.namelist()) == 6
+            assert len(z.namelist()) == 7
             assert all(n.startswith(channel + "/") for n in z.namelist())
             decision = json.loads(z.read(channel + "/审核记录.json"))
             assert decision["渠道"] == channel and not decision["真实上线"]
             assert json.loads(z.read(channel + "/填报信息.json"))["status"] == decision["审核结论"]
-            assert sum("/截图/" in n for n in z.namelist()) == 3
+            assert sum("/截图/" in n for n in z.namelist()) == 4
 
 
 def test_blank_images_and_empty_manifest_enforce_review(api):

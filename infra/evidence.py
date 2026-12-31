@@ -54,6 +54,10 @@ ILLUSTRATIONS = [
             "390-quick-quote.png",
             "768-topics-dashboard.png",
             "1440-topic-drafts.png",
+            "390-work-agreement.png",
+            "360-market-count.png",
+            "360-references.png",
+            "1440-references.png",
             "360-market-comparison.png",
             "1440-market-comparison.png",
             "360-dispatch-dashboard.png",
@@ -73,7 +77,7 @@ ILLUSTRATIONS = [
         for flow in ("hero", "step", "timeline", "drawer", "add-operation")
         for frame in ("start", "middle", "end")
     ],
-    *[f"rehearsal/mobile-{n}.png" for n in (1, 2, 3)],
+    *[f"rehearsal/mobile-{n}.png" for n in (1, 2, 3, 4)],
     *[f"office/{kind}.jpg" for kind in ("manual", "native", "chapters", "uploadPdf", "uploadWord")],
     *[f"office/{kind}-{n}.jpg" for kind in ("manual", "native") for n in range(1, 5)],
     "benchmark/BENCH-01.docx",
@@ -163,11 +167,11 @@ def checks():
         office["docxCount"] == 29
         and office["pages"]
         == {
-            "manual": 60,
+            "manual": 80,
             "chapters": 8,
-            "native": 60,
-            "uploadWord": 8,
-            "uploadPdf": 8,
+            "native": 80,
+            "uploadWord": 9,
+            "uploadPdf": 9,
         },
         "独立排版",
     )
@@ -246,7 +250,7 @@ def checks():
     )
     ensure(
         read("rehearsal/device.json")["digests"]
-        == [sha((OUT / f"rehearsal/mobile-{i}.png").read_bytes()) for i in range(1, 4)],
+        == [sha((OUT / f"rehearsal/mobile-{i}.png").read_bytes()) for i in range(1, 5)],
         "设备采集",
     )
     fields = read(FLOWS + "fields.json")
@@ -256,6 +260,10 @@ def checks():
             for x in fields
         ),
         "操作换序与指定补件",
+    )
+    ensure(
+        any(x.get("agreement") and x.get("shortIntroBlocked") and x.get("countChecked") for x in fields),
+        "作品协议与市场资料范围",
     )
     ensure(
         set(x["service"] for x in fields) == set(CATALOG)

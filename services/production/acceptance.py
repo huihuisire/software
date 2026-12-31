@@ -26,6 +26,11 @@ class Execution(Model):
     status: Literal["通过", "失败", "未执行"]
     observed: str = Field(min_length=1, max_length=900)
     at: datetime
+    environment: str | None = Field(default=None, min_length=1, max_length=250)
+    input: str | None = Field(default=None, min_length=1, max_length=400)
+    expected: str | None = Field(default=None, min_length=1, max_length=400)
+    issue: str | None = Field(default=None, min_length=1, max_length=250)
+    against: dict[str, str] = Field(default_factory=dict, max_length=80)
 
 
 class Fact(Model):
@@ -42,6 +47,8 @@ class Source(Model):
     project: str
     version: str
     requestId: str | None = None
+    projectCode: str | None = Field(default=None, min_length=1, max_length=64)
+    contractCode: str | None = Field(default=None, min_length=1, max_length=64)
     facts: list[Fact] = Field(max_length=400)
 
 
@@ -84,8 +91,13 @@ def contract(data, version, *, change=False):
 def verify(job):
     f = job.fields
     clauses = contract(job.files["contract"], f["version"])
+    strict = "reference" in job.policy
     if "changes" in job.files:
-        clauses.update(contract(job.files["changes"], f["version"], change=True))
+        changed = contract(job.files["changes"], f["version"], change=True)
+        for key, row in changed.items():
+            if strict and key in clauses:
+                row["original"] = clauses[key]
+            clauses[key] = row
     try:
         source = Source.model_validate_json(job.files["facts"])
     except ValidationError as exc:
@@ -103,37 +115,70 @@ def verify(job):
     for fact in source.facts:
         if not set(fact.clauses) <= set(clauses) or not set(fact.chapters) <= set(CHAPTERS):
             raise Review("引用的条款或章节不存在")
+        if len(set(fact.clauses)) != len(fact.clauses) or len(set(fact.chapters)) != len(fact.chapters):
+            raise Review("证据中的条款或章节重复")
         if fact.execution:
             history = fact.execution
             if fact.kind != "测试" or history.at.tzinfo is None or history.at > datetime.now(UTC):
                 raise Review("测试证据的时间或来源待核实")
+            if not set(history.against) <= set(fact.clauses):
+                raise Review("测试基线引用了未关联的条款")
     matrix = []
     for key, clause in clauses.items():
-        matches = [
-            x
-            for x in source.facts
-            if key in x.clauses
-            and x.execution
-            and x.execution.type == clause["type"]
-            and x.execution.status != "未执行"
-        ]
+        matches, pending = [], []
+        for fact in source.facts:
+            run = fact.execution
+            if key not in fact.clauses or not run or run.type != clause["type"]:
+                continue
+            reason = None
+            if run.status == "未执行":
+                reason = "未执行"
+            elif strict and (
+                (clause["basis"].startswith("变更") or key in run.against)
+                and run.against.get(key) != clause["requirement"]
+            ):
+                reason = "测试基线与当前条款未对应"
+            elif strict and run.status == "通过":
+                gaps = [
+                    name
+                    for name, value in (
+                        ("环境", run.environment),
+                        ("输入", run.input),
+                        ("预期", run.expected),
+                    )
+                    if not value
+                ]
+                if gaps:
+                    reason = "缺少" + "、".join(gaps)
+                elif run.issue:
+                    reason = "存在未决问题"
+            if reason:
+                pending.append(fact.id + " " + reason)
+            else:
+                matches.append(fact)
         outcomes = {x.execution.status for x in matches}
         if len(outcomes) > 1:
             raise Review("同一条款出现相互冲突的测试结论")
-        status = ("据记录通过" if "通过" in outcomes else "记录未通过") if matches else "未验证"
+        status = "未验证"
+        if "失败" in outcomes:
+            status = "记录未通过"
+        elif "通过" in outcomes and not (strict and pending):
+            status = "据记录通过"
+        sources = [x.source + " / " + x.execution.case for x in matches]
+        if strict:
+            sources.extend(pending)
         matrix.append(
             {
                 **clause,
                 "status": status,
-                "source": "、".join(x.source + " / " + x.execution.case for x in matches)
-                or "缺少对应运行记录",
+                "source": "、".join(sources) or "缺少对应运行记录",
                 "facts": [x.id for x in matches],
             }
         )
-    return source.facts, matrix
+    return source, matrix
 
 
-def chapter(job, title, position, facts, matrix):
+def legacy_chapter(job, title, position, facts, matrix):
     doc = word_base()
     doc.core_properties.title = job.fields["title"] + " " + title + "文档"
     doc.add_heading(job.fields["title"] + "　" + title + "文档", 0)
@@ -177,11 +222,18 @@ def chapter(job, title, position, facts, matrix):
 
 
 def produce(job):
-    facts, matrix = verify(job)
+    from services.production.chapter import write
+
+    source, matrix = verify(job)
+    facts = source.facts
     files = {}
     chapters = job.fields["chapters"]
     for i, title in enumerate(chapters, 1):
-        files[f"{i:02}-{title}.docx"] = chapter(job, title, i, facts, matrix)
+        files[f"{i:02}-{title}.docx"] = (
+            write(job, title, i, source, matrix)
+            if "reference" in job.policy
+            else legacy_chapter(job, title, i, facts, matrix)
+        )
     if len(files) != len(chapters):
         raise Review("约定文档目录不完整")
     proof = {
@@ -191,6 +243,8 @@ def produce(job):
         "chapters": chapters,
         "checks": ["合同条款覆盖", "章节清单", "版本一致", "证据引用"],
     }
+    if "changes" in job.files:
+        proof["changes"] = sha(job.files["changes"])
     return Product([Output("项目验收文档.zip", "zip", archive(files))], proof, steps=len(files) + 3)
 
 

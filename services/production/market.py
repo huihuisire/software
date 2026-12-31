@@ -8,12 +8,44 @@ from PIL import Image, ImageOps, ImageStat
 
 from services.db import pack, sha
 from services.production.types import Missing, Output, Product, Review
-from services.security import sensitive
+from services.security import check, sensitive
 from services.storage import evidence_json, image_from
 
 
 def declared(text):
     return {line.strip().split()[0] for line in text.splitlines() if line.strip() not in ("", "无")}
+
+
+def submission_rules(fields, manifest, channels, rules):
+    """Select a common, contiguous set of screenshots and freeze the actual count."""
+    screens = {name for name in manifest if name.startswith("screen")}
+    count = len(screens)
+    check(screens == {f"screen{i}" for i in range(1, count + 1)}, "竖屏截图请按序上传，不能跳号")
+    for name in channels:
+        rule = rules[name]
+        check(
+            rule["minCount"] <= count <= rule["maxCount"],
+            f"{name}需要 {rule['minCount']} 至 {rule['maxCount']} 张不同的竖屏截图",
+        )
+    if all(isinstance(manifest[k], dict) and "digest" in manifest[k] for k in screens):
+        check(len({manifest[k]["digest"] for k in screens}) == count, "竖屏截图存在重复，请选择不同画面")
+    if "小米演练" in channels:
+        check(len(fields["description"].strip()) >= 20, "小米手机应用介绍至少需要 20 个字符")
+        check(
+            sum(1 if c.isascii() else 2 for c in fields["title"]) <= 30,
+            "小米应用名称超出 30 个英文字符的显示长度，请核对登记名称",
+        )
+        check(
+            len(fields["description"].strip()) <= 34 or fields.get("brief", "").strip(),
+            "请另填一句话简介，最多 34 个字符",
+        )
+    return {name: {**rules[name], "count": count} for name in channels}
+
+
+def check_size(data, rule, *, icon=False):
+    limit = rule.get("maxIconBytes" if icon else "maxImageBytes")
+    if limit and len(data) > limit:
+        raise Review("图标或截图超过本市场文件大小限制，请核对原图")
 
 
 def inspect(fields, manifest=None):
@@ -64,6 +96,14 @@ def form(fields, channel, rule, status=PREPARED):
         for k in ("title", "version", "package", "description", "changes", "path", "permissions", "sdks")
     }
     body.update(market=channel, short=fields["description"][:30], rule=rule["version"], status=status)
+    if "minCount" in rule:
+        description = fields["description"].strip()
+        body["short"] = fields.get("brief", "").strip() or (
+            description if len(description) <= 34 else ""
+        )
+        body["screenshots"] = rule["count"]
+        body["format"] = "PNG"
+        body["review"] = "提交前核对安装包、开发者资质、隐私政策及必要的测试条件"
     return pack(body).encode()
 
 
@@ -123,6 +163,7 @@ def verify_package(data, fields, channel, rule, proof, report=None, *, original_
             if image.tobytes() != image_from(parts[icon]).tobytes():
                 raise Review("历史材料图标与锁定原件不一致")
         for name in [icon, *images]:
+            check_size(parts[name], rule, icon=name == icon)
             size = (rule["icon"],) * 2 if name == icon else (rule["width"], rule["height"])
             with Image.open(io.BytesIO(parts[name]), formats=["PNG"]) as image:
                 if (
@@ -153,13 +194,15 @@ def produce(job):
     manifest = evidence_json(job.files["manifest"]) if "manifest" in job.files else None
     audit = inspect(fields, manifest)
     if any(
-        sensitive(fields[k]) for k in ("title", "description", "changes", "path", "permissions", "sdks")
+        sensitive(fields.get(k, ""))
+        for k in ("title", "brief", "description", "changes", "path", "permissions", "sdks")
     ):
         raise Review("市场文字中含敏感信息")
     icon = image_from(job.files["icon"])
     if icon.width != icon.height or icon.width < 128:
         raise Missing("icon")
     parts = {"图标.png": png(icon.resize((rule["icon"],) * 2, Image.Resampling.LANCZOS))}
+    check_size(parts["图标.png"], rule, icon=True)
     images = []
     for i in range(1, rule["count"] + 1):
         key = f"screen{i}"
@@ -173,10 +216,16 @@ def produce(job):
             image, (rule["width"], rule["height"]), method=Image.Resampling.LANCZOS, color="#f6f7fb"
         )
         payload = png(output)
+        check_size(payload, rule)
         if image_from(payload).size != (rule["width"], rule["height"]):
             raise Review("输出画幅异常")
         parts[f"截图/{i:02}.png"] = payload
         images.append(sha(payload))
+    if manifest is not None and "digests" in manifest and "minCount" in rule:
+        originals = [sha(job.files[f"screen{i}"]) for i in range(1, rule["count"] + 1)]
+        if manifest["digests"] != originals:
+            raise Review("采集记录与原始截图内容或顺序不符")
+        audit["captureMatched"] = True
     if len(set(images)) != len(images):
         raise Review("市场截图存在重复画面")
     parts["填报信息.json"] = form(fields, job.channel, rule)

@@ -74,7 +74,7 @@ def feed_file(element, pair):
     )
 
 
-def fill(page, values, files, *, snap="", skip=()):
+def basics(page, values):
     for k, v in values.items():
         if k == "consent":
             continue
@@ -86,6 +86,10 @@ def fill(page, values, files, *, snap="", skip=()):
             box.select_option(label=v)
         else:
             box.fill(v)
+
+
+def fill(page, values, files, *, snap="", skip=()):
+    basics(page, values)
     if snap:
         widths(page, snap + "-input")
     advance(page)
@@ -158,6 +162,8 @@ def registration_copies(ops):
     box = ops.get_by_role("region", name="登记材料核对稿")
     expect(box).to_contain_text("123 行")
     expect(box).to_contain_text("4 行")
+    expect(box).to_contain_text("原页 3 非空 23 行")
+    expect(box).to_contain_text("原页 1 非空 4 行")
     widths(ops, "collation", False, center=box)
     with ops.expect_download() as download:
         approval(ops, "下载核对包", "对照合成样本的页序和文字")
@@ -166,6 +172,7 @@ def registration_copies(ops):
     with ZipFile(download.value.path()) as z:
         index = json.loads(z.read("对照索引.json"))
         assert index["inputVersion"] == 1
+        assert sha(z.read("内部核对清单.txt")) == index["reviewChecklist"]["digest"]
         for i, (kind, pages) in enumerate([("程序", 3), ("文档", 1)]):
             item = index["collation"]["documents"][i]
             raw = z.read(item["name"])
@@ -241,12 +248,29 @@ def capture_order(
     if service == "app":
         compare = ops.get_by_role("region", name="市场材料核对")
         expect(compare.get_by_role("columnheader")).to_have_count(3)
-        for size in ("1080 × 1920", "1080 × 2160", "512 × 512", "768 × 768"):
+        for size in ("1080 × 1920", "450 × 800", "512 × 512", "216 × 216"):
             expect(compare.get_by_text(size, exact=True)).to_have_count(1)
         expect(compare.get_by_text("已逐项核对", exact=True)).to_have_count(2)
+        expect(compare.get_by_text("4 张 PNG", exact=True)).to_have_count(2)
+        for amount in ("单张 ≤ 2 MB", "单张 ≤ 5 MB"):
+            expect(compare.get_by_text(amount, exact=True)).to_have_count(1)
         expect(compare).to_contain_text("仅有客户声明")
         expect(compare).to_contain_text("仅交材料")
         widths(ops, "market-comparison", False, center=compare)
+    if service != "pilot":
+        toggle = ops.get_by_text("文档依据与公开案例", exact=True)
+        toggle.click()
+        references = ops.get_by_role("region", name="本单文档依据")
+        expect(references).to_contain_text("公开案例")
+        expect(references).to_contain_text("核对于")
+        assert references.get_by_role("link").evaluate_all("""nodes=>nodes.length>=2 && nodes.every(a=>
+            a.href.startsWith("https://") && a.referrerPolicy==="no-referrer" &&
+            a.relList.contains("noopener") && a.relList.contains("noreferrer"))""")
+        assert not page.get_by_text("文档依据与公开案例").count()
+        if service == "acceptance":
+            expect(references).to_contain_text("河南财经政法大学")
+            widths(ops, "references", False, center=references.locator("li").nth(1))
+        toggle.click()
     if service == "acceptance":
         ops.get_by_text(re.compile("生产执行 ·")).first.click()
         expect(ops.get_by_text(re.compile("未验证")).first).to_be_visible()
@@ -453,6 +477,69 @@ def ordered_manual(portal, page, ops, url):
     return {"id": rid, "service": "manual", "keys": sorted(public), "order": [1, 4, 3], "supplement": 2}
 
 
+def document_limits(portal, page, url):
+    print("browser document scope and conditional fields", flush=True)
+    resize(page, 390)
+    values, files = samples.market()
+    page.goto(url + "/claim")
+    claim(page, portal.order("app")["code"])
+    basics(page, {**values, "description": "短介绍"})
+    advance(page)
+    expect(page.locator("#field-description")).to_be_focused()
+    page.locator("#field-description").fill(values["description"] * 2)
+    advance(page)
+    expect(page.locator("#field-brief")).to_be_focused()
+    page.locator("#field-brief").fill("按团队跟踪项目进度")
+    advance(page)
+    for key, pair in files.items():
+        if key != "screen4":
+            feed_file(page.locator("#file-" + key), pair)
+            expect(page.get_by_text(pair[0], exact=True)).to_be_visible()
+    advance(page)
+    expect(page.locator("#file-screen4")).to_be_focused()
+    expect(page.get_by_role("alert")).to_contain_text("竖屏截图 4")
+    widths(page, "market-count", False, center=page.locator("#file-screen4"))
+
+    page.goto(url + "/claim")
+    claim(page, portal.order("app", markets=["华为演练"])["code"])
+    basics(page, {**values, "description": "团队日程"})
+    advance(page)
+    expect(page.get_by_text("竖屏截图 4（可选）", exact=False)).to_be_visible()
+    expect(page.get_by_text("请按展示顺序上传 3 至 5 张", exact=False)).to_be_visible()
+
+    page.goto(url + "/claim")
+    rid = claim(page, portal.order("works")["code"])
+    values, files = samples.registration("剧本")
+    basics(page, {**values, "creation": "改编"})
+    advance(page)
+    expect(page.locator("#field-origin")).to_be_focused()
+    page.locator("#field-origin").fill("青竹手记")
+    advance(page)
+    expect(page.get_by_text("改编还需标明原作来源", exact=False)).to_be_visible()
+    for key, pair in files.items():
+        feed_file(page.locator("#file-" + key), pair)
+        expect(page.get_by_text(pair[0], exact=True)).to_be_visible()
+    advance(page)
+    expect(page.locator("#file-agreement")).to_be_focused()
+    expect(page.get_by_role("alert")).to_contain_text("相关合同或共同授权")
+    widths(page, "work-agreement", False, center=page.locator("#file-agreement"))
+    text = "作品名称：青竹\n作者署名：青竹\n权利人：青竹工作室\n原作来源：青竹手记\n创作方式：改编"
+    feed_file(page.locator("#file-agreement"), ("合成协议.txt", text.encode()))
+    expect(page.get_by_text("合成协议.txt", exact=True)).to_be_visible()
+    advance(page)
+    submit(page)
+    wait_state(portal, rid, "case", page)
+    visible = portal.call("me/requests/" + rid, account="甲")
+    assert "agreement" not in str(visible) and "results" not in visible
+    return {
+        "service": "works",
+        "keys": sorted(visible),
+        "agreement": True,
+        "shortIntroBlocked": True,
+        "countChecked": True,
+    }
+
+
 def suite(url, cfg):
     ART.mkdir(parents=True, exist_ok=True)
     portal = Portal(url)
@@ -495,6 +582,7 @@ def suite(url, cfg):
             completed.append(ordered_manual(portal, user, ops, url))
             additional(portal, user, ops, url, completed, cfg)
             consultation_topics(b, ops, url)
+            completed.append(document_limits(portal, user, url))
             assert not errors, errors
         except Exception:
             for i, p in enumerate((user, other, ops)):

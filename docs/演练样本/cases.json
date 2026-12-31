@@ -149,12 +149,12 @@
     "service": "app",
     "category": "双市场材料",
     "fields": {
-      "title": "青竹协作",
+      "title": "青竹",
       "version": "V1.0",
       "package": "cn.example.qingzhu",
-      "description": "整理项目与个人任务。",
+      "description": "查看项目进度与待办任务，按团队统计完成情况并跟踪近期日程。",
       "changes": "新增团队统计",
-      "path": "项目概览，查看团队统计",
+      "path": "打开项目概览，依次切换我的任务、团队统计和近期日程。",
       "permissions": "无",
       "sdks": "无",
       "consent": true
@@ -164,6 +164,7 @@
       "screen1": "界面1.png",
       "screen2": "界面2.png",
       "screen3": "界面3.png",
+      "screen4": "界面4.png",
       "manifest": "包信息.json"
     },
     "result": "两个分别打包的 ZIP。只整理材料，不应显示已上线。"
@@ -173,12 +174,12 @@
     "service": "app",
     "category": "双市场代办",
     "fields": {
-      "title": "青竹协作",
+      "title": "青竹",
       "version": "V1.0",
       "package": "cn.example.qingzhu",
-      "description": "整理项目与个人任务。",
+      "description": "查看项目进度与待办任务，按团队统计完成情况并跟踪近期日程。",
       "changes": "新增团队统计",
-      "path": "项目概览，查看团队统计",
+      "path": "打开项目概览，依次切换我的任务、团队统计和近期日程。",
       "permissions": "无",
       "sdks": "无",
       "consent": true
@@ -188,6 +189,7 @@
       "screen1": "界面1.png",
       "screen2": "界面2.png",
       "screen3": "界面3.png",
+      "screen4": "界面4.png",
       "manifest": "包信息.json"
     },
     "result": "分别核实两条演练审核回执后放行，ZIP 内附对应市场的材料与审核记录。"

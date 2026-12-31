@@ -15,6 +15,7 @@ from services.api.requests import open_task
 from services.api.trade import stage, stop
 from services.catalog import DAY, REGISTRATION
 from services.db import now, pack, sha, uid
+from services.references import require_proof
 from services.security import Reason, check, require
 
 router = APIRouter()
@@ -87,6 +88,7 @@ def receipt(rid: str, body: Receipt, actor: Reviewer, db: DB):
             require(previous["status"] != "blocked", "本次原件未通过核验", 409)
             return {"duplicate": True}
         require(req["authority"] and req["state"] == "case", "当前未完成登记材料核实或已结案", 409)
+        require_proof(t, req)
         policy = json.loads(
             t.scalar("SELECT policy FROM inputs WHERE request_id=? AND version=?", rid, req["version"])
         )

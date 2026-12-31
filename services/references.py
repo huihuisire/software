@@ -1,0 +1,90 @@
+"""Versioned reference material. Workers never fetch website content or send order data."""
+
+import json
+from copy import deepcopy
+
+from cryptography.exceptions import InvalidTag
+from fastapi import HTTPException
+
+from services.config import ROOT
+from services.db import pack, sha
+from services.production.types import Review
+from services.security import require, reveal
+
+BOOK = json.loads((ROOT / "packages/contracts/document-sources.json").read_text("utf8"))
+
+
+def snapshot(service, markets=()):
+    if service == "pilot":
+        return None
+    sources = {}
+    for key in BOOK["profiles"][service]:
+        if service == "app":
+            if key in ("mi-create", "mi-review", "app-case") and "小米演练" not in markets:
+                continue
+            if key == "hw-apk" and "华为演练" not in markets:
+                continue
+        sources[key] = deepcopy(BOOK["sources"][key])
+    body = {
+        "version": BOOK["version"],
+        "service": service,
+        "checked": BOOK["checked"],
+        "sources": sources,
+    }
+    return {**body, "digest": sha(pack(body).encode())}
+
+
+def stamp(service, policy):
+    if "reference" not in policy:
+        return None  # Legacy orders were submitted before the first catalogue.
+    ref = policy["reference"]
+    if not isinstance(ref, dict):
+        raise Review("缺少文档依据，需核实原始版本")
+    body = {k: v for k, v in ref.items() if k != "digest"}
+    if (
+        ref.get("version") not in ("cn-20261231.1",)
+        or ref.get("service") != service
+        or not isinstance(ref.get("sources"), dict)
+        or not ref["sources"]
+        or ref.get("digest") != sha(pack(body).encode())
+    ):
+        raise Review("文档依据与锁定版本不符，需人工核对")
+    return {"version": ref["version"], "digest": ref["digest"], "sources": sorted(ref["sources"])}
+
+
+def check_input(item, fields, manifest, policy):
+    if sha(pack([fields, manifest, policy]).encode()) != item["digest"]:
+        raise Review("锁定资料或文档依据已变化，请核对输入版本")
+
+
+def require_proof(t, req, *, channel="", candidates=None):
+    """A receipt or release must match the latest run of this exact input and channel."""
+    rid, version = req["id"], req["version"]
+    item = t.one("SELECT * FROM inputs WHERE request_id=? AND version=?", rid, version)
+    current = t.one(
+        """SELECT id,state,evidence,versions FROM runs WHERE request_id=? AND version=? AND channel=?
+           ORDER BY generation DESC LIMIT 1""",
+        rid,
+        version,
+        channel,
+    )
+    message = "文档依据与当前执行记录不符，请重新核对"
+    require(item and current and current["state"] == "succeeded" and current["evidence"], message, 409)
+    if candidates:
+        require(all(r["run_id"] == current["id"] for r in candidates), message, 409)
+    try:
+        policy = json.loads(item["policy"])
+        fields = json.loads(reveal(t.cfg, rid, item["fields"]))
+        check_input(item, fields, json.loads(item["manifest"]), policy)
+        expected = stamp(req["service"], policy)
+        actual = json.loads(reveal(t.cfg, current["id"], current["evidence"]))
+        versions = json.loads(current["versions"])
+        require(isinstance(actual, dict) and isinstance(versions, dict), message, 409)
+        require(
+            actual.get("reference") == expected
+            and versions.get("reference") == (expected and expected["version"]),
+            message,
+            409,
+        )
+    except (Review, InvalidTag, TypeError, ValueError) as exc:
+        raise HTTPException(409, message) from exc

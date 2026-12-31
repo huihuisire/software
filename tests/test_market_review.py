@@ -54,12 +54,12 @@ def test_channel_rules_are_frozen_and_can_change_independently(api, monkeypatch)
         rule = MARKETS[run["channel"]]
         assert proof["rule"] == rule
         assert run["versions"]["rule"] == rule["version"]
-        assert proof["checklist"]["members"] == 5
+        assert proof["checklist"]["members"] == 6
         assert proof["checklist"]["package"] == next(
             c["digest"] for c in before["candidates"] if c["channel"] == run["channel"]
         )
         assert proof["comparison"]["verified"] is False
-    monkeypatch.setitem(MARKETS, MI, {**MARKETS[MI], "version": "mi-demo-2", "height": 2000})
+    monkeypatch.setitem(MARKETS, MI, {**MARKETS[MI], "version": "mi-preview-3", "height": 2000})
     newer = prepare(api, dual=True)
     api.post("/ops/requests/" + first + "/retry", {**WHY, "channel": MI}, "复核")
     pending = detail(api, first)
@@ -81,7 +81,7 @@ def test_channel_rules_are_frozen_and_can_change_independently(api, monkeypatch)
     api.release(newer)
     public = api.get("/me/requests/" + first)
     assert all(set(m) == {"channel", "state"} for m in public["markets"])
-    assert "checklist" not in str(public) and "mi-demo" not in str(public)
+    assert "checklist" not in str(public) and "mi-phone" not in str(public)
     assert "runs" not in api.get("/ops/requests/" + first, "客服")
 
 
@@ -160,8 +160,14 @@ def test_receipt_requires_current_pack_and_cannot_be_rewritten(api):
 
 
 @pytest.mark.parametrize("broken", ["", "screens", "icon", "missing-record"])
-def test_historical_packages_check_screens_and_fields_before_release(api, broken):
-    rid = prepare(api)
+def test_historical_packages_check_screens_and_fields_before_release(api, broken, monkeypatch):
+    # Exercise the actual previous input format, even when today's API enforces 4+ images.
+    legacy = {"width": 1080, "height": 1920, "icon": 512, "count": 3, "version": "mi-demo-1"}
+    with monkeypatch.context() as patch:
+        patch.setattr("services.api.requests.reference_snapshot", lambda *args: None)
+        patch.setattr("services.production.market.submission_rules", lambda *args: {MI: legacy})
+        rid = prepare(api, files={k: v for k, v in FILES.items() if k != "screen4"})
+    assert detail(api, rid)["runs"][0]["evidence"]["rule"] == legacy
     with api.db.tx() as t:
         run = t.one("SELECT id,evidence,versions FROM runs WHERE request_id=?", rid)
         proof = json.loads(reveal(t.cfg, run["id"], run["evidence"]))

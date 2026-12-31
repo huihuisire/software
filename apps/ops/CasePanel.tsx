@@ -68,14 +68,26 @@ function Collation({ item, done }: { item: CaseRow; done: Update }) {
                         first === last ? String(first) : first + "–" + last,
                       )
                       .join("、")}{" "}
-                · 每页 {doc.perPage} 行
+                · 每 {doc.perPage} 行分页
               </small>
+              {!!doc.attention?.length && (
+                <small className="line-attention">
+                  待核对　
+                  {doc.attention
+                    .slice(0, 3)
+                    .map((p) => `原页 ${p.page} 非空 ${p.nonempty} 行`)
+                    .join("、")}
+                  {doc.attention.length > 3 && ` 等 ${doc.attention.length} 页`}
+                </small>
+              )}
             </dd>
           </div>
         ))}
       </dl>
       <p className="small">
         仅供内部演练核对。包内含 PDF、逐页原文和来源索引。
+        {copy.documents.some((d) => d.attention?.length) &&
+          "短页及空白行已列入清单，请按原件核实适用情形。"}
       </p>
       {available ? (
         <Approve

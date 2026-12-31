@@ -11,6 +11,7 @@ from infra.pdf_checks import checked_pdf
 from services.config import ROOT, Settings
 from services.db import sha
 from services.production.manual import Job, produce
+from services.references import snapshot
 
 
 def run(dest: Path):
@@ -48,7 +49,7 @@ def _run(dest: Path, fixtures: Path):
                 "role": "项目管理员",
                 "source": "自有测试站",
             },
-            {"template": "page-1"},
+            {"template": "page-1", "reference": snapshot("manual")},
             {},
             {},
             path,
@@ -69,6 +70,8 @@ def _run(dest: Path, fixtures: Path):
                 stage = o.kind
                 if o.kind == "pdf":
                     words = [
+                        [name, "开始之前", "项目管理员", "操作目录", "查看统计第 4 页", "遇到问题"]
+                    ] + [
                         [name, f"{k:02d} {title}", f"图 {k} {title}的操作界面", "核对结果"]
                         for k, title in enumerate(expected["manualPaths"], 1)
                     ]
@@ -82,7 +85,7 @@ def _run(dest: Path, fixtures: Path):
                     ] == expected["manualPaths"]
                 sample[o.kind] = sha(o.data)
                 (dest / (job.rid + "." + o.kind)).write_bytes(o.data)
-            sample.update(firstPass=True, cost=result.cost, pages=3)
+            sample.update(firstPass=True, cost=result.cost, pages=4)
         except Exception as e:  # noqa: BLE001 - retain every failed fixture, including renderer errors
             sample["failure"] = type(e).__name__
             sample["stage"] = stage

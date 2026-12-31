@@ -143,7 +143,7 @@ def matrix():
 def device():
     data = capture_mobile(authorized=True)
     images = data.pop("screens")
-    assert len(images) == 3 and len(set(data["digests"])) == 3
+    assert len(images) == 4 and len(set(data["digests"])) == 4
     path = save("rehearsal/device.json", data)
     for n, content in enumerate(images, 1):
         (path.parent / f"mobile-{n}.png").write_bytes(content)

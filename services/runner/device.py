@@ -12,7 +12,12 @@ def capture_mobile(*, authorized=False, available=True):
     if not authorized or not available:
         return {"status": "请使用客户提供的截图", "screens": []}
     fixture = Path(__file__).with_name("mobile.html").read_text("utf-8")
-    paths = [("项目概览", "春季展览"), ("我的任务", "整理参展清单"), ("团队统计", "林荫组")]
+    paths = [
+        ("项目概览", "春季展览"),
+        ("我的任务", "整理参展清单"),
+        ("团队统计", "林荫组"),
+        ("近期日程", "布展协调会"),
+    ]
     images = []
     try:
         with browser() as b:

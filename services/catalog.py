@@ -15,8 +15,27 @@ REGISTRATION = {"works", "software"}
 SOFTWARE_COLLATION = "a4-demo-1"
 DAY = 86400000
 MARKETS = {
-    "小米演练": {"width": 1080, "height": 1920, "icon": 512, "count": 3, "version": "mi-demo-1"},
-    "华为演练": {"width": 1080, "height": 2160, "icon": 768, "count": 3, "version": "hw-demo-1"},
+    "小米演练": {
+        "width": 1080,
+        "height": 1920,
+        "icon": 512,
+        "count": 4,
+        "minCount": 4,
+        "maxCount": 5,
+        "maxImageBytes": 5_000_000,
+        "version": "mi-phone-2",
+    },
+    "华为演练": {
+        "width": 450,
+        "height": 800,
+        "icon": 216,
+        "count": 4,
+        "minCount": 3,
+        "maxCount": 5,
+        "maxImageBytes": 2_000_000,
+        "maxIconBytes": 2_000_000,
+        "version": "hw-apk-2",
+    },
 }
 ACCOUNTS = {
     "甲": "customer",

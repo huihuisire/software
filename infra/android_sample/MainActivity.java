@@ -18,21 +18,23 @@ import android.widget.TextView;
 
 // Original, offline test fixture. Only this in-repository application is packaged.
 public final class MainActivity extends Activity {
-    private static final String[] TABS = {"项目概览", "我的任务", "团队统计"};
+    private static final String[] TABS = {"项目概览", "我的任务", "团队统计", "近期日程"};
     private static final String[][] ROWS = {
         {"春季展览", "图书角搭建", "夏日读书会"},
         {"整理参展清单", "复核物料预算", "预约活动场地"},
-        {"林荫组", "青竹组", "白露组"}
+        {"林荫组", "青竹组", "白露组"},
+        {"布展协调会", "阅读分享", "活动复盘"}
     };
     private static final String[][] DETAILS = {
         {"项目筹备  ·  林荫组", "采购阶段  ·  青竹组", "报名阶段  ·  白露组"},
         {"今天  09:30", "今天  14:00", "明天  10:00"},
-        {"完成 6 项，共 10 项", "完成 8 项，共 10 项", "完成 3 项，共 10 项"}
+        {"完成 6 项，共 10 项", "完成 8 项，共 10 项", "完成 3 项，共 10 项"},
+        {"周三  10:00 · 展览厅", "周四  14:00 · 图书角", "周五  16:30 · 会议室"}
     };
     private static final String[] COLORS = {"#16735C", "#315FA7", "#954922"};
     private static final String[] PAPERS = {"#DEF4EA", "#E6EEFC", "#FFEDDB"};
     private static final int[] COUNTS = {6, 8, 3};
-    private final TextView[] tabs = new TextView[3];
+    private final TextView[] tabs = new TextView[TABS.length];
     private TextView title;
     private LinearLayout list;
 
@@ -63,7 +65,7 @@ public final class MainActivity extends Activity {
     }
     private void select(int index) {
         title.setText(TABS[index]);
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < TABS.length; i++) {
             tabs[i].setSelected(i == index);
             tabs[i].setBackground(fill(i == index ? "#FFFFFF" : "#E3EFEB", 12));
             tabs[i].setTextColor(Color.parseColor(i == index ? "#075843" : "#47625D"));
@@ -137,7 +139,7 @@ public final class MainActivity extends Activity {
         LinearLayout nav = stack(false);
         nav.setBackground(fill("#E3EFEB", 15));
         nav.setPadding(dp(4), dp(4), dp(4), dp(4));
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < TABS.length; i++) {
             final int slot = i;
             TextView tab = label(TABS[i], 15, "#075843", true);
             tab.setGravity(Gravity.CENTER);

@@ -11,6 +11,7 @@ from services.api.operations import accessible, touch
 from services.db import pack
 from services.production.market import STATES, archive, decision, verify_package
 from services.production.types import Review
+from services.references import require_proof
 from services.security import Reason, check, require, reveal
 
 router = APIRouter()
@@ -19,6 +20,7 @@ router = APIRouter()
 def checked_material(t, req, row, data):
     """Verify the exact order, channel and generation before accepting a receipt or releasing."""
     rid, channel = req["id"], row["channel"]
+    require_proof(t, req, channel=channel, candidates=[row])
     record = t.one(
         """SELECT m.rule,m.state,m.receipt,m.link,r.evidence,r.versions,i.fields,i.manifest
            FROM markets m JOIN runs r ON m.request_id=r.request_id AND r.channel=m.channel
@@ -48,7 +50,7 @@ def checked_material(t, req, row, data):
     versions = json.loads(record["versions"])
     rule = json.loads(record["rule"])
     original_icon = None
-    if versions.get("tool") == "local-1":
+    if versions.get("tool") == "local-1" and "minCount" not in rule and "reference" not in versions:
         # A legacy queued run may already have been processed by the upgraded worker.
         if "checklist" not in proof:
             icon = json.loads(record["manifest"]).get("icon")
@@ -56,7 +58,8 @@ def checked_material(t, req, row, data):
             original_icon = storage.get(t, rid, icon["id"], "original")
     else:
         require(
-            versions.get("rule") == rule["version"] and versions.get("tool") == "app-pack-1",
+            versions.get("rule") == rule["version"]
+            and versions.get("tool") == ("app-pack-2" if "minCount" in rule else "app-pack-1"),
             "请核对当前市场规则和工具版本",
             409,
         )

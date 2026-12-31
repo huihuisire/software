@@ -1,0 +1,125 @@
+{
+  "version": "cn-20261231.1",
+  "checked": "2026-12-31",
+  "sources": {
+    "gb-doc": {
+      "type": "推荐性国标",
+      "name": "GB/T 8567-2006 计算机软件文档编制规范",
+      "date": "2006-03-14",
+      "url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=84C42B6277D2714B7176B10C6E6B1A44",
+      "note": "国家标准全文公开系统标注现行。按 7.23 核对说明书范围、环境、角色、操作和异常处理。7.11 和 7.14 用于需求与数据库文档选项。依合同裁剪，未做符合性认证。"
+    },
+    "gb-test": {
+      "type": "推荐性国标",
+      "name": "GB/T 9386-2008 计算机软件测试文档编制规范",
+      "date": "2008-04-11",
+      "url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=FF19A3A7A277347B1DF61379F5EA5276",
+      "note": "国家标准全文公开系统标注现行。参照第 6 章和 9.3、10.3.3、11.3 区分用例、环境、输入、预期、实测、偏差与结论。测试记录不能代替项目验收签署。"
+    },
+    "manual-jn": {
+      "type": "公开案例",
+      "name": "济南公共资源交易中心 · 定标与评审的两份操作手册",
+      "date": "2026-12-24",
+      "url": "https://jnggzy.jinan.gov.cn/col/col76230/art/2026/art_445ba145b8127409689c23708ead5ed8.html",
+      "note": "实读通知中两份 DOCX，按招标代理、定标委员会区分读者，目录列页码，功能介绍后按任务配图。只借鉴组织方式。"
+    },
+    "soft-law": {
+      "type": "部门规章",
+      "name": "国家版权局 · 计算机软件著作权登记办法",
+      "date": "2002-02-20",
+      "url": "https://www.ncac.gov.cn/xxfb/flfg/bmgz/202410/t20241015_869486.html",
+      "note": "第 7 至 13、17 至 18、21 条。核对统一申请表、鉴别材料和证明文件。普通交存分源程序与一种文档，各取前后连续 30 页，不足 60 页全取。除特定情况外每页分别不少于 50、30 行。A4 纸。特殊情况、例外交存及封存另核。"
+    },
+    "soft-case": {
+      "type": "公开案例",
+      "name": "清华大学能源与动力工程系 · 抽水蓄能电站软件登记成果",
+      "date": "2026-09-08",
+      "url": "https://www.depe.tsinghua.edu.cn/info/1303/1755.htm",
+      "note": "采用成果页面所列的证书日期。核对名称、版本和证书标识的区别。成果清单未公开全套申报原件，不能反推具体受理格式。"
+    },
+    "works-law": {
+      "type": "部门规章",
+      "name": "国家版权局 · 作品自愿登记试行办法",
+      "date": "1994-12-31",
+      "url": "https://www.ncac.gov.cn/xxfb/flfg/bmgz/202410/t20241015_869484.html",
+      "note": "第 3、4、8 条。核实适用登记机关、主体、身份和权利归属证明。作品样本、创作记录及必要授权分开留存。"
+    },
+    "works-bj": {
+      "type": "地方办事指南",
+      "name": "国家政务服务平台 · 北京市作品自愿登记",
+      "date": null,
+      "url": "https://gjzwfw.www.gov.cn/fwmh/item/v3/item_TE1100000000371742200073900100001.do",
+      "note": "仅作北京办事示例。区分作者本名和作品署名，标明创作性质、原作出处、完成与首次发表情况。其他地区须按当地要求复核。"
+    },
+    "works-case": {
+      "type": "公开案例",
+      "name": "检察机关知识产权保护典型案例 · 虚假发表说明及权属争议",
+      "date": "2026-04-22",
+      "url": "https://www.zqjcy.gov.cn/alpd/zdxal/202604/t20260423_7698897.shtml",
+      "note": "用作反例。登记记录本身不足以替代原作和真实创作过程的核查，平台不得代写虚构的创作或发表经历。"
+    },
+    "contract-jm": {
+      "type": "公开案例",
+      "name": "江门市城市管理和综合执法局 · 生命线工程二期采购",
+      "date": "2026-12-06",
+      "url": "https://www.jiangmen.gov.cn/bmpd/jmscsglhzhzfj/zwgk/tzgg/content/post_3597677.html",
+      "note": "第一节第四项列出具体交付品和对接测试报告。按实际合同核对目录和测试依据。该公告只能说明采购要求，不能证明已验收。"
+    },
+    "mi-create": {
+      "type": "平台指南",
+      "name": "小米 · 应用创建操作指南",
+      "date": "2025-02-27",
+      "url": "https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1072",
+      "note": "中国大陆手机应用，展示信息及图形信息。竖图 4 至 5 张，1080 × 1920 PNG，每张至多 5 MB，图标 512 × 512 PNG。简介与应用介绍是不同字段。"
+    },
+    "mi-review": {
+      "type": "平台指南",
+      "name": "小米 · 应用审核规范",
+      "date": "2023-09-15",
+      "url": "https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1080",
+      "note": "截图与闪屏章节写 3 至 5 张。针对新建应用，同时满足创建指南，取交集 4 至 5 张。图片需清晰、不重复并能反映实际功能。"
+    },
+    "hw-apk": {
+      "type": "平台指南",
+      "name": "华为 · 应用素材规范 · APK 应用（手机）",
+      "date": "2026-12-16",
+      "url": "https://developer.huawei.com/consumer/cn/doc/app/agc-help-app-material-requirement-0000001146534651#section2967104663313",
+      "note": "限手机 APK 竖屏路径。选 PNG，图标 216 × 216，竖图 3 至 5 张、450 × 800，各至多 2 MB。HarmonyOS、平板与其他终端须另选规则。"
+    },
+    "app-case": {
+      "type": "公开案例",
+      "name": "小米应用商店 · 微博应用详情",
+      "date": "2026-12-30",
+      "url": "https://app.mi.com/details?id=com.sina.weibo",
+      "note": "以查阅时商店显示的版本更新日为准。观察展示名称、版本、更新说明、包名、隐私政策的层次。上架页面会变化，不据此推断后台上传规格或数据行为。"
+    },
+    "acceptance-hn": {
+      "type": "公开案例",
+      "name": "河南财经政法大学 · 研究生教育管理信息化平台建设项目验收报告公示",
+      "date": "2026-12-23",
+      "url": "https://pdsbfx.zfcg.henan.gov.cn/henan/content?bz=1&channelCode=H601402&infoId=2065752",
+      "note": "12 月 21 日验收，23 日公示。核对公告与一页验收单，区分项目、合同、标的及完成情况。验收日期、意见和签署由有权人员确认。"
+    },
+    "works-yiyang": {
+      "type": "公开案例",
+      "name": "国家版权局 · 湖南益阳将版权公共服务送到创作者身边",
+      "date": "2026-12-18",
+      "url": "https://www.ncac.gov.cn/xxfb/yjdt/202612/t20261230_1022080.html",
+      "note": "以页面署名日期为准。报道涉及剪纸与插画、原创小说、戏曲手稿等登记服务。整理时按原作类型分别核查原图、章节和场次，具体编号是内部约定。"
+    },
+    "soft-thu": {
+      "type": "公开案例",
+      "name": "清华大学法学院 · 法制史智能问答小程序获国家版权局计算机软件著作权登记证书",
+      "date": "2026-12-16",
+      "url": "https://www.law.tsinghua.edu.cn/info/1134/20801.htm",
+      "note": "12 月 4 日获证，16 日发布。公开报道将软件全称、简称、著作权人与共同开发团队分开说明。办理核对真实开发与归属关系，报道未公开全套申报原件。"
+    }
+  },
+  "profiles": {
+    "manual": ["gb-doc", "manual-jn"],
+    "software": ["soft-law", "soft-thu", "soft-case"],
+    "works": ["works-law", "works-bj", "works-yiyang", "works-case"],
+    "acceptance": ["gb-doc", "gb-test", "contract-jm", "acceptance-hn"],
+    "app": ["mi-create", "mi-review", "hw-apk", "app-case"]
+  }
+}

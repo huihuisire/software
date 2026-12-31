@@ -96,8 +96,18 @@ def test_upload_to_private_delivery_preserves_order(api, order):
         rel = doc.inline_shapes[i - 1]._inline.xpath(".//a:blip")[0].get(qn("r:embed"))
         assert sha(doc.part.related_parts[rel].blob) == evidence[i - 1]["digest"]
     assert [p.text for p in doc.paragraphs if p.style.name == "Heading 1"] == [v[0] for v in expected]
+    expected.insert(
+        0,
+        [
+            "操作目录",
+            "开始之前",
+            "遇到问题",
+            *[f"管理区域 {key} 第 {i} 页" for i, key in enumerate(order, 2)],
+        ],
+    )
     with checked_pdf(docs["pdf"], expected, "交付结果") as rendered:
-        assert len(rendered) == len(order)
+        assert len(rendered) == len(order) + 1
+        assert run["evidence"]["pages"] == len(rendered)
 
 
 def test_missing_reordered_step_only_allows_its_file(api):

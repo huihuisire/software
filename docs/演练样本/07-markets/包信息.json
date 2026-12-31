@@ -1,9 +1,10 @@
 {
-  "status": "自有移动 Web，Chromium 触屏模拟",
+  "status": "自有 Android 样例，无窗口模拟器",
   "digests": [
-    "232b8277c27a698fa415c409007f496deebc5e4ae6374b5f7f29ad0febe6dddc",
-    "b5a01486ad49ee373605d23714777b448afedc4e85af332f90cc78845c9753a3",
-    "98b93c68eb1398bb0c221381a6ae0343738a693d51bee044012a7921f3194656"
+    "63b9b4f73dc15698efd6a251198bdf6314c3a070c28e21910217e250d5f86c51",
+    "1ab123540abe04f59459f1dbf068e7b71550b23a93bdc56fdfd1787ba39fbf55",
+    "2e32859e5e3408014f29c3396bf3dc26cecc10617cdd1ca515b3b21df67fb6af",
+    "afb3b88cb49949c84a904c782585365b0c8795196e5135d73d4f29f9124c8bf5"
   ],
   "package": "cn.example.qingzhu",
   "version": "V1.0",

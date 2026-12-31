@@ -25,6 +25,7 @@ from services.db import sha
 from services.production.acceptance import produce
 from services.production.manual import produce as produce_manual
 from services.production.types import Job
+from services.references import snapshot
 
 FOLDER = OUT / "office"
 PDF = FOLDER / "pdf"
@@ -58,6 +59,8 @@ def long_manual():
         "version": "V2.1.0 DEMO Test Version",
         "role": "跨地区项目协作负责人及所属事业部项目统计管理专员",
         "source": "上传截图",
+        "preparation": "请核对浏览器、当前账号、所属部门以及项目权限。" * 4,
+        "recovery": "如遇异常，请记录操作时间和错误信息，停止重复提交。" * 4,
         "stepOrder": order,
     }
     files, names, expected = {}, {}, []
@@ -80,10 +83,30 @@ def long_manual():
         )
     fields["consent"] = True
     validate_fields("manual", fields, final=True)
-    job = Job("UPLOAD", "manual", 1, fields, {"template": "page-1"}, files, names, Settings.site)
+    job = Job(
+        "UPLOAD",
+        "manual",
+        1,
+        fields,
+        {"template": "page-1", "reference": snapshot("manual")},
+        files,
+        names,
+        Settings.site,
+    )
     for output in produce_manual(job).outputs:
         (FOLDER / ("UPLOAD." + output.kind)).write_bytes(output.data)
-    return expected
+    return [
+        [
+            fields["title"],
+            "开始之前",
+            fields["preparation"],
+            "操作目录",
+            *[f"{i:02} {fields['heading' + key]}第 {i + 1} 页" for i, key in enumerate(order, 1)],
+            "遇到问题",
+            fields["recovery"],
+        ],
+        *expected,
+    ]
 
 
 def prepare():
@@ -95,6 +118,15 @@ def prepare():
         original = OUT / "benchmark" / (stem + ".docx")
         shutil.copyfile(original, FOLDER / original.name)
         items[stem] = [
+            [
+                title,
+                "开始之前",
+                "项目管理员",
+                "操作目录",
+                *[f"{i:02} {name}第 {i + 1} 页" for i, name in enumerate(expected["manualPaths"], 1)],
+                "遇到问题",
+            ]
+        ] + [
             [title, f"{n:02d} {name}", f"图 {n} {name}的操作界面", "核对结果"]
             for n, name in enumerate(expected["manualPaths"], 1)
         ]
@@ -105,7 +137,7 @@ def prepare():
         "acceptance",
         1,
         fields,
-        {},
+        {"reference": snapshot("acceptance")},
         {k: pair[1] for k, pair in files.items()},
         {k: pair[0] for k, pair in files.items()},
         Settings.site,
@@ -116,8 +148,13 @@ def prepare():
             stem = f"CHAPTER-{i:02}"
             (FOLDER / (stem + ".docx")).write_bytes(z.read(f"{i:02}-{chapter}.docx"))
             items[stem] = [[fields["title"], chapter + "文档", fields["version"]]]
+            items[stem][0].extend(["DEMO-P01", "DEMO-C01"])
             if chapter in ("测试", "验收"):
-                items[stem][0].append("未验证")
+                items[stem][0].extend(["未验证", "合同第 3 行", "据记录通过", "T01"])
+            if chapter == "测试":
+                items[stem][0].extend(["环境", "输入", "预期", "观察", "测试基线"])
+            if chapter == "验收":
+                items[stem][0].extend(["待核对条款 C2", "合同双方在正式验收时确认"])
     return items
 
 
@@ -136,7 +173,9 @@ def check(items, office):
         elif stem == "UPLOAD":
             files = [("uploadWord", PDF / "UPLOAD.pdf"), ("uploadPdf", FOLDER / "UPLOAD.pdf")]
         for kind, path in files:
-            with checked_pdf(path, expected, f"{stem} {kind}") as rendered:
+            with checked_pdf(
+                path, expected, f"{stem} {kind}", word_toc=kind in ("manual", "uploadWord")
+            ) as rendered:
                 for i in range(len(rendered)):
                     with closing(rendered[i]) as page, closing(page.render(scale=1.25)) as bitmap:
                         picture = bitmap.to_pil()
@@ -150,9 +189,9 @@ def check(items, office):
         if kind in ("chapters", "uploadWord", "uploadPdf"):
             grid(files, FOLDER / (kind + ".jpg"), w=425, h=615, cols=4)
         else:
-            grid(files[:3], FOLDER / (kind + ".jpg"), w=500, h=720, cols=3)
+            grid(files[:4], FOLDER / (kind + ".jpg"), w=435, h=626, cols=4)
             for n in range(4):
-                grid(files[n * 15 : (n + 1) * 15], FOLDER / f"{kind}-{n + 1}.jpg", w=295, h=426, cols=5)
+                grid(files[n * 20 : (n + 1) * 20], FOLDER / f"{kind}-{n + 1}.jpg", w=295, h=426, cols=5)
     info = {
         "renderer": office,
         "scope": "合成说明书与八章节验收文档，校验页数、文字、非空画面和摘要",

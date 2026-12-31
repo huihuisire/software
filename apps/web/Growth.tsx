@@ -127,37 +127,67 @@ function LocalCheck() {
     <div className="stack">
       <label>
         本地检查截图尺寸（可选）
+        <small className="muted">
+          小米手机需 4 至 5 张，华为手机 APK 需 3 至 5 张。双市场请准备 4 至 5
+          张不同的竖图。
+        </small>
         <input
           type="file"
           accept="image/png,image/jpeg"
           multiple
           onChange={(e) => {
             const files = Array.from(e.target.files ?? []);
+            show("");
+            if (!files.length) return;
+            if (
+              files.length > 5 ||
+              files.some((f) => f.size > 12 * 1024 * 1024)
+            ) {
+              show("一次最多检查 5 张，每张原图最多 12 MB。");
+              return;
+            }
             action.run(async () => {
               const items = await Promise.all(
                 files.map(async (f) => {
                   const img = await createImageBitmap(f);
-                  const dimensions =
-                    img.width +
-                    " × " +
-                    img.height +
-                    (img.width < img.height ? " 竖图" : " 需要竖图");
+                  const item = {
+                    size: img.width + " × " + img.height,
+                    problem:
+                      img.width >= img.height
+                        ? "需竖图"
+                        : img.width < 320
+                          ? "宽度不足 320 像素"
+                          : "",
+                  };
                   img.close();
-                  return dimensions;
+                  return item;
                 }),
               );
+              const result = items.some((i) => i.problem)
+                ? "请调整标记的画面。"
+                : files.length < 3
+                  ? "数量不足。"
+                  : files.length === 3
+                    ? "数量满足华为手机 APK，小米还需 1 张。"
+                    : "数量和方向符合双市场要求。";
               show(
                 "共 " +
                   files.length +
-                  " 张，演练标准为 3 张竖图。" +
-                  items.join("、"),
+                  " 张。" +
+                  result +
+                  " " +
+                  items
+                    .map(
+                      (item, i) => `图 ${i + 1}　${item.size} ${item.problem}`,
+                    )
+                    .join("、"),
               );
             });
           }}
         />
       </label>
       <Feedback {...action} />
-      {result && <p>{result}</p>}
+      {result && <p role="status">{result}</p>}
     </div>
   );
 }
