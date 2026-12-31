@@ -53,15 +53,19 @@ ILLUSTRATIONS = [
             "360-dispatch-dashboard.png",
             "360-sign.png",
             "390-wrong-identity.png",
+            "360-operations-input.png",
+            "390-operations-attachments.png",
+            "768-operations-confirm.png",
+            "1440-operations-review.png",
         )
     ],
     *[
         FLOWS + f"motion-{flow}-{frame}.png"
-        for flow in ("hero", "step", "timeline", "drawer")
+        for flow in ("hero", "step", "timeline", "drawer", "add-operation")
         for frame in ("start", "middle", "end")
     ],
     *[f"rehearsal/mobile-{n}.png" for n in (1, 2, 3)],
-    *[f"office/{kind}.jpg" for kind in ("manual", "native", "chapters")],
+    *[f"office/{kind}.jpg" for kind in ("manual", "native", "chapters", "uploadPdf", "uploadWord")],
     *[f"office/{kind}-{n}.jpg" for kind in ("manual", "native") for n in range(1, 5)],
     "benchmark/BENCH-01.docx",
     "benchmark/BENCH-01.pdf",
@@ -147,10 +151,26 @@ def checks():
         "说明书样本",
     )
     ensure(
-        office["docxCount"] == 28 and office["pages"] == {"manual": 60, "chapters": 8, "native": 60},
+        office["docxCount"] == 29
+        and office["pages"]
+        == {
+            "manual": 60,
+            "chapters": 8,
+            "native": 60,
+            "uploadWord": 8,
+            "uploadPdf": 8,
+        },
         "独立排版",
     )
     rendered = {r["sample"]: r for r in office["results"]}
+    uploaded = rendered["UPLOAD"]
+    for kind, filename in [
+        ("docx", "UPLOAD.docx"),
+        ("uploadWord", "pdf/UPLOAD.pdf"),
+        ("uploadPdf", "UPLOAD.pdf"),
+    ]:
+        digest = uploaded[kind] if kind == "docx" else uploaded[kind]["sha256"]
+        ensure(digest == sha((OUT / "office" / filename).read_bytes()), "八项操作 " + kind)
     screenshots = set()
     shortcuts = set()
     for sample in benchmark["samples"]:
@@ -221,6 +241,13 @@ def checks():
         "设备采集",
     )
     fields = read(FLOWS + "fields.json")
+    ensure(
+        any(
+            x["service"] == "manual" and x.get("order") == [1, 4, 3] and x["supplement"] == 2
+            for x in fields
+        ),
+        "操作换序与指定补件",
+    )
     ensure(
         set(x["service"] for x in fields) == set(CATALOG)
         and all(

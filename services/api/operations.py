@@ -137,10 +137,14 @@ def detail(rid: str, db: DB, actor: QueueUser):
         if actor.role == "support":
             return result
         snapshot = t.one(
-            "SELECT policy,digest FROM inputs WHERE request_id=? AND version=?", rid, req["version"]
+            "SELECT policy,digest,manifest FROM inputs WHERE request_id=? AND version=?",
+            rid,
+            req["version"],
         )
+        originals = set()
         if snapshot:
             result.update(policy=json.loads(snapshot["policy"]), digest=snapshot["digest"])
+            originals = {item["id"] for item in json.loads(snapshot["manifest"]).values()}
         result.update(
             fields=fields if req["submitted"] else {},
             runs=[
@@ -156,11 +160,15 @@ def detail(rid: str, db: DB, actor: QueueUser):
                               ON b.id=s.blob_id WHERE s.request_id=? AND s.status='candidate' ORDER BY s.name""",
                 rid,
             ),
-            files=t.all(
-                """SELECT id,name,size,digest,slot,area,expires FROM blobs WHERE request_id=? AND deleted IS NULL
-                         AND area!='final' ORDER BY created DESC""",
-                rid,
-            )
+            files=[
+                b
+                for b in t.all(
+                    """SELECT id,name,size,digest,slot,area,expires FROM blobs WHERE request_id=? AND deleted IS NULL
+                             AND area!='final' ORDER BY created DESC""",
+                    rid,
+                )
+                if b["area"] != "original" or b["id"] in originals
+            ]
             if req["submitted"]
             else [],
             audit=t.all(
@@ -292,6 +300,11 @@ def inspect_file(rid: str, key: str, body: Reason, db: DB, actor: ReviewUser):
         require(req["submitted"] and req["authority"] and req["state"] != "closed")
         blob = t.one("SELECT * FROM blobs WHERE id=? AND request_id=?", key, rid)
         require(blob)
+        if blob["area"] == "original":
+            manifest = t.scalar(
+                "SELECT manifest FROM inputs WHERE request_id=? AND version=?", rid, req["version"]
+            )
+            require(manifest and json.loads(manifest).get(blob["slot"], {}).get("id") == key)
         data = storage.get(t, rid, key, "original", "staging", "pilot")
         touch(t, req, actor, "复核文件 " + key, body.reason)
         return attachment(data, blob["name"])

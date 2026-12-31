@@ -3,6 +3,7 @@ import { ChevronRight, Search, TriangleAlert } from "lucide-react";
 import {
   byId,
   download,
+  operationList,
   post,
   services,
   stages,
@@ -290,6 +291,7 @@ function Drawer({
   const review = staff?.role !== "support";
   const path = "/ops/requests/" + id;
   const s = item && byId(item.service);
+  const operations = s && item.fields ? operationList(s, item.fields) : [];
   const frozenCase = item?.receipts?.some(
     (r) =>
       r.status === "unknown" ||
@@ -390,6 +392,22 @@ function Drawer({
                     <span>{String(item.fields![f.key])}</span>
                   </div>
                 ))}
+              {operations.map((op) => (
+                <div key={op.id} className="kv">
+                  <span>操作 {op.number}</span>
+                  <div>
+                    {op.title && <strong>{op.title}</strong>}
+                    <p>{op.action}</p>
+                    {op.expected && <p>预期结果　{op.expected}</p>}
+                    <small className="muted">
+                      {item.files?.find(
+                        (file) =>
+                          file.area === "original" && file.slot === op.slot.key,
+                      )?.name || "待补充截图"}
+                    </small>
+                  </div>
+                </div>
+              ))}
             </Entries>
           )}
           {review && item.policy?.rule && <CasePanel item={item} done={done} />}

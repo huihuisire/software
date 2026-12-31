@@ -22,6 +22,7 @@ import {
   applicable,
   byId,
   download,
+  operationList,
   post,
   stages,
   stamp,
@@ -29,12 +30,12 @@ import {
   useAction,
   useData,
   useSession,
-  type Field,
   type Slot,
   type Value,
   type Values,
 } from "../../packages/ui/api";
 import { Back, Feedback, Loading, Modal } from "../../packages/ui/common";
+import { FieldInput, OperationList } from "./Fields";
 
 interface Summary {
   id: string;
@@ -316,107 +317,16 @@ function Stage({ value }: { value: string }) {
     </span>
   );
 }
-function FieldInput({
-  field,
-  value,
-  change,
-  error,
-}: {
-  field: Field;
-  value?: Value;
-  change: (v: Value) => void;
-  error?: string;
-}) {
-  const id = "field-" + field.key;
-  const props = {
-    id,
-    "aria-invalid": !!error,
-    "aria-describedby": error ? id + "-error" : undefined,
-    value: String(value ?? ""),
-    onChange: (e: { target: { value: string } }) => change(e.target.value),
-  };
-  const choices = field.choices;
-  const selected = Array.isArray(value) ? value : [];
-  return (
-    <div
-      className={
-        field.type === "textarea" || field.type === "multi" ? "span-all" : ""
-      }
-    >
-      {field.type === "multi" ? (
-        <fieldset id={id} tabIndex={-1}>
-          <legend>{field.label}</legend>
-          <div className="row choices">
-            {choices?.map((c) => (
-              <label className="check" key={c}>
-                <input
-                  type="checkbox"
-                  checked={selected.includes(c)}
-                  onChange={(e) =>
-                    change(
-                      e.target.checked
-                        ? [...selected, c]
-                        : selected.filter((i) => i !== c),
-                    )
-                  }
-                />
-                {c}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      ) : (
-        <label>
-          {field.label}
-          {choices ? (
-            <select {...props}>
-              <option value="">请选择</option>
-              {choices.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          ) : field.type === "textarea" ? (
-            <textarea
-              {...props}
-              rows={3}
-              maxLength={field.max}
-              placeholder={field.placeholder}
-            />
-          ) : (
-            <input
-              {...props}
-              maxLength={field.type === "number" ? 3 : (field.max ?? 64)}
-              type={field.type ?? "text"}
-              min={field.type === "number" ? 1 : undefined}
-              max={
-                field.type === "number"
-                  ? field.max
-                  : field.type === "date"
-                    ? new Date().toISOString().slice(0, 10)
-                    : undefined
-              }
-              placeholder={field.placeholder}
-            />
-          )}
-        </label>
-      )}
-      {error && (
-        <div className="hint-error" id={id + "-error"} role="alert">
-          {error}
-        </div>
-      )}
-    </div>
-  );
-}
-
 function Upload({
   slot,
   name,
+  description,
   disabled,
   onUpload,
 }: {
   slot: Slot;
   name?: string;
+  description?: string;
   disabled: boolean;
   onUpload: (file: File) => Promise<void>;
 }) {
@@ -432,6 +342,7 @@ function Upload({
     <div className="upload">
       <label htmlFor={"file-" + slot.key}>
         {slot.label}
+        {description && <span className="upload-action">{description}</span>}
         <small>
           {slot.types.join(" / ").toUpperCase()}，单个文件最多 12 MB
         </small>
@@ -480,14 +391,27 @@ function Form({
   const [conflicted, conflict] = useState(false);
   const [sending, sendStatus] = useState(0);
   const [confirm, setConfirm] = useState(false);
+  const [discard, setDiscard] = useState<{
+    key: string;
+    value: Value;
+    title: string;
+    focus: string;
+  }>();
   const action = useAction();
   const heading = useRef<HTMLHeadingElement>(null);
   const revision = useRef(draft.revision);
   const last = useRef(JSON.stringify(draft.fields));
   const pending = useRef(Promise.resolve());
+  const queued = useRef(0);
+  const editing = useRef(last.current);
   const timer = useRef<number | undefined>(undefined);
+  const nextFocus = useRef("");
   const fields = s.fields.filter((i) => applicable(i, v));
-  const slots = s.uploads.filter((i) => applicable(i, v));
+  const operations = operationList(s, v);
+  const slots = operations.length
+    ? operations.map((op) => op.slot)
+    : s.uploads.filter((i) => applicable(i, v));
+  const remaining = operations.filter((op) => !files[op.slot.key]);
   const locked = action.busy || sending > 0 || conflicted;
   function checkConflict(e: unknown) {
     if (
@@ -506,7 +430,7 @@ function Form({
     const serialized = JSON.stringify(values);
     const save = async () => {
       if (serialized === last.current) {
-        saveStatus("已保存");
+        saveStatus(serialized === editing.current ? "已保存" : "待保存");
         saveFail("");
         return;
       }
@@ -518,7 +442,7 @@ function Form({
         );
         last.current = serialized;
         revision.current = data.revision;
-        saveStatus("已保存");
+        saveStatus(serialized === editing.current ? "已保存" : "待保存");
         saveFail("");
       } catch (e) {
         if (e instanceof ApiError && e.status === 409) conflict(true);
@@ -529,12 +453,17 @@ function Form({
         throw e;
       }
     };
-    pending.current = pending.current.then(save, save);
+    queued.current++;
+    pending.current = pending.current.then(save, save).finally(() => {
+      queued.current--;
+    });
     return pending.current;
   }
   useEffect(() => {
     if (conflicted) return;
-    if (JSON.stringify(v) === last.current) {
+    editing.current = JSON.stringify(v);
+    // An undo can match the last receipt while a different order is still in flight.
+    if (editing.current === last.current && !queued.current) {
       saveStatus("已保存");
       saveFail("");
       return;
@@ -545,7 +474,7 @@ function Form({
   }, [v, conflicted]);
   useEffect(() => {
     const block = (e: BeforeUnloadEvent) => {
-      if (JSON.stringify(v) !== last.current) {
+      if (JSON.stringify(v) !== last.current || queued.current) {
         e.preventDefault();
         e.returnValue = true;
       }
@@ -556,22 +485,67 @@ function Form({
   useEffect(() => {
     heading.current?.focus();
   }, [step]);
-  function change(key: string, value: Value) {
+  useEffect(() => {
+    if (!nextFocus.current || discard) return;
+    document.getElementById(nextFocus.current)?.focus();
+    nextFocus.current = "";
+  }, [v, discard]);
+  function change(key: string, value: Value, focus = "", confirmed = false) {
     const values = { ...v, [key]: value };
     for (const f of s.fields) if (!applicable(f, values)) delete values[f.key];
     const nextFiles = { ...files };
     for (const f of s.uploads)
       if (!applicable(f, values)) delete nextFiles[f.key];
-    setFiles(nextFiles);
-    set(values);
-    errors({ ...invalid, [key]: "" });
-    action.setError("");
+    const nextOps = operationList(s, values);
+    const removed = operations.filter(
+      (op) => !nextOps.some((next) => next.id === op.id),
+    );
+    const hasFiles = removed.some((op) => files[op.slot.key]);
+    if (
+      !confirmed &&
+      (hasFiles || removed.some((op) => op.fields.some((f) => v[f.key])))
+    ) {
+      setDiscard({
+        key,
+        value,
+        focus,
+        title:
+          key === "source" ? "切换资料方式" : "删除操作 " + removed[0].number,
+      });
+      return;
+    }
+    if (!nextOps.length) delete values.stepOrder;
+    const nextErrors = { ...invalid, [key]: "" };
+    for (const op of removed) {
+      for (const field of op.fields) {
+        delete values[field.key];
+        delete nextErrors[field.key];
+      }
+      delete nextFiles[op.slot.key];
+    }
+    if (key !== "consent" && values.consent) values.consent = false;
+    const apply = () => {
+      nextFocus.current = focus;
+      setDiscard(undefined);
+      setFiles(nextFiles);
+      set(values);
+      errors(nextErrors);
+      action.setError("");
+    };
+    if (hasFiles) {
+      // Commit a removed attachment before that stable key can be reused.
+      action.run(async () => {
+        await persist(values);
+        apply();
+      });
+    } else apply();
   }
   function move(to: number) {
     const bad: Record<string, string> = {};
     if (to > step && step === 0) {
-      for (const f of fields) {
+      for (const f of [...fields, ...operations.flatMap((op) => op.fields)]) {
         const val = v[f.key];
+        if (f.optional && !val) continue;
         if (!val || (Array.isArray(val) && !val.length) || !String(val).trim())
           bad[f.key] = "请填写" + f.label;
         if (
@@ -612,10 +586,15 @@ function Form({
           service === "manual" &&
           slots.length &&
           !slots.some((i) => files[i.key])
-        )
+        ) {
+          document.getElementById("file-" + slots[0].key)?.focus();
           throw new ApiError(422, "请至少上传一张截图。");
+        }
       }
-      await persist(v);
+      const returning = step === 2 && to < step && v.consent;
+      const nextValues = returning ? { ...v, consent: false } : v;
+      await persist(nextValues);
+      if (returning) set(nextValues);
       next(to);
     });
   }
@@ -679,6 +658,18 @@ function Form({
                 />
               ))}
             </div>
+            {operations.length > 0 && s.operations && (
+              <OperationList
+                operations={operations}
+                ids={s.operations.ids}
+                values={v}
+                files={files}
+                errors={invalid}
+                locked={locked}
+                change={change}
+                reorder={(keys, focus) => change("stepOrder", keys, focus)}
+              />
+            )}
             {service === "manual" && v.source === "自有测试站" && (
               <p className="note">
                 演练站点仅提供「项目管理员」角色，可新建项目、查询项目和查看统计。其他角色或软件请改用上传截图。
@@ -694,9 +685,17 @@ function Form({
                   仅上传本单所需的脱敏材料。传输中断可重新选择原文件续传。
                 </p>
                 {service === "manual" && (
-                  <p className="note">
-                    每项操作对应一张截图。遗漏的截图会生成一项指定待办。
-                  </p>
+                  <div className="note upload-count" role="status">
+                    <strong>
+                      已上传 {operations.length - remaining.length} /{" "}
+                      {operations.length} 张
+                    </strong>
+                    <span>
+                      {remaining.length
+                        ? "每项操作对应一张截图。至少上传一张，其余可按待办补充。"
+                        : "截图已齐，请核对文件与操作是否对应。"}
+                    </span>
+                  </div>
                 )}
                 {service === "software" && (
                   <p className="note">
@@ -721,10 +720,13 @@ function Form({
                     </a>
                   </div>
                 )}
-                {slots.map((i) => (
+                {slots.map((i, index) => (
                   <Upload
                     key={i.key}
                     slot={i}
+                    description={
+                      operations[index]?.title || operations[index]?.action
+                    }
                     name={files[i.key]}
                     disabled={locked}
                     onUpload={async (file) => {
@@ -780,14 +782,32 @@ function Form({
                   </dd>
                 </div>
               ))}
-              {slots
-                .filter((i) => files[i.key])
-                .map((i) => (
-                  <div key={i.key}>
-                    <dt>{i.label}</dt>
-                    <dd>{files[i.key]}</dd>
-                  </div>
-                ))}
+              {operations.map((op) => (
+                <div key={op.id} className="operation-review">
+                  <dt>操作 {op.number}</dt>
+                  <dd>
+                    {op.title && <strong>{op.title}</strong>}
+                    <p>{op.action}</p>
+                    {op.expected && (
+                      <p className="small">预期结果　{op.expected}</p>
+                    )}
+                    <small
+                      className={files[op.slot.key] ? "op-file" : "op-missing"}
+                    >
+                      {files[op.slot.key] || "未上传截图，提交后需按待办补充"}
+                    </small>
+                  </dd>
+                </div>
+              ))}
+              {!operations.length &&
+                slots
+                  .filter((i) => files[i.key])
+                  .map((i) => (
+                    <div key={i.key}>
+                      <dt>{i.label}</dt>
+                      <dd>{files[i.key]}</dd>
+                    </div>
+                  ))}
               <div>
                 <dt>交付内容</dt>
                 <dd>{s.outcome}</dd>
@@ -871,6 +891,42 @@ function Form({
           </button>
         )}
       </div>
+      {discard && (
+        <Modal
+          title={discard.title}
+          close={() => {
+            if (!action.busy) setDiscard(undefined);
+          }}
+        >
+          <div className="stack">
+            <p>
+              {discard.key === "source"
+                ? "切换后会移除整份操作清单和已关联的截图。"
+                : "这项操作的文字和截图将从草稿移除，其他操作会按顺序重新编号。"}
+              移除后无法撤销。
+            </p>
+            <Feedback {...action} />
+            <div className="between">
+              <button
+                className="btn secondary"
+                disabled={action.busy}
+                onClick={() => setDiscard(undefined)}
+              >
+                保留内容
+              </button>
+              <button
+                className="btn danger"
+                disabled={locked}
+                onClick={() =>
+                  change(discard.key, discard.value, discard.focus, true)
+                }
+              >
+                {action.busy ? "正在保存…" : "确认移除"}
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
       {confirm && (
         <Modal
           title="提交后将锁定需求"
@@ -915,7 +971,11 @@ function Pending({
   item: Detail;
   done: () => void;
 }) {
-  const slot = byId(item.service).uploads.find((i) => i.key === task.slot);
+  const service = byId(item.service);
+  const slot =
+    task.slot && service.operations
+      ? { ...service.operations.upload, key: task.slot }
+      : service.uploads.find((i) => i.key === task.slot);
   const [confirmation, set] = useState(false);
   const [file, store] = useState<{ id: string; name: string }>();
   const action = useAction();

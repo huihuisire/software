@@ -12,10 +12,10 @@ export interface Field {
   when?: Record<string, string | string[] | undefined>;
   type?: string;
   max?: number;
+  optional?: boolean;
 }
 export interface Slot extends Field {
   types: string[];
-  optional?: boolean;
 }
 export interface Service {
   id: string;
@@ -27,6 +27,12 @@ export interface Service {
   limitation: string;
   fields: Field[];
   uploads: Slot[];
+  operations?: {
+    ids: string[];
+    initial: string[];
+    fields: Field[];
+    upload: Slot;
+  };
   sku: string;
   price: number;
   checks: string[];
@@ -49,6 +55,27 @@ export function applicable(i: Field, values: Values) {
     (Array.isArray(v) ? v : [v]).includes(String(values[key])),
   );
 }
+export function operationList(service: Service, values: Values) {
+  const spec = service.operations;
+  if (!spec || values.source !== "上传截图") return [];
+  const order = Array.isArray(values.stepOrder)
+    ? values.stepOrder
+    : spec.initial;
+  return order.map((id, i) => ({
+    id,
+    number: i + 1,
+    fields: spec.fields.map((field) => ({ ...field, key: field.key + id })),
+    slot: {
+      ...spec.upload,
+      key: spec.upload.key + id,
+      label: `操作 ${i + 1} 的${spec.upload.label}`,
+    },
+    title: String(values["heading" + id] || "").trim(),
+    action: String(values["step" + id] || "").trim(),
+    expected: String(values["expected" + id] || "").trim(),
+  }));
+}
+export type Operation = ReturnType<typeof operationList>[number];
 const dateFormat = new Intl.DateTimeFormat("zh-CN", {
   timeZone: "Asia/Shanghai",
   year: "numeric",

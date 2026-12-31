@@ -9,6 +9,7 @@ from services.db import now, pack
 from services.security import check, protect
 
 CATALOG = {p["id"]: p for p in json.loads((ROOT / "packages/contracts/catalog.json").read_text("utf8"))}
+OPERATIONS = CATALOG["manual"]["operations"]
 STAGES = json.loads((ROOT / "packages/contracts/status.json").read_text("utf8"))
 REGISTRATION = {"works", "software"}
 DAY = 86400000
@@ -101,18 +102,53 @@ def applicable(item, fields):
     )
 
 
+def manual_order(fields):
+    # Keys identify the original text and screenshot, not their current display position.
+    # Historic three-step drafts and the fixed local capture don't supply an order.
+    order = fields.get("stepOrder", OPERATIONS["initial"])
+    check(
+        isinstance(order, list)
+        and 1 <= len(order) <= len(OPERATIONS["ids"])
+        and all(isinstance(k, str) and k in OPERATIONS["ids"] for k in order)
+        and len(set(order)) == len(order),
+        "请核对操作数量与顺序",
+    )
+    return order
+
+
+def manual_cost_steps(fields):
+    return 2 * len(manual_order(fields)) + 2
+
+
+def operation_specs(section, fields):
+    specs = OPERATIONS["fields"] if section == "fields" else [OPERATIONS["upload"]]
+    return [
+        {**spec, "key": spec["key"] + key, "label": f"操作 {i} 的{spec['label']}"}
+        for i, key in enumerate(manual_order(fields), 1)
+        for spec in specs
+    ]
+
+
 def active(service, section, fields):
-    return [i for i in CATALOG[service][section] if applicable(i, fields)]
+    items = [i for i in CATALOG[service][section] if applicable(i, fields)]
+    if service == "manual" and fields.get("source") == "上传截图":
+        items.extend(operation_specs(section, fields))
+    return items
 
 
 def validate_fields(service, fields, final=False):
     valid = {i["key"]: i for i in active(service, "fields", fields)}
-    check(set(fields) <= {*valid, "consent"}, "存在套餐外或当前条件不适用的字段")
+    allowed = {*valid, "consent"}
+    if service == "manual" and fields.get("source") == "上传截图":
+        allowed.add("stepOrder")
+    check(set(fields) <= allowed, "存在套餐外或当前条件不适用的字段")
     check(isinstance(fields.get("consent", False), bool), "请核对授权")
     for key, f in valid.items():
         value = fields.get(key)
         label = f["label"]
-        if not value:
+        if f.get("optional") and (key not in fields or value == ""):
+            continue
+        if key not in fields or value == "" or (f.get("type") == "multi" and value == []):
             check(not final, f"请填写{label}")
             continue
         if f.get("type") == "multi":
@@ -125,7 +161,9 @@ def validate_fields(service, fields, final=False):
             )
             continue
         check(
-            isinstance(value, str) and not re.search(r"[\x00-\x08\x0b-\x1f]", value),
+            isinstance(value, str)
+            and not re.search(r"[\x00-\x08\x0b-\x1f]", value)
+            and (f.get("type") == "textarea" or "\n" not in value),
             f"请检查{label}格式",
         )
         check(not re.search(r"(?i)YZ-[a-z0-9_-]{20,}", value), "请勿将服务码填入需求资料")

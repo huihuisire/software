@@ -289,6 +289,128 @@ def public(page, url):
     expect(page.get_by_text(re.compile("已转售前"))).to_be_visible()
 
 
+def ordered_manual(portal, page, ops, url):
+    """Exercise a changing order on both sides, including a removed file and a late supplement."""
+    resize(page, 390)
+    page.goto(url + "/claim")
+    rid = claim(page, portal.order()["code"])
+    page.get_by_label("软件名称").fill("青竹跨部门项目协作平台")
+    page.get_by_label("使用角色").fill("项目负责人")
+    page.get_by_label("版本号").fill("V2.1")
+    page.get_by_label("资料方式").select_option("上传截图")
+    button(page, "删除操作 3").click()
+    button(page, "删除操作 2").click()
+    expect(button(page, "删除操作 1")).to_be_disabled()
+    advance(page)
+    expect(page.locator("#field-step1")).to_be_focused()
+    button(page, "添加操作").press("Enter")
+    expect(page.locator("#field-step2")).to_be_focused()
+    page.emulate_media(reduced_motion="reduce")
+    button(page, "添加操作").click()
+    expect(page.locator("#field-step3")).to_be_focused()
+    assert not page.locator("#operation-3").evaluate("e=>e.getAnimations().length")
+    page.emulate_media(reduced_motion="no-preference")
+    animation(page, "#operation-4", lambda: button(page, "添加操作").click(), "add-operation")
+    expect(page.locator("#field-step4")).to_be_focused()
+    for _ in range(4):
+        button(page, "添加操作").click()
+    expect(button(page, "已达到 8 项上限")).to_be_disabled()
+    for i in (8, 7, 6, 5):
+        button(page, f"删除操作 {i}").click()
+    labels = ["新建项目", "临时设置", "邀请成员", "分配本月跨部门协作任务并保存"]
+    for i, label in enumerate(labels, 1):
+        page.locator(f"#field-step{i}").fill(f"打开工作台，选择「{label}」。")
+        page.locator(f"#field-heading{i}").fill(label)
+        page.locator(f"#field-expected{i}").fill("页面提示保存成功，列表中出现对应的任务记录。")
+    widths(page, "operations-input")
+    advance(page)
+    for i in (1, 2, 3):
+        feed_file(page.locator(f"#file-screen{i}"), (f"材料{i}.png", samples.picture(i)))
+        expect(page.get_by_text(f"材料{i}.png", exact=True)).to_be_visible()
+    button(page, "上一步").click()
+    page.get_by_label("资料方式").select_option("自有测试站")
+    expect(page.get_by_role("dialog", name="切换资料方式")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(page.get_by_label("资料方式")).to_have_value("上传截图")
+    remove = button(page, "删除操作 2")
+    remove.click()
+    button(page, "保留内容").click()
+    expect(remove).to_be_focused()
+    remove.click()
+    widths(page, "operations-discard", False)
+    button(page, "确认移除").click()
+    expect(page.locator("#operation-3")).to_be_focused()
+    button(page, "上移操作 3").press("Enter")
+    expect(page.locator("#operation-4")).to_be_focused()
+    button(page, "保存并退出").click()
+    page.wait_for_url("**/me")
+    desktop = page.context.browser.new_page(viewport={"width": 1440, "height": 960}, locale="zh-CN")
+    try:
+        login(desktop, url + "/me")
+        desktop.goto(url + "/me/" + rid)
+        expect(desktop.locator(".operation").nth(1).locator("input").first).to_have_value(labels[3])
+        expect(desktop.locator(".operation").last).to_contain_text("材料3.png")
+        desktop.locator("#field-expected4").fill("任务已分配到本月协作计划。")
+        button(desktop, "保存并退出").click()
+        desktop.wait_for_url("**/me")
+    finally:
+        desktop.close()
+    page.goto(url + "/me/" + rid)
+    expect(page.locator("#field-expected4")).to_have_value("任务已分配到本月协作计划。")
+    expect(page.locator(".operation")).to_have_count(3)
+    draft = portal.call("me/requests/" + rid, account="甲")["draft"]
+    assert draft["fields"]["stepOrder"] == ["1", "4", "3"]
+    assert "step2" not in draft["fields"] and {f["slot"] for f in draft["files"]} == {
+        "screen1",
+        "screen3",
+    }
+    # Let a save start, then undo its reordering before its receipt arrives.
+    held = []
+    page.route("**/api/requests/*/draft", lambda route: held.append(route), times=1)
+    button(page, "上移操作 2").click()
+    expect(page.get_by_text("正在保存…", exact=True)).to_be_visible()
+    button(page, "下移操作 1").click()
+    assert len(held) == 1
+    held[0].continue_()
+    expect(page.get_by_text("已保存", exact=True)).to_be_visible()
+    restored = portal.call("me/requests/" + rid, account="甲")["draft"]
+    assert restored["revision"] == draft["revision"] + 2
+    assert restored["fields"] == draft["fields"]
+    advance(page)
+    expect(page.locator(".upload-action")).to_have_text([labels[0], labels[3], labels[2]])
+    assert page.locator(".upload input").evaluate_all("els=>els.map(el=>el.id)") == [
+        "file-screen1",
+        "file-screen4",
+        "file-screen3",
+    ]
+    widths(page, "operations-attachments")
+    advance(page)
+    expect(page.locator(".operation-review").nth(1)).to_contain_text("未上传截图")
+    widths(page, "operations-confirm")
+    submit(page)
+    wait_state(portal, rid, "waiting", page)
+    page.reload()
+    expect(page.get_by_role("heading", name="请补充操作 2 的脱敏截图")).to_be_visible()
+    expect(page.locator("input[type=file]")).to_have_count(1)
+    assert not page.locator("textarea, .operation, .delivery").count()
+    feed_file(page.locator("#file-screen4"), ("材料4.png", samples.picture(4)))
+    button(page, "提交指定补件").click()
+    row = wait_state(portal, rid, "review", page)
+    assert not any(f["name"] == "材料2.png" for f in row["files"])
+    open_order(ops, url, rid)
+    ops.get_by_text("锁定信息与权属", exact=True).click()
+    expect(ops.locator(".kv").filter(has_text=labels[3]).first).to_contain_text("材料4.png")
+    widths(ops, "operations-review", False, center=ops.get_by_text(labels[3], exact=True).first)
+    approval(ops, "质检放行")
+    wait_state(portal, rid, "released", page)
+    page.reload()
+    expect(button(page, "领取文件")).to_have_count(2)
+    assert not page.locator(".operation, textarea, input[type=file]").count()
+    public = portal.call("me/requests/" + rid, account="甲")
+    assert "stepOrder" not in str(public) and labels[3] not in str(public)
+    return {"id": rid, "service": "manual", "keys": sorted(public), "order": [1, 4, 3], "supplement": 2}
+
+
 def suite(url, cfg):
     ART.mkdir(parents=True, exist_ok=True)
     portal = Portal(url)
@@ -328,6 +450,7 @@ def suite(url, cfg):
                     portal, user, ops, url, key, *inputs, case=name, missing=key == "manual", other=other
                 )
                 completed.append(result)
+            completed.append(ordered_manual(portal, user, ops, url))
             additional(portal, user, ops, url, completed, cfg)
             assert not errors, errors
         except Exception:
@@ -412,12 +535,15 @@ def weak_network(portal, page, ops, url):
         route.continue_()
 
     page.route("**/api/claims", slow)
-    button(page, "确认使用").evaluate("b=>{b.click();b.click();b.click()}")
-    page.wait_for_url("**/me/SR-*")
+    # Keep interception stable until the next document has loaded its initial draft.
+    with page.expect_response("**/api/me/requests/SR-*") as detail:
+        button(page, "确认使用").evaluate("b=>{b.click();b.click();b.click()}")
+        page.wait_for_url("**/me/SR-*")
+    rid = page.url.rsplit("/", 1)[1]
+    assert detail.value.status == 200 and detail.value.json()["id"] == rid
+    expect(page.get_by_role("heading", name="填写基本信息")).to_be_focused()
     page.unroute("**/api/claims", slow)
     assert seen == ["POST"]
-    rid = page.url.rsplit("/", 1)[1]
-    expect(page.get_by_role("heading", name="填写基本信息")).to_be_focused()
     title = "青竹跨地区项目协同管理与进度统计服务平台特别演练版本"
     page.route("**/api/requests/*/draft", lambda r: r.abort(), times=1)
     page.get_by_label("软件名称").fill(title)
@@ -451,6 +577,7 @@ def weak_network(portal, page, ops, url):
     button(page, "提交需求").click()
     button(page, "确认提交").evaluate("b=>{b.click();b.click()}")
     expect(page.get_by_role("heading", name="办理记录")).to_be_visible()
+    page.unroute("**/api/requests/*/submit", slow)
     assert seen == ["POST"]
     wait_state(portal, rid, "review", page)
     page.reload()

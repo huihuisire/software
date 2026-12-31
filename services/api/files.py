@@ -8,7 +8,7 @@ from pydantic import Field
 
 from services import storage
 from services.api.auth import DB, Customer
-from services.catalog import CATALOG, DAY, active
+from services.catalog import DAY, active, operation_specs
 from services.db import now, sha, uid
 from services.security import Body, check, protect, require, reveal
 
@@ -37,7 +37,7 @@ def task_options(service, fields):
     # A failed fixture step may be supplemented with that step's screenshot.
     # This does not grant permission to upload it in the self-capture draft.
     if service == "manual" and fields.get("source") == "自有测试站":
-        return CATALOG[service]["uploads"]
+        return operation_specs("uploads", {})
     return active(service, "uploads", fields)
 
 

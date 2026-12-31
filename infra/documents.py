@@ -19,9 +19,11 @@ from infra import samples
 from infra.pdf_checks import checked_pdf
 from infra.verify import OUT, save
 from infra.visual import grid
+from services.catalog import validate_fields
 from services.config import ROOT, Settings
 from services.db import sha
 from services.production.acceptance import produce
+from services.production.manual import produce as produce_manual
 from services.production.types import Job
 
 FOLDER = OUT / "office"
@@ -48,6 +50,42 @@ def office_env(profile: Path):
     return env
 
 
+def long_manual():
+    """A full upload order with long labels, reordered images and little footer space."""
+    order = ["6", "8", "5", "7", "1", "3", "4", "2"]
+    fields = {
+        "title": "跨地区经营管理与项目协作平台工作任务分派统计及团队绩效分析系统",
+        "version": "V2.1.0 DEMO Test Version",
+        "role": "跨地区项目协作负责人及所属事业部项目统计管理专员",
+        "source": "上传截图",
+        "stepOrder": order,
+    }
+    files, names, expected = {}, {}, []
+    for i, key in enumerate(order, 1):
+        heading = "查看部门员工的项目管理信息页面" + key
+        fields["heading" + key] = heading
+        fields["step" + key] = (
+            "选择工作台左侧的项目管理，进入部门视图，确认页面顶部的月份和当前团队。"
+            "打开对应项目，选择任务分派，按名称查询需要调整的记录，点击负责人栏右侧的编辑按钮。"
+            "选中新的负责人，检查任务名称和截止日期，确认后保存。"
+            "返回项目列表，按刚才使用的名称重新搜索，核实变更后的负责人和当前状态。"
+        )
+        fields["expected" + key] = (
+            "页面显示已保存的负责人，任务列表对应行的更新时间同步变化，其他任务的负责人、截止日期和状态保持原值。"
+        )
+        files["screen" + key] = samples.picture(int(key))
+        names["screen" + key] = f"部门{key}.png"
+        expected.append(
+            [fields["title"], f"{i:02} {heading}", f"图 {i} {heading}的操作界面", "状态保持原值"]
+        )
+    fields["consent"] = True
+    validate_fields("manual", fields, final=True)
+    job = Job("UPLOAD", "manual", 1, fields, {"template": "page-1"}, files, names, Settings.site)
+    for output in produce_manual(job).outputs:
+        (FOLDER / ("UPLOAD." + output.kind)).write_bytes(output.data)
+    return expected
+
+
 def prepare():
     expected = json.loads((ROOT / "tests/fixtures/baseline.json").read_text("utf8"))
     PDF.mkdir(exist_ok=True, parents=True)
@@ -60,6 +98,7 @@ def prepare():
             [title, f"{n:02d} {name}", f"图 {n} {name}的操作界面", "核对结果"]
             for n, name in enumerate(expected["manualPaths"], 1)
         ]
+    items["UPLOAD"] = long_manual()
     fields, files = samples.acceptance()
     job = Job(
         "DOC-QA",
@@ -84,7 +123,7 @@ def prepare():
 
 def check(items, office):
     cases = []
-    sheets = {"manual": [], "chapters": [], "native": []}
+    sheets = {"manual": [], "chapters": [], "native": [], "uploadWord": [], "uploadPdf": []}
     folder = FOLDER / "renders"
     folder.mkdir(exist_ok=True)
     for stem, expected in items.items():
@@ -94,6 +133,8 @@ def check(items, office):
         files = [("manual" if manual else "chapters", PDF / (stem + ".pdf"))]
         if manual:
             files.append(("native", OUT / "benchmark" / (stem + ".pdf")))
+        elif stem == "UPLOAD":
+            files = [("uploadWord", PDF / "UPLOAD.pdf"), ("uploadPdf", FOLDER / "UPLOAD.pdf")]
         for kind, path in files:
             with checked_pdf(path, expected, f"{stem} {kind}") as rendered:
                 for i in range(len(rendered)):
@@ -106,8 +147,8 @@ def check(items, office):
             case[kind] = {"pages": len(expected), "sha256": sha(path.read_bytes())}
         cases.append(case)
     for kind, files in sheets.items():
-        if kind == "chapters":
-            grid(files, FOLDER / "chapters.jpg", w=425, h=615, cols=4)
+        if kind in ("chapters", "uploadWord", "uploadPdf"):
+            grid(files, FOLDER / (kind + ".jpg"), w=425, h=615, cols=4)
         else:
             grid(files[:3], FOLDER / (kind + ".jpg"), w=500, h=720, cols=3)
             for n in range(4):

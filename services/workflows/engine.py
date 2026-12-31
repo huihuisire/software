@@ -11,7 +11,7 @@ from fastapi import HTTPException
 from services import storage
 from services.api.requests import open_task
 from services.api.trade import eligible, issuing, stage
-from services.catalog import REGISTRATION
+from services.catalog import REGISTRATION, manual_cost_steps
 from services.db import now, pack, uid
 from services.production.types import Job, Missing, Review, Transient
 from services.security import protect_json, reveal
@@ -290,18 +290,19 @@ def load(db, run):
         policy = json.loads(item["policy"])
         gate(policy)
         used = consumed(t, rid)
-        planned = {"manual": 8, "software": 5, "works": 5, "app": 6, "pilot": 7, "acceptance": 4}
-        check_budget(policy, used["steps"] + planned[run["service"]], used["cost"], used["elapsed"])
+        fields = json.loads(reveal(db.cfg, rid, item["fields"]))
+        if run["service"] == "manual":
+            planned = manual_cost_steps(fields)
+        elif run["service"] == "acceptance":
+            planned = len(fields["chapters"]) + 3
+        else:
+            planned = {"software": 5, "works": 5, "app": 6, "pilot": 7}[run["service"]]
+        check_budget(policy, used["steps"] + planned, used["cost"], used["elapsed"])
         if policy.get("rule", {}).get("valid_until", now() + 10000) <= now():
             raise Review("在途单规则已到期")
         manifest = json.loads(item["manifest"])
         files = {k: storage.get(t, rid, v["id"], "original") for k, v in manifest.items()}
         rule = t.scalar("SELECT rule FROM markets WHERE request_id=? AND channel=?", rid, run["channel"])
-        fields = json.loads(reveal(db.cfg, rid, item["fields"]))
-        if run["service"] == "acceptance":
-            check_budget(
-                policy, used["steps"] + len(fields["chapters"]) + 3, used["cost"], used["elapsed"]
-            )
         return Job(
             rid,
             run["service"],

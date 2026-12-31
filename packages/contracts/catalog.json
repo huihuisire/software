@@ -13,11 +13,11 @@
     ],
     "outcome": "可编辑的 Word 文档和 PDF 阅读版",
     "outputs": ["docx", "pdf"],
-    "limitation": "无法验证的操作会单独请你补充截图。",
+    "limitation": "上传截图支持 1 至 8 项操作。缺少截图时会请你按指定步骤补充。",
     "checks": [
       "已确定一个 Web 系统和使用角色",
-      "可以提供三项操作及预期结果",
-      "有可授权的测试环境或三张脱敏截图"
+      "已列出操作步骤和对应的预期结果",
+      "能为每项操作提供脱敏截图，或使用自有演练站点"
     ],
     "fields": [
       {
@@ -39,67 +39,42 @@
         "key": "source",
         "label": "资料方式",
         "choices": ["自有测试站", "上传截图"]
-      },
-      {
-        "key": "step1",
-        "label": "第一项操作与结果",
-        "type": "textarea",
-        "placeholder": "例如 点击「新建项目」，填写名称后保存，列表中出现新项目",
-        "max": 160,
-        "when": {
-          "source": "上传截图"
-        }
-      },
-      {
-        "key": "step2",
-        "label": "第二项操作与结果",
-        "type": "textarea",
-        "placeholder": "例如 点击「新建项目」，填写名称后保存，列表中出现新项目",
-        "max": 160,
-        "when": {
-          "source": "上传截图"
-        }
-      },
-      {
-        "key": "step3",
-        "label": "第三项操作与结果",
-        "type": "textarea",
-        "placeholder": "例如 点击「新建项目」，填写名称后保存，列表中出现新项目",
-        "max": 160,
-        "when": {
-          "source": "上传截图"
-        }
       }
     ],
-    "uploads": [
-      {
-        "key": "screen1",
-        "label": "操作 1 的脱敏截图",
-        "types": ["png", "jpg", "jpeg"],
-        "when": {
-          "source": "上传截图"
+    "uploads": [],
+    "operations": {
+      "ids": ["1", "2", "3", "4", "5", "6", "7", "8"],
+      "initial": ["1", "2", "3"],
+      "fields": [
+        {
+          "key": "step",
+          "label": "操作说明",
+          "type": "textarea",
+          "max": 160,
+          "placeholder": "例如 在项目列表中选择「新建」，填写项目名称后保存"
         },
-        "optional": true
-      },
-      {
-        "key": "screen2",
-        "label": "操作 2 的脱敏截图",
-        "types": ["png", "jpg", "jpeg"],
-        "when": {
-          "source": "上传截图"
+        {
+          "key": "heading",
+          "label": "操作名称",
+          "max": 16,
+          "optional": true,
+          "placeholder": "例如 新建项目"
         },
-        "optional": true
-      },
-      {
-        "key": "screen3",
-        "label": "操作 3 的脱敏截图",
+        {
+          "key": "expected",
+          "label": "预期结果",
+          "max": 64,
+          "optional": true,
+          "placeholder": "例如 列表首行出现新项目"
+        }
+      ],
+      "upload": {
+        "key": "screen",
+        "label": "脱敏截图",
         "types": ["png", "jpg", "jpeg"],
-        "when": {
-          "source": "上传截图"
-        },
         "optional": true
       }
-    ]
+    }
   },
   {
     "id": "software",

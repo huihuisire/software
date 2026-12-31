@@ -848,3 +848,120 @@ details p {
     grid-area: 1/2/3/3;
   }
 }
+
+.operation-list {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+.operation-list h2 {
+  font-size: 1.15rem;
+}
+.operation-list > p {
+  margin-top: 5px;
+  color: var(--muted);
+}
+.operation-list ol {
+  margin-top: 14px;
+  list-style: none;
+}
+.operation {
+  position: relative;
+  padding: 6px 0 22px 44px;
+  scroll-margin-top: 14px;
+  animation: enter var(--step) var(--ease);
+}
+.operation:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset: 50px auto -4px 15px;
+  border-left: 1px solid var(--line);
+}
+.op-row {
+  margin-bottom: 3px;
+  flex-wrap: nowrap;
+}
+.op-row h3 {
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+}
+.op-row h3 span {
+  position: absolute;
+  left: 0;
+  display: grid;
+  place-items: center;
+  color: var(--primary);
+  background: var(--soft);
+  width: 31px;
+  height: 31px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border-radius: 10px;
+}
+.operation:focus-within h3 span {
+  background: var(--primary);
+  color: var(--paper);
+}
+.operation .form-grid {
+  grid-template-columns: 2fr 3fr;
+  gap: 12px 16px;
+}
+.op-controls {
+  flex-shrink: 0;
+  display: flex;
+  color: var(--muted);
+}
+.op-controls .icon-button:disabled {
+  opacity: 0.35;
+}
+.remove-operation:hover:not(:disabled) {
+  color: var(--red);
+  background: var(--blush);
+}
+.add-operation {
+  width: 100%;
+  border-style: dashed;
+  color: var(--primary);
+}
+.op-file,
+.op-missing,
+.upload-action {
+  display: block;
+  margin-top: 6px;
+  color: var(--jade);
+}
+.op-missing {
+  color: var(--amber);
+}
+.upload-action {
+  font-weight: 400;
+  color: var(--text);
+}
+.upload-count {
+  display: grid;
+  gap: 3px;
+}
+.operation-review dd {
+  display: grid;
+  gap: 4px;
+}
+@media (max-width: 620px) {
+  .operation {
+    padding-left: 0;
+  }
+  .operation:not(:last-child) {
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 8px;
+  }
+  .operation:not(:last-child)::before {
+    display: none;
+  }
+  .op-row h3 {
+    padding-left: 40px;
+  }
+  .operation .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
