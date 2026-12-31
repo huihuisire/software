@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CalendarClock, Download } from "lucide-react";
 import {
   byId,
@@ -9,6 +9,8 @@ import {
   useAction,
   useData,
 } from "../../packages/ui/api";
+import topics from "../../packages/contracts/topics.json";
+import { Topics, type TopicFilter, type TopicReport } from "./Topics";
 import { Feedback, Loading } from "../../packages/ui/common";
 import { Approve, Empty, Flag, Reload, type Update } from "./controls";
 
@@ -22,6 +24,7 @@ interface Material {
   approved_by?: string;
   expires: number;
   template: string;
+  interest_count: number | null;
 }
 interface Publication {
   id: string;
@@ -181,18 +184,33 @@ export function Marketing() {
   const [tab, go] = useState("素材库");
   const [id, pick] = useState("manual");
   const [source, set] = useState("prepare");
-  const materials = useData<Material[]>("/ops/materials");
+  const [filter, setFilter] = useState<TopicFilter>();
+  const narrowed = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (filter) narrowed.current?.focus();
+  }, [filter]);
+  const materials = useData<Material[]>(
+    filter
+      ? "/ops/materials?service=" + filter.service + "&topic=" + filter.topic
+      : "/ops/materials",
+    tab === "素材库" ? 8000 : 0,
+  );
+  const report = useData<TopicReport>(
+    tab === "咨询选题" ? "/ops/topics" : null,
+    6000,
+  );
   const pubs = useData<Publication[]>("/ops/publications", 8000);
   const channels = useData<Channel[]>("/ops/channels");
   const leads = useData<Lead[]>("/ops/leads", 12000);
   const data = (
     {
       素材库: materials,
+      咨询选题: report,
       发布日历: pubs,
       渠道权限: channels,
       售前转接: leads,
     } as const
-  )[tab as "素材库" | "发布日历" | "渠道权限" | "售前转接"];
+  )[tab as "素材库" | "咨询选题" | "发布日历" | "渠道权限" | "售前转接"];
   return (
     <>
       <div className="page-title between">
@@ -204,45 +222,77 @@ export function Marketing() {
       </div>
       <section className="sheet">
         <div className="row filters scopes">
-          {["素材库", "发布日历", "渠道权限", "售前转接"].map((k) => (
-            <button key={k} aria-pressed={k === tab} onClick={() => go(k)}>
-              {k}
-            </button>
-          ))}
+          {["素材库", "咨询选题", "发布日历", "渠道权限", "售前转接"].map(
+            (k) => (
+              <button
+                key={k}
+                aria-pressed={k === tab}
+                onClick={() => {
+                  setFilter(undefined);
+                  go(k);
+                }}
+              >
+                {k}
+              </button>
+            ),
+          )}
         </div>
         <Feedback error={data.error} retry={() => data.reload()} />
+        {tab === "咨询选题" && report.data && (
+          <Topics
+            report={report.data}
+            reload={report.reload}
+            view={(selection) => {
+              setFilter(selection);
+              go("素材库");
+            }}
+          />
+        )}
         {tab === "素材库" && (
           <>
-            <div className="entry row creation">
-              <label>
-                依据套餐
-                <select value={id} onChange={(e) => pick(e.target.value)}>
-                  {publicServices.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.short}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                匿名选题
-                <select value={source} onChange={(e) => set(e.target.value)}>
-                  <option value="prepare">办理前需要准备什么</option>
-                  <option value="scope">最终会拿到什么</option>
-                  <option value="process">购买后如何办理</option>
-                </select>
-              </label>
-              <Approve
-                label="生成三类素材"
-                subject={byId(id).name}
-                impact="生成待审核的指南、图文文案和短视频脚本，不自动发布。"
-                style="primary"
-                action={(reason) =>
-                  post("/ops/materials", { service: id, source, reason })
-                }
-                done={materials.reload}
-              />
-            </div>
+            {filter ? (
+              <div className="entry between enter">
+                <h3 ref={narrowed} tabIndex={-1}>
+                  {byId(filter.service).short} · {topics[filter.topic]}
+                </h3>
+                <button className="link" onClick={() => setFilter(undefined)}>
+                  全部素材
+                </button>
+              </div>
+            ) : (
+              <div className="entry row creation">
+                <label>
+                  依据套餐
+                  <select value={id} onChange={(e) => pick(e.target.value)}>
+                    {publicServices.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.short}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  匿名选题
+                  <select value={source} onChange={(e) => set(e.target.value)}>
+                    {Object.entries(topics).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <Approve
+                  label="生成三类素材"
+                  subject={byId(id).name}
+                  impact="生成待审核的指南、图文文案和短视频脚本，不自动发布。"
+                  style="primary"
+                  action={(reason) =>
+                    post("/ops/materials", { service: id, source, reason })
+                  }
+                  done={materials.reload}
+                />
+              </div>
+            )}
             {materials.data?.map((m) => (
               <article className="entry stack" key={m.id}>
                 <div className="between">
@@ -251,9 +301,18 @@ export function Marketing() {
                   </h3>
                   <Flag value={m.status} />
                 </div>
-                <p>
-                  {m.basis}　{m.template}　审批人 {m.approved_by || "待审核"}　
-                  {stamp(m.expires)} 到期
+                {m.interest_count != null && (
+                  <p className="auto-topic">
+                    自动拟稿 · 生成时收到 {m.interest_count} 次匿名选择
+                  </p>
+                )}
+                <p className="material-details">
+                  <span>{m.basis}</span>
+                  <span>模板 {m.template}</span>
+                  <span>
+                    {m.approved_by ? "审批人 " + m.approved_by : "待审核"}
+                  </span>
+                  <span>{stamp(m.expires)} 到期</span>
                 </p>
                 <div className="copy">{m.body}</div>
                 <div className="row">
@@ -377,7 +436,7 @@ export function Marketing() {
         {data.loading && !data.data ? (
           <Loading />
         ) : (
-          !data.data?.length && <Empty />
+          Array.isArray(data.data) && !data.data.length && <Empty />
         )}
       </section>
     </>

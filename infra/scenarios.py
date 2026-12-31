@@ -485,6 +485,7 @@ def suite(url, cfg):
                 completed.append(result)
             completed.append(ordered_manual(portal, user, ops, url))
             additional(portal, user, ops, url, completed, cfg)
+            consultation_topics(b, ops, url)
             assert not errors, errors
         except Exception:
             for i, p in enumerate((user, other, ops)):
@@ -794,6 +795,72 @@ def marketing(page, ops, url):
     approval(ops, "结束核对")
     expect(ops.get_by_text("人工已核对", exact=True)).to_be_visible()
     expect(button(ops, "结束核对")).to_have_count(0)
+
+
+def consultation_topics(engine, ops, url):
+    """Separate anonymous browser contexts, never an order or a marketing subscription."""
+    ops.goto(url + "/ops/campaigns")
+    button(ops, "咨询选题").click()
+    service = ops.get_by_role("region", name="软件著作权登记", exact=True)
+    entry = service.get_by_role("listitem").filter(has_text="最终会拿到什么")
+    approval(ops, "暂停拟稿", within=service)
+    expect(button(service, "恢复拟稿")).to_be_visible()
+    for i in range(3):
+        anon = engine.new_page(
+            viewport={"width": 390 if i == 0 else 1440, "height": 900}, locale="zh-CN"
+        )
+        try:
+            anon.goto(url + "/consult?service=software")
+            expect(anon.get_by_label("服务类别")).to_have_value("software")
+            question = button(anon, "最终会拿到什么")
+            if not i:
+                anon.emulate_media(reduced_motion="reduce")
+                question.press("Space")
+                expect(question).to_have_attribute("aria-pressed", "true")
+                assert anon.locator(".quick-questions .enter").evaluate("e=>!e.getAnimations().length")
+                anon.get_by_label("想了解什么（选填）").fill("想了解资料")
+                expect(question).to_have_attribute("aria-pressed", "false")
+                question.click()
+                button(anon, "办理前需要准备什么").click()
+                button(anon, "办理前需要准备什么").click()
+                expect(anon.get_by_label("想了解什么（选填）")).to_have_value("想了解资料")
+                anon.emulate_media(reduced_motion="no-preference")
+                widths(anon, "quick-question", center=question)
+            question.click()
+            expect(anon.get_by_label("想了解什么（选填）")).to_have_value("最终会拿到什么")
+            if not i:
+                widths(anon, "quick-selected", center=question)
+            else:
+                ys = anon.locator(".quick-questions button svg:first-child").evaluate_all(
+                    "els=>els.map(e=>e.getBoundingClientRect().top)"
+                )
+                assert len(ys) == 3 and max(ys) - min(ys) < 1
+            button(anon, "查询套餐").click()
+            expect(anon.locator(".quick-answer h3")).to_have_text("办理结果")
+            expect(anon.get_by_role("heading", name="软件著作权登记", exact=True)).to_be_focused()
+            if not i:
+                widths(anon, "quick-quote")
+                button(anon, "重新咨询").click()
+                expect(anon.get_by_label("想了解什么（选填）")).to_be_focused()
+                button(anon, "查询套餐").click()
+                expect(anon.locator(".quick-answer h3")).to_have_text("办理结果")
+        finally:
+            anon.close()
+    button(ops, "刷新").click()
+    expect(entry).to_contain_text("3 次")
+    expect(entry).to_contain_text("暂停生成")
+    approval(ops, "恢复拟稿", within=service)
+    drafts = button(entry, "查看 3 份素材")
+    expect(drafts).to_be_visible(timeout=20000)
+    widths(ops, "topics-dashboard", False, center=service)
+    drafts.click()
+    expect(ops.get_by_role("heading", name="软著登记 · 最终会拿到什么", exact=True)).to_be_focused()
+    expect(ops.locator("article")).to_have_count(3)
+    expect(ops.get_by_text("自动拟稿 · 生成时收到 3 次匿名选择", exact=True)).to_have_count(3)
+    assert not button(ops, "计划发布").count()
+    widths(ops, "topic-drafts", False, center=ops.locator("article").first)
+    button(ops, "全部素材").click()
+    expect(button(ops, "生成三类素材")).to_be_visible()
 
 
 def additional(portal, page, ops, url, completed, cfg):

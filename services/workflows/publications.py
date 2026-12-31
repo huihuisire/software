@@ -3,6 +3,7 @@ from fastapi import HTTPException
 from services.catalog import DAY
 from services.db import now
 from services.production.content import check_copy
+from services.workflows.topics import refresh
 
 
 def subscribed(t, account):
@@ -28,6 +29,7 @@ def tick(db):
         t.execute("""UPDATE publications SET state='expired',error='依据已到期或套餐已暂停'
                   WHERE state NOT IN ('withdrawn','cancelled','expired') AND material IN
                   (SELECT id FROM materials WHERE status='expired')""")
+        refresh(t, ts)
         rows = t.all(
             """SELECT p.*,m.status,m.title,m.body,c.enabled,c.expires AS permission_until
                     FROM publications p JOIN materials m ON m.id=p.material JOIN channels c ON c.id=p.channel

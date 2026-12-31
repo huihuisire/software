@@ -8,43 +8,62 @@ from services.api.growth import active
 from services.api.requests import attachment
 from services.catalog import DAY
 from services.db import now, pack, uid
-from services.production.content import check_copy, generate
+from services.production.content import check_copy
 from services.security import Reason, check, require
 from services.workflows.publications import subscribed
+from services.workflows.topics import DAYS, THRESHOLD, draft, overview
 
 router = APIRouter()
 
 
+PublicService = Literal["manual", "software", "works", "acceptance", "app"]
+Question = Literal["prepare", "scope", "process"]
+
+
 class Topic(Reason):
-    service: Literal["manual", "software", "works", "acceptance", "app"]
-    source: Literal["prepare", "scope", "process"]
+    service: PublicService
+    source: Question
+
+
+class Drafting(Reason):
+    enabled: bool = Field(strict=True)
+
+
+@router.get("/ops/topics")
+def topics(db: DB, actor: Marketing):
+    with db.tx(False) as t:
+        return {"days": DAYS, "threshold": THRESHOLD, "services": list(overview(t, now()))}
+
+
+@router.post("/ops/topics/{service}")
+def set_drafting(service: PublicService, body: Drafting, db: DB, actor: Marketing):
+    with db.tx() as t:
+        t.execute("UPDATE packages SET auto_topics=? WHERE id=?", (int(body.enabled), service))
+        t.audit(service, actor.id, "恢复自动拟稿" if body.enabled else "暂停自动拟稿", body.reason)
+        return {"enabled": body.enabled}
 
 
 @router.post("/ops/materials")
 def materials(body: Topic, db: DB, actor: Marketing):
     with db.tx() as t:
         p = active(t, body.service)
-        output = []
-        for material in generate(body.service, body.source):
-            key = uid("M-")
-            output.append(
-                t.insert(
-                    "materials",
-                    id=key,
-                    service=body.service,
-                    **material,
-                    status="generated",
-                    expires=min(p["valid_until"], now() + 30 * DAY),
-                    created=now(),
-                )
-            )
-            t.audit(key, actor.id, "生成待审核文案", body.reason)
-        return output
+        return draft(t, body.service, body.source, p["valid_until"], now(), actor.id, body.reason)
 
 
 @router.get("/ops/materials")
-def library(db: DB, actor: Marketing):
+def library(
+    db: DB, actor: Marketing, service: PublicService | None = None, topic: Question | None = None
+):
     with db.tx(False) as t:
+        if service or topic:
+            check(service and topic, "请同时选择套餐和问题")
+            return t.all(
+                """SELECT * FROM materials WHERE service=? AND topic=? AND status IN ('generated','approved')
+                   AND expires>? ORDER BY created DESC LIMIT 200""",
+                service,
+                topic,
+                now(),
+            )
         return t.all("SELECT * FROM materials ORDER BY created DESC LIMIT 200")
 
 
@@ -76,6 +95,9 @@ def approve(key: str, body: Reason, actor: Marketing, db: DB):
 def export(key: str, actor: Marketing, db: DB):
     with db.tx() as t:
         row = material_for(t, key, True)
+        # Audience counts and topic identifiers belong only in the operations console.
+        row.pop("interest_count", None)
+        row.pop("topic", None)
         t.audit(key, actor.id, "导出待人工发布包")
         return attachment(
             pack(

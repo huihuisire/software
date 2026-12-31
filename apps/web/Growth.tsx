@@ -1,8 +1,12 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   ChevronRight,
   ClipboardCheck,
+  Check as CheckIcon,
+  ListChecks,
+  PackageOpen,
+  Route,
   MessagesSquare,
   ShoppingBag,
 } from "lucide-react";
@@ -16,6 +20,7 @@ import {
   type Service,
 } from "../../packages/ui/api";
 import { Feedback, Loading, Back } from "../../packages/ui/common";
+import topics from "../../packages/contracts/topics.json";
 import { Claim } from "./Customer";
 import { Guides } from "./Guides";
 import { queryId } from "./Home";
@@ -275,7 +280,10 @@ export function Shop() {
           仅模拟外部店铺的一笔已付款交易，无真实扣款和消息外发。
         </p>
         <h2>标准 Web 操作说明书</h2>
-        <p>一个系统、一个使用角色、三项操作。交付 DOCX 和 PDF。</p>
+        <p>
+          一个系统、一个使用角色。自有测试站采集三项操作，上传截图支持 1 至 8
+          项。交付 DOCX 和 PDF。
+        </p>
         <Feedback {...action} />
         <Feedback error={list.error} retry={() => list.reload()} />
         {order ? (
@@ -309,13 +317,26 @@ export function Shop() {
   );
 }
 
+const topicIcons = { prepare: ListChecks, scope: PackageOpen, process: Route };
+type Topic = keyof typeof topics;
+
 export function Consult() {
   const [id, set] = useState(queryId);
   const [deadline, date] = useState("两周内");
   const [readiness, ready] = useState("齐全");
-  const [question, ask] = useState("");
+  const [freeText, ask] = useState("");
+  const [topic, chooseTopic] = useState<Topic>();
+  const question = topic ? topics[topic] : freeText;
   const [quote, show] = useState<Quote>();
+  const result = useRef<HTMLHeadingElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const revisiting = useRef(false);
   const action = useAction();
+  useEffect(() => {
+    if (quote) result.current?.focus();
+    else if (revisiting.current) input.current?.focus();
+    revisiting.current = !!quote;
+  }, [quote]);
   function submit(human = false) {
     action.run(async () => {
       const visitor = await visit(id);
@@ -325,6 +346,7 @@ export function Consult() {
           service: id,
           deadline,
           readiness,
+          topic,
           question,
           human,
         }),
@@ -349,49 +371,104 @@ export function Consult() {
               submit();
             }}
           >
-            <Selector service={byId(id)} change={set} />
-            <label>
-              期望截止时间
-              <select value={deadline} onChange={(e) => date(e.target.value)}>
-                {["三天内", "两周内", "一个月内", "未确定"].map((i) => (
-                  <option key={i}>{i}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              资料完整度
-              <select value={readiness} onChange={(e) => ready(e.target.value)}>
-                {["齐全", "部分缺失", "不确定"].map((i) => (
-                  <option key={i}>{i}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              想了解什么（选填）
-              <textarea
-                maxLength={180}
-                rows={2}
-                value={question}
-                onChange={(e) => ask(e.target.value)}
-                placeholder="例如 需要准备哪些资料？"
-              />
-            </label>
+            <fieldset className="consult-fields" disabled={action.busy}>
+              <Selector service={byId(id)} change={set} />
+              <label>
+                期望截止时间
+                <select value={deadline} onChange={(e) => date(e.target.value)}>
+                  {["三天内", "两周内", "一个月内", "未确定"].map((i) => (
+                    <option key={i}>{i}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                资料完整度
+                <select
+                  value={readiness}
+                  onChange={(e) => ready(e.target.value)}
+                >
+                  {["齐全", "部分缺失", "不确定"].map((i) => (
+                    <option key={i}>{i}</option>
+                  ))}
+                </select>
+              </label>
+              <div
+                className="quick-questions"
+                role="group"
+                aria-label="常见问题"
+              >
+                <span>常见问题</span>
+                <div>
+                  {(Object.keys(topics) as Topic[]).map((key) => {
+                    const Icon = topicIcons[key];
+                    const selected = topic === key;
+                    return (
+                      <button
+                        type="button"
+                        key={key}
+                        aria-pressed={selected}
+                        onClick={() => chooseTopic(selected ? undefined : key)}
+                      >
+                        <Icon size={18} aria-hidden />
+                        <span>{topics[key]}</span>
+                        {selected && (
+                          <CheckIcon className="enter" size={16} aria-hidden />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+                <small>
+                  仅匿名统计提交的常见问题，用于准备服务指南。自由填写的内容不参与统计。
+                </small>
+              </div>
+              <label>
+                想了解什么（选填）
+                <textarea
+                  ref={input}
+                  maxLength={180}
+                  rows={2}
+                  value={question}
+                  onChange={(e) => {
+                    chooseTopic(undefined);
+                    ask(e.target.value);
+                  }}
+                  placeholder="例如 需要准备哪些资料？"
+                />
+              </label>
+            </fieldset>
             <Feedback {...action} />
             <button disabled={action.busy} className="btn primary">
-              查询套餐
+              {action.busy ? "正在查询…" : "查询套餐"}
             </button>
           </form>
         ) : (
           <div className="stack enter">
             <div className="summary-box stack">
-              <h2>{quote.name}</h2>
+              <h2 tabIndex={-1} ref={result}>
+                {quote.name}
+              </h2>
               <strong>演练报价　{price(quote.price)}</strong>
-              <p>{quote.outcome}</p>
-              <ul className="plain-list">
-                {quote.materials.map((i) => (
-                  <li key={i}>{i}</li>
-                ))}
-              </ul>
+              {topic === "process" && (
+                <section className="quick-answer">
+                  <h3>购买后如何办理</h3>
+                  <p>
+                    用店铺服务码核销，填写资料并提交。在「我的需求」查看进度，按提示完成必要手续，办结后按套餐领取结果。
+                  </p>
+                </section>
+              )}
+              <div className={topic === "scope" ? "quick-answer" : ""}>
+                <h3>办理结果</h3>
+                <p>{quote.outcome}</p>
+              </div>
+              <div className={topic === "prepare" ? "quick-answer" : ""}>
+                <h3>准备清单</h3>
+                <ul className="plain-list">
+                  {quote.materials.map((i) => (
+                    <li key={i}>{i}</li>
+                  ))}
+                </ul>
+              </div>
               <p className="muted small">{quote.limit}</p>
             </div>
             {quote.handoff ? (
@@ -415,7 +492,11 @@ export function Consult() {
                 </button>
               </>
             )}
-            <button className="link" onClick={() => show(undefined)}>
+            <button
+              className="link"
+              disabled={action.busy}
+              onClick={() => show(undefined)}
+            >
               重新咨询
             </button>
             <Feedback {...action} />

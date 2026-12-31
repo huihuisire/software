@@ -644,3 +644,121 @@ button.queue-row:hover {
 .collation > .btn {
   margin-top: 12px;
 }
+
+.topic-help {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  color: var(--primary);
+  background: var(--soft);
+  margin: 0 22px 22px;
+  border-radius: 12px;
+  padding: 19px 22px;
+}
+.topic-help p {
+  margin-top: 5px;
+  font-size: 0.9rem;
+}
+.topic-help p:last-child {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.topic-list {
+  display: grid;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.topic-list li {
+  min-height: 54px;
+  display: grid;
+  grid-template-columns: minmax(175px, 1fr) minmax(120px, 1fr) minmax(
+      140px,
+      0.75fr
+    );
+  align-items: center;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+.topic-state,
+.topic-measure {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.topic-state,
+.topic-list .link {
+  justify-self: end;
+}
+.topic-measure {
+  display: grid;
+  grid-template-columns: minmax(42px, 185px) auto;
+  gap: 12px;
+  align-items: center;
+}
+.topic-measure b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.topic-bar {
+  border-radius: 99px;
+  height: 6px;
+  background: var(--soft);
+  overflow: hidden;
+}
+.topic-bar span {
+  display: block;
+  border-radius: inherit;
+  height: 100%;
+  background: var(--brand);
+  transition: width var(--step) var(--ease);
+}
+.entry .auto-topic {
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.material-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+.material-details span:first-child {
+  flex-basis: 100%;
+}
+.auto-topic::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--brand);
+  border-radius: 50%;
+}
+@media (max-width: 740px) {
+  .topic-help {
+    margin: 0 14px 16px;
+    padding: 16px;
+    gap: 9px;
+  }
+  .topic-service > .between {
+    gap: 8px;
+  }
+  .topic-service > .between .row {
+    gap: 7px;
+  }
+  .topic-list li {
+    grid-template-columns: minmax(105px, 1fr) auto;
+    gap: 5px 8px;
+    padding: 14px 0;
+    min-height: 87px;
+  }
+  .topic-name {
+    grid-column: 1 / -1;
+    font-weight: 500;
+  }
+  .topic-measure {
+    grid-template-columns: minmax(36px, 140px) auto;
+    gap: 7px;
+    min-height: 44px;
+  }
+}

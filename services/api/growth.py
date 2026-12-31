@@ -9,7 +9,9 @@ from pydantic import Field
 from services.api.auth import DB, Customer, Marketing
 from services.catalog import CATALOG
 from services.db import now, uid
+from services.production.content import SOURCES
 from services.security import Body, check, require, sensitive, throttle
+from services.workflows.topics import record_choice
 
 router = APIRouter()
 ACTIONS = ("visit", "check", "consult", "shop", "paid", "claimed", "collected", "repeat")
@@ -131,6 +133,7 @@ class Consultation(Body):
     service: str = Field(max_length=20)
     deadline: Literal["三天内", "两周内", "一个月内", "未确定"]
     readiness: Literal["齐全", "部分缺失", "不确定"]
+    topic: Literal["prepare", "scope", "process"] | None = None
     question: str = Field(default="", max_length=180)
     human: bool = False
 
@@ -138,6 +141,8 @@ class Consultation(Body):
 @router.post("/public/consult")
 def consult(body: Consultation, request: Request, db: DB):
     throttle(db, "consult:" + request.client.host, 60)
+    if body.topic:
+        check(body.visitor and body.question == SOURCES[body.topic], "请重新选择对应的常见问题")
     check(
         not sensitive(body.question)
         and not re.search(
@@ -155,12 +160,16 @@ def consult(body: Consultation, request: Request, db: DB):
             or body.readiness != "齐全"
             or body.service == "pilot"
         )
-        if body.question and not re.search(
-            "价格|钱|费用|资料|清单|范围|结果|套餐|准备|需要|交付|购买", body.question
+        if (
+            not body.topic
+            and body.question
+            and not re.search("价格|钱|费用|资料|清单|范围|结果|套餐|准备|需要|交付|购买", body.question)
         ):
             handoff = True
         if body.visitor:
             track(t, body.visitor, body.service, "consult")
+            if body.topic and not body.human:
+                record_choice(t, body.service, body.topic, body.visitor, now())
         # A retry or an escalation of the same quote keeps its reference. A
         # completed consultation or a new purchase starts a separate record.
         previous = (

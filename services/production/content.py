@@ -1,11 +1,13 @@
 """Closed vocabulary generation from the approved service catalog, never order data."""
 
+import json
 import re
 
 from services.catalog import CATALOG
+from services.config import ROOT
 from services.security import check, sensitive
 
-SOURCES = {"prepare": "办理前需要准备什么", "scope": "最终会拿到什么", "process": "购买后如何办理"}
+SOURCES = json.loads((ROOT / "packages/contracts/topics.json").read_text("utf8"))
 
 
 def check_copy(text):
@@ -59,6 +61,6 @@ def generate(key, source):
             "kind": kind,
             "title": heading,
             "body": body,
-            "basis": "匿名自查问题「" + question + "」及演练套餐 " + p["sku"],
+            "basis": "常见问题「" + question + "」及演练套餐 " + p["sku"],
             "template": "demo-copy-1",
         }
