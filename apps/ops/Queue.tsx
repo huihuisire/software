@@ -15,7 +15,11 @@ import {
 } from "../../packages/ui/api";
 import { Feedback, Loading, Modal } from "../../packages/ui/common";
 import { Approve, Empty, Flag, Reload, status, type Update } from "./controls";
-import { DocumentSources, type Reference } from "./DocumentSources";
+import {
+  DocumentSources,
+  type Reference,
+  type Topics,
+} from "./DocumentSources";
 import { CasePanel } from "./CasePanel";
 import { MarketComparison, MarketReview } from "./MarketReview";
 import { EvidenceLinks } from "./Business";
@@ -115,6 +119,7 @@ interface Run {
   history: { attempt: number; status: string; error?: string }[];
 }
 export interface CaseRow extends Row {
+  referenceTopics?: Record<string, Topics>;
   replacing?: boolean;
   reviewToken?: string;
   taskBlocked?: boolean;
@@ -458,7 +463,11 @@ function Drawer({
           )}
           {review && item.policy?.reference && (
             <Entries title="文档依据与公开案例">
-              <DocumentSources reference={item.policy.reference} />
+              <DocumentSources
+                key={item.id}
+                reference={item.policy.reference}
+                topics={item.referenceTopics}
+              />
             </Entries>
           )}
           {review && item.policy?.rule && <CasePanel item={item} done={done} />}

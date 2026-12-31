@@ -293,6 +293,7 @@ def test_previous_software_order_keeps_original_checklist_folios_and_slots(api, 
     row = api.get(path, "复核")
     proof = row["runs"][0]["evidence"]
     assert proof["reference"]["version"] == "cn-20261231.1"
+    assert "referenceTopics" not in row
     assert proof["collation"]["profile"] == PREVIOUS_COLLATION and "filing" not in proof
     assert {o["key"] for o in row["options"]} == {"program", "document", "rights"}
     emit(api, rid, "submitted")

@@ -1,10 +1,10 @@
 {
   "edition": "cn-20261231.2",
-  "checked": "2026-12-31T07:59:59.045793+00:00",
+  "checked": "2026-12-31T08:22:38.951351+00:00",
   "scope": "使用已核对的页面文本做本地副本对照。每段分别在结尾前插入测试文字、移除起点或重复起点，每次只改一处。每个来源另验证仅改动未选区域、页面未能读取两个情况。未修改外部来源。",
-  "sectionsSha256": "99bf5e364a0bfc6bda1c2fb54626b7ff9082710f8683c327c20dcb3b0fba6674",
-  "topics": 62,
-  "mutations": 186,
+  "sectionsSha256": "1b48096a150098ea3f6e07ad9f3fc0693687ad99385e86526c723cacb0c06d20",
+  "topics": 64,
+  "mutations": 192,
   "perSourceChecks": 52,
   "allPassed": true,
   "results": {
@@ -30,9 +30,9 @@
       "unreadRetained": true
     },
     "soft-law": {
-      "changed": 6,
-      "missing": 6,
-      "duplicate": 6,
+      "changed": 7,
+      "missing": 7,
+      "duplicate": 7,
       "navigationRetained": true,
       "unreadRetained": true
     },
@@ -51,9 +51,9 @@
       "unreadRetained": true
     },
     "works-bj": {
-      "changed": 3,
-      "missing": 3,
-      "duplicate": 3,
+      "changed": 4,
+      "missing": 4,
+      "duplicate": 4,
       "navigationRetained": true,
       "unreadRetained": true
     },

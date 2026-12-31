@@ -1,0 +1,80 @@
+{
+  "duration": 600.004,
+  "concurrency": 20,
+  "requests": 12000,
+  "errors": 0,
+  "errorRate": 0.0,
+  "p50ms": 52.12,
+  "p95ms": 183.52,
+  "p99ms": 352.68,
+  "maxMs": 772.91,
+  "observations": [
+    {
+      "seconds": 60,
+      "requests": 1200,
+      "p95ms": 178.14,
+      "errors": 0
+    },
+    {
+      "seconds": 120,
+      "requests": 2400,
+      "p95ms": 159.31,
+      "errors": 0
+    },
+    {
+      "seconds": 180,
+      "requests": 3600,
+      "p95ms": 297.87,
+      "errors": 0
+    },
+    {
+      "seconds": 240,
+      "requests": 4800,
+      "p95ms": 257.99,
+      "errors": 0
+    },
+    {
+      "seconds": 300,
+      "requests": 6000,
+      "p95ms": 221.55,
+      "errors": 0
+    },
+    {
+      "seconds": 360,
+      "requests": 7200,
+      "p95ms": 215.65,
+      "errors": 0
+    },
+    {
+      "seconds": 420,
+      "requests": 8400,
+      "p95ms": 212.17,
+      "errors": 0
+    },
+    {
+      "seconds": 480,
+      "requests": 9600,
+      "p95ms": 199.02,
+      "errors": 0
+    },
+    {
+      "seconds": 540,
+      "requests": 10800,
+      "p95ms": 189.97,
+      "errors": 0
+    },
+    {
+      "seconds": 600,
+      "requests": 12000,
+      "p95ms": 183.52,
+      "errors": 0
+    }
+  ],
+  "failures": [],
+  "time": "2026-12-31T08:09:31.356997+00:00",
+  "platform": "Darwin arm64",
+  "python": "3.12.16",
+  "db": "SQLite WAL",
+  "cohort": "20 个独立会话，甲乙各 10 单，列表和详情交替，每秒同步并发 20 请求",
+  "gate": true
+}

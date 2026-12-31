@@ -181,3 +181,41 @@ def test_attachment_comparison_is_bounded_and_only_follows_a_local_manual_redire
     data = b"x" * (8 * 1024 * 1024 + 1)
     with pytest.raises(ValueError, match="超出读取范围"):
         pages.attachment_digest("manual-jn", url)
+
+
+def test_beijing_guide_uses_one_bounded_read_including_collapsed_questions(monkeypatch):
+    url = BOOK["sources"]["works-bj"]["url"]
+    http = {
+        "content": "<body>问<div hidden>答</div><script>未执行</script><style>不计</style><template>无关</template></body>".encode(),
+        "headers": {"Content-Type": "text/html; charset=utf-8"},
+        "status_code": 200,
+    }
+    calls = []
+
+    @contextmanager
+    def stream(method, target, **options):
+        assert method == "GET" and target == url
+        assert options["follow_redirects"] is False and options["trust_env"] is False
+        calls.append(target)
+        yield httpx.Response(**http)
+
+    monkeypatch.setattr(pages.httpx, "stream", stream)
+    config = {"works-bj": {"url": url, "visibleDigest": "unknown", "sections": {}}}
+    seen = dict(pages.observe(config))["works-bj"]
+    assert seen == {"page": pages.page_digest("works-bj", "问答"), "sections": {}, "attachments": []}
+    for invalid in ("https://example.org/fwmh/item/v3/test", "https://gjzwfw.www.gov.cn/other"):
+        with pytest.raises(ValueError, match="公开栏目"):
+            pages.guide_html(invalid)
+    assert calls == [url]
+    for change in (
+        {"status_code": 302},
+        {"status_code": 502},
+        {"headers": {"Content-Type": "text/plain"}},
+        {"content": b"x" * (2 * 1024 * 1024 + 1)},
+        {"content": b"\xff"},
+    ):
+        with monkeypatch.context() as patch:
+            for key, value in change.items():
+                patch.setitem(http, key, value)
+            with pytest.raises(ValueError):
+                pages.guide_html(url)

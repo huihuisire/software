@@ -853,6 +853,10 @@ button.queue-row:hover {
   font-size: 0.9rem;
   overflow-wrap: anywhere;
 }
+.document-sources,
+.document-sources :is(input, summary, button, a) {
+  scroll-margin-block-start: 86px;
+}
 .reference-date,
 .reference-tip,
 .document-sources li > div {
@@ -870,6 +874,100 @@ button.queue-row:hover {
 .reference-date code {
   margin-left: auto;
   font-size: 0.8rem;
+}
+.reference-filter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+  color: var(--muted);
+}
+.reference-filter > svg {
+  position: absolute;
+  left: 11px;
+  pointer-events: none;
+}
+.reference-filter input[type="search"] {
+  padding-inline: 35px 41px;
+}
+.reference-filter input::-webkit-search-cancel-button {
+  display: none;
+}
+.reference-filter button {
+  flex-shrink: 0;
+  margin-left: -56px;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--control);
+  color: var(--primary);
+}
+.reference-filter button:hover {
+  background: var(--soft);
+}
+.reference-filter output {
+  flex-shrink: 0;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+.reference-empty {
+  padding: 18px 4px;
+  text-align: center;
+  color: var(--muted);
+}
+.document-sources mark {
+  color: var(--ink);
+  background: #ffedaa;
+  border-radius: 3px;
+}
+.source-details summary {
+  justify-content: flex-start;
+  width: fit-content;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--primary);
+  font-size: 0.85rem;
+}
+.source-details summary::-webkit-details-marker {
+  display: none;
+}
+.source-details summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.source-details summary svg {
+  transition: transform var(--step) var(--ease);
+}
+.source-details[open] summary svg {
+  transform: rotate(90deg);
+}
+.source-details[open] > div {
+  background: var(--bg);
+  border-radius: var(--control);
+  padding: 13px 15px;
+  display: grid;
+  gap: 6px;
+  color: var(--text);
+  font-size: 0.86rem;
+  animation: sources-in var(--step) var(--ease);
+}
+.source-details p {
+  display: list-item;
+  margin-left: 1.15em;
+  list-style: disc;
+}
+.source-details p::marker {
+  color: var(--jade);
+}
+.source-details :is(.topic-tip, .topic-files) {
+  display: block;
+  margin: 4px 0 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  color: var(--jade);
+}
+.source-details .topic-files {
+  color: var(--muted);
 }
 .document-sources ul {
   margin: 16px 0;

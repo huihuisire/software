@@ -15,7 +15,9 @@ FOLDER = ROOT / "docs/验收" / BOOK["checked"]
 
 def test_all_scopes_link_to_the_appropriate_publication():
     sources, targets = check.load_archive()
-    assert len(sources) == 26 and sum(len(s["sections"]) for s in sources.values()) == 62
+    assert len(sources) == 26 and sum(len(s["sections"]) for s in sources.values()) == 64
+    assert "第三十一条 · 首日与法定节假日" in sources["soft-law"]["sections"]
+    assert "作品说明书与签章" in sources["works-bj"]["sections"]
     assert set(sources) == set(targets)
     assert "材料类别和排版方向" in sources["r11-files"]["sections"]
     assert "页眉与连续编号" in sources["r11-faq"]["sections"]

@@ -77,3 +77,59 @@ def test_reader_only_uses_regular_files_in_the_public_sample_directories(tmp_pat
     ):
         with pytest.raises(ValueError, match="离线资料"):
             asset_file(folder, name)
+
+
+@pytest.mark.parametrize(
+    "issue", ["edition", "labels", "files", "missing", "digest", "duplicates", "catalog"]
+)
+def test_operator_topics_cannot_drift_from_the_local_reader(issue):
+    from infra.reference_reader import check_topics, embedded
+
+    html, _ = inputs()
+    data = embedded(html, "topics")
+    records = check.load_archive()[0]
+    if issue == "duplicates":
+        html += '<script type="application/json" id="topics">{}</script>'
+    elif issue == "catalog":
+        html = html.replace("GB/T 9386-2008 计算机软件测试文档编制规范", "别的标准")
+    elif issue == "labels":
+        records["soft-law"]["sections"].pop("第三十一条 · 首日与法定节假日")
+    elif issue == "files":
+        records["manual-jn"]["attachments"][0]["embeddedDrawings"] += 1
+    elif issue == "missing":
+        del data["items"]["work-notes"]
+    elif issue == "digest":
+        data["sectionsSha256"] = "0" * 64
+    else:
+        data["edition"] = "other"
+    with pytest.raises(ValueError):
+        check_topics(FOLDER, html, BOOK, data, records)
+
+
+@pytest.mark.parametrize("issue", ["sha", "order", "missing", "url", "name", "tip", "section", "files"])
+def test_printed_index_checks_click_targets_and_visible_text_on_the_same_page(issue):
+    from copy import deepcopy
+
+    from infra.reference_reader import check_printed_index, embedded
+
+    book = deepcopy(BOOK)
+    index = FOLDER / "复查"
+    proof = json.loads((index / "print.json").read_text("utf8"))
+    topics = embedded(inputs()[0], "topics")
+    data = (index / "规范索引.pdf").read_bytes()
+    if issue == "sha":
+        data += b"changed"
+    elif issue == "order":
+        proof["sourceOrder"].reverse()
+    elif issue == "missing":
+        proof["sourceOrder"].pop()
+    elif issue == "files":
+        topics["items"]["manual-jn"]["files"][0] = "DOCX 缺图"
+    elif issue == "section":
+        topics["items"]["soft-law"]["labels"][0] = "新条款"
+    elif issue == "tip":
+        topics["items"]["works-bj"]["tip"] = "别的办理地区"
+    else:
+        book["sources"]["hw-apk"][issue] += "changed"
+    with pytest.raises(ValueError, match="规范索引"):
+        check_printed_index(data, proof, book, topics)

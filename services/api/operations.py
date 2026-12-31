@@ -11,7 +11,7 @@ from services.api.requests import attachment, open_task
 from services.api.trade import stage, stop
 from services.catalog import REGISTRATION
 from services.db import now, pack, sha, uid
-from services.references import require_proof
+from services.references import require_proof, review_topics
 from services.security import Reason, check, require, reveal
 from services.workflows.engine import schedule
 
@@ -177,6 +177,9 @@ def detail(rid: str, db: DB, actor: QueueUser):
         originals = set()
         if snapshot:
             result.update(policy=json.loads(snapshot["policy"]), digest=snapshot["digest"])
+            topics = review_topics(req["service"], result["policy"])
+            if topics:
+                result["referenceTopics"] = topics
             originals = {item["id"] for item in json.loads(snapshot["manifest"]).values()}
         packets = current_collation(t, req)
         market_files = current_market_files(t, req)

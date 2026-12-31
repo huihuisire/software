@@ -218,6 +218,38 @@ def registration_copies(ops):
     grid(images, ART / "collation.jpg", w=520, h=750, cols=2)
 
 
+def check_reference_panel(ops, service, references):
+    """Exercise filtering on the order's own sources without opening a publisher."""
+    query, result = {
+        "manual": ("docx", "14 个内嵌图形"),
+        "software": ("第十条", "普通交存页数与行数"),
+        "works": ("作品说明书", "实际创作过程"),
+        "acceptance": ("验收日期", "12 月 23 日公示"),
+        "app": ("竖图", "4 至 5 张竖图"),
+    }[service]
+    search = references.get_by_role("searchbox", name="检索本单依据")
+    count = references.get_by_role("link").count()
+    expect(references.locator("details")).to_have_count(count)
+    search.fill(query)
+    hit = references.locator("details[open]").filter(has_text=result).first
+    expect(hit).to_be_visible()
+    expect(hit.locator("mark").first).to_be_visible()
+    if service == "software":
+        widths(ops, "reference-sections", False, center=hit)
+        hit.locator("summary").focus()
+        ops.keyboard.press("Enter")
+        expect(references.locator("details[open]")).to_have_count(0)
+        ops.keyboard.press("Space")
+        expect(hit).to_be_visible()
+    search.fill("本单没有这个段落")
+    expect(references.get_by_role("link")).to_have_count(0)
+    expect(references.get_by_text("本单依据中没有匹配项", exact=False)).to_be_visible()
+    button(references, "清空依据检索").click()
+    expect(search).to_be_focused()
+    expect(references.get_by_role("link")).to_have_count(count)
+    expect(references.locator("details[open]")).to_have_count(0)
+
+
 def capture_order(
     portal, page, ops, url, service, values, files, *, case=None, missing=False, other=None
 ):
@@ -296,6 +328,8 @@ def capture_order(
             a.href.startsWith("https://") && a.referrerPolicy==="no-referrer" &&
             a.relList.contains("noopener") && a.relList.contains("noreferrer"))""")
         assert not page.get_by_text("文档依据与公开案例").count()
+        assert not page.get_by_role("searchbox", name="检索本单依据").count()
+        check_reference_panel(ops, service, references)
         if service == "acceptance":
             expect(references).to_contain_text("河南财经政法大学")
             widths(ops, "references", False, center=references.locator("li").nth(1))
@@ -717,6 +751,7 @@ def filing_fields(portal, page, ops, url):
     ops.get_by_role("combobox", name="办理事件").select_option(label="要求补正")
     box = ops.locator(".correction-notice")
     expect(box).to_contain_text("72 小时")
+    expect(box).to_contain_text("发出补正通知之日起 30 日内")
     box.get_by_label("指定补正材料").select_option("license")
     due = (datetime.now(BEIJING) + timedelta(days=26)).replace(
         hour=16, minute=10, second=0, microsecond=0

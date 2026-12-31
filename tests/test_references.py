@@ -12,7 +12,7 @@ from test_registration import emit, request, work
 from services.config import ROOT
 from services.db import pack
 from services.production.types import Review
-from services.references import BOOK, snapshot, stamp
+from services.references import BOOK, review_topics, snapshot, stamp
 from services.security import protect_json, reveal
 
 
@@ -70,6 +70,9 @@ def test_inputs_frozen_and_private_through_retries(api, monkeypatch):
     api.run()
     detail = api.get(path, "复核")
     assert detail["policy"]["reference"] == locked != snapshot("acceptance")
+    assert detail["referenceTopics"].keys() == locked["sources"].keys()
+    assert detail["referenceTopics"]["acceptance-hn"]["files"] == ["PDF 验收单（1 页）"]
+    assert "验收日期" in str(detail["referenceTopics"]["acceptance-hn"]["labels"])
     assert len(detail["runs"]) == 2
     assert all(
         r["versions"]["reference"] == locked["version"]
@@ -79,6 +82,38 @@ def test_inputs_frozen_and_private_through_retries(api, monkeypatch):
     api.release(rid)
     for data in [api.get(path, "客服"), api.get("/me/requests/" + rid)]:
         assert "reference" not in str(data) and "gov.cn" not in str(data)
+        assert "验收意见及附件入口" not in str(data)
+
+
+def test_topics_follow_only_the_verified_market_scope():
+    for markets in [[MI], [HW], [HW, MI]]:
+        policy = {"markets": markets, "reference": snapshot("app", markets)}
+        frozen = pack(policy)
+        topics = review_topics("app", policy)
+        assert set(topics) == set(policy["reference"]["sources"])
+        assert ("hw-apk" in topics) == (HW in markets)
+        assert ("mi-create" in topics) == (MI in markets)
+        assert pack(policy) == frozen
+        assert review_topics("app", {**policy, "markets": []}) is None
+        assert review_topics("software", policy) is None
+        policy["reference"]["sources"].clear()
+        assert review_topics("app", policy) is None
+    assert review_topics("pilot", {}) is None
+
+
+def test_software_and_work_instruction_topics_remain_separate(api):
+    for service, form, key, notice, absent in (
+        ("software", (), "r11-notes", "发出补正通知", "works-bj"),
+        ("works", work("小说"), "work-notes", "接到补正通知书", "soft-law"),
+    ):
+        rid = request(api, service, *form)
+        for role in ("管理员", "复核"):
+            detail = api.get("/ops/requests/" + rid, role)
+            topics = detail["referenceTopics"]
+            assert notice in topics[key]["tip"] and absent not in topics
+            assert topics.keys() == detail["policy"]["reference"]["sources"].keys()
+        assert "referenceTopics" not in api.get("/ops/requests/" + rid, "客服")
+        assert "referenceTopics" not in api.get("/me/requests/" + rid)
 
 
 def damage(api, rid, defect, channel=""):

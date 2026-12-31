@@ -435,9 +435,12 @@ export function CasePanel({ item, done }: { item: CaseRow; done: Update }) {
                 />
               </label>
               <small className="muted" id="correction-help">
-                {item.service === "software"
-                  ? "软件登记请核对补正通知发出日。"
-                  : "作品登记请核对收到补正通知的日期。"}
+                {item.referenceTopics?.[
+                  item.service === "software" ? "r11-notes" : "work-notes"
+                ]?.tip ??
+                  (item.service === "software"
+                    ? "软件登记请核对补正通知发出日。"
+                    : "作品登记请核对收到补正通知的日期。")}
                 {deadline
                   ? "请按原件核对截止时间和指定材料。"
                   : "留空仅按演练待办的 72 小时计时，不能用作机构期限。"}

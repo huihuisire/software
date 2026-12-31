@@ -1,0 +1,209 @@
+{
+  "scope": "A4 打印回读，四边各 15 mm。目录版与单文件版分别输出五个服务和跨服务查询，用 PDFium 比对像素，核对段落名和每条原文链接。仅检查本机无窗口 Chromium。",
+  "files": {
+    "文档规范与样本.html": "0cc5b5d2e6bcc210a7d1d1bd72f5222ba7e7a4e8ba68e1c2e0039229481d24d2",
+    "页舟-文档规范与样本-2026-12-31.html": "d843539cf76a784908b135ad6bfecc93c3f5015772a665afac75b084fcdc51bc"
+  },
+  "checks": {
+    "manual": {
+      "pages": 1,
+      "links": 2,
+      "sections": 4,
+      "linksPerPage": [
+        2
+      ],
+      "renders": [
+        "1a9bae1e34e2e9993c40ddd9c461135f45afef5ea19477349dae085355e19a30"
+      ],
+      "labelsChecked": true
+    },
+    "software": {
+      "pages": 2,
+      "links": 10,
+      "sections": 27,
+      "linksPerPage": [
+        4,
+        6
+      ],
+      "renders": [
+        "f422a20151928806eb9f1a53d35bac551a9d5c7bd7226f0d393f12695ef11dcc",
+        "73687b5f70966e98888f93e2a9c91c94002321ca8c0a01a87be6d77a56a56d41"
+      ],
+      "labelsChecked": true
+    },
+    "works": {
+      "pages": 2,
+      "links": 7,
+      "sections": 17,
+      "linksPerPage": [
+        5,
+        2
+      ],
+      "renders": [
+        "4753cd94465db115f6dee679c35a98153da5f52f27490f7ac57782f4c8e0e526",
+        "6351634c00bcb814b4affea9bde4c4799663b8e6fbcc1ac7bf44d595ffcbf9c7"
+      ],
+      "labelsChecked": true
+    },
+    "acceptance": {
+      "pages": 1,
+      "links": 4,
+      "sections": 8,
+      "linksPerPage": [
+        4
+      ],
+      "renders": [
+        "3bece46ec22ce57b3c3bf265e358830eb011368b03a72b25e2d0a3e9776aa28f"
+      ],
+      "labelsChecked": true
+    },
+    "app": {
+      "pages": 1,
+      "links": 4,
+      "sections": 10,
+      "linksPerPage": [
+        4
+      ],
+      "renders": [
+        "998c12d7e6c2aa55af695a30146ea7f7a747e2e96b0b0914f5a9e9b98025579a"
+      ],
+      "labelsChecked": true
+    },
+    "all": {
+      "pages": 4,
+      "links": 26,
+      "sections": 64,
+      "linksPerPage": [
+        6,
+        7,
+        7,
+        6
+      ],
+      "renders": [
+        "6cd03c4fc5a8c3943a33bf038b84b3194aed1c64c8ea2afbe731ead5f4c1565c",
+        "5dc9524e38b0c2afb1b1f0076337c075c1464f8cba2697b8b383cabd1409e608",
+        "c81c7d103a6b373dc612066799b7262cac2af3cad38a86a64cc25280fdccacbf",
+        "d4b705d8de0e25d98e303c75ef8bdf908a24b244a518e5a1500c281ad5d1bd85"
+      ],
+      "labelsChecked": true
+    },
+    "起算日": {
+      "pages": 1,
+      "links": 2,
+      "sections": 6,
+      "linksPerPage": [
+        2
+      ],
+      "renders": [
+        "65ea785408f0adf70b9d091861d6ccf54b77dec2a5e0aaaa8ced86fcbaa38ee4"
+      ],
+      "labelsChecked": true
+    },
+    "第十条": {
+      "pages": 1,
+      "links": 1,
+      "sections": 7,
+      "linksPerPage": [
+        1
+      ],
+      "renders": [
+        "5ce9d19e0a003c886f39a6ccf311af9cea544a53ae87f3875c8698cb90933569"
+      ],
+      "labelsChecked": true
+    },
+    "DOCX": {
+      "pages": 1,
+      "links": 1,
+      "sections": 2,
+      "linksPerPage": [
+        1
+      ],
+      "renders": [
+        "a690f64020387e9aea2a1dc5be1dfa20bfe7775544f5bb20584eb137a349d93e"
+      ],
+      "labelsChecked": true
+    },
+    "竖图": {
+      "pages": 1,
+      "links": 2,
+      "sections": 7,
+      "linksPerPage": [
+        2
+      ],
+      "renders": [
+        "9196585e0c3bbfc7cfb94fc4391c4eefd6251756cda08c1b7045861a223c65d2"
+      ],
+      "labelsChecked": true
+    },
+    "江苏大学": {
+      "pages": 1,
+      "links": 1,
+      "sections": 2,
+      "linksPerPage": [
+        1
+      ],
+      "renders": [
+        "87238115e4b436655eb0aed9e4953bb9474f37110db09ee58409cbf2118c9fcf"
+      ],
+      "labelsChecked": true
+    },
+    "作品说明书": {
+      "pages": 1,
+      "links": 1,
+      "sections": 4,
+      "linksPerPage": [
+        1
+      ],
+      "renders": [
+        "4f5bcc19b810876eb95a52461549179824bc8d30513469df34b135dc023d2493"
+      ],
+      "labelsChecked": true
+    },
+    "法定节假日": {
+      "pages": 1,
+      "links": 1,
+      "sections": 7,
+      "linksPerPage": [
+        1
+      ],
+      "renders": [
+        "a09ac3312607726de48c63d0659478d00e999bab4c1f1482c7f8edc16981bb94"
+      ],
+      "labelsChecked": true
+    }
+  },
+  "externalRequests": 0,
+  "indexSha256": "5a41d5403e7f9cb1422c28b3b802d5b5c05a5500efbd14f00f8592fbbdc70696",
+  "sourceOrder": [
+    "hw-apk",
+    "r11-integrity",
+    "mi-create",
+    "mi-review",
+    "gb-test",
+    "gb-doc",
+    "soft-law",
+    "works-law",
+    "works-bj",
+    "r11-notes",
+    "r11-files",
+    "r11-form",
+    "r11-faq",
+    "work-notes",
+    "work-files",
+    "work-form",
+    "app-case",
+    "manual-jn",
+    "acceptance-hn",
+    "works-yiyang",
+    "soft-thu",
+    "contract-jm",
+    "soft-enterprise",
+    "soft-case",
+    "works-case",
+    "soft-campus"
+  ],
+  "poppler": {
+    "pages": 4,
+    "warnings": 0
+  }
+}

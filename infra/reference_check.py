@@ -9,7 +9,7 @@ from playwright.sync_api import Error as BrowserError
 from pypdf import PdfReader
 
 from infra.reference_pages import PUBLISHERS, host, observe
-from infra.reference_reader import verified_reader
+from infra.reference_reader import check_printed_index, check_topics, verified_reader
 from services.config import ROOT
 from services.db import sha
 from services.production.types import Review
@@ -157,6 +157,14 @@ def load_archive(root=ROOT, *, destination=None):
     )
     for key, sections in load_sections(folder, sources).items():
         sources[key]["sections"] = sections
+    topics = json.loads((root / "packages/contracts/document-topics.json").read_text("utf8"))
+    check_topics(folder, reader, BOOK, topics, sources)
+    printing = json.loads((folder / "复查/print.json").read_text("utf8"))
+    check(
+        printing["files"] == {item["file"]: item["sha256"] for item in reader_record["checks"]},
+        "规范索引与离线资料的打印记录不一致",
+    )
+    check_printed_index((folder / "复查/规范索引.pdf").read_bytes(), printing, BOOK, topics)
     verified_reader(folder, reader, reader_record, destination)
     return sources, targets
 

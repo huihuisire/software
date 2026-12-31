@@ -1,0 +1,86 @@
+{
+  "scope": "按条目留存额外复查中的异常样本，时间为 UTC。两处文字差异按空白拆分，序号从零开始，区间右端不含。处置说明根据页面差异逐项归纳。第三方页面、附件或动态请求地址不存入仓库。",
+  "edition": "cn-20261231.2",
+  "concordantChecks": [
+    "2026-12-31T08:23:32.592936+00:00",
+    "2026-12-31T08:25:56.247597+00:00"
+  ],
+  "onlineSha256": "159f3ac9c9541a515cf7e64bb87a0f4e2cd76a1a28c83b8c50303166cac053fb",
+  "observations": [
+    {
+      "key": "contract-jm",
+      "when": "2026-12-31T08:21:42.679656+00:00",
+      "issues": [
+        "网页文字有变化"
+      ],
+      "visibleDigest": "6a7f5c8da79dbe57ba80ce7411af5b1bce20b3055a82093ce3a26d0fc84f701d",
+      "archiveDigest": "ac25162e8683772235e991631ee29c9e262333af6e4018c48a8f6c72f9872ea3",
+      "sections": {
+        "交付目录与对接测试": "4a280bd227ae8f78e906558a7ca8b0e656af9effa970f2ec96d7b86db7d8c5db"
+      },
+      "spans": [
+        {
+          "operation": "insert",
+          "reference": [
+            35,
+            35
+          ],
+          "found": [
+            35,
+            37
+          ]
+        }
+      ],
+      "reviewNote": "分享控件增加两条提示，项目交付目录和对接测试段落未变。"
+    },
+    {
+      "key": "works-bj",
+      "when": "2026-12-31T08:21:42.679656+00:00",
+      "issues": [
+        "网页不可核实"
+      ],
+      "visibleDigest": null,
+      "archiveDigest": "3dc6c12c90e677e6b99ec1600ef3c31693c5a5ca5ecdcbe2dc25a22fe40c4817",
+      "reviewNote": "首次浏览器读取未取得正文，单独复测主文档返回 502。同一公开地址的静态 HTML 可正常读取，解析正文及折叠问答后与已核对版本一致。"
+    },
+    {
+      "key": "hw-apk",
+      "when": "2026-12-31T08:24:25.442219+00:00",
+      "issues": [
+        "网页文字有变化"
+      ],
+      "visibleDigest": "0bbdfc09cbd217d1f32ed2e49ef852163ae079391b2535b9c2df448596b27917",
+      "archiveDigest": "b7bf902c8575c2afd41a281afa1702d2c2f8f2ed7878945b56d8952eb937d8bb",
+      "sections": {
+        "规范更新时间": "a10311c1144b27a028ae42d3eda23cd7734b55ae638183d8cebe3eaa26e8374b",
+        "手机 APK 图标": "df720cb7312365af3884a61e335aa3f952e231d80790661a60ad9bd6df3badee",
+        "手机 APK 竖图数量、尺寸和格式": "ff0648f7806575bed93a6878e832cd166ebeb427947d70e6ab6a51379515b92d"
+      },
+      "spans": [
+        {
+          "operation": "delete",
+          "reference": [
+            27,
+            1554
+          ],
+          "found": [
+            27,
+            27
+          ]
+        },
+        {
+          "operation": "delete",
+          "reference": [
+            1766,
+            1768
+          ],
+          "found": [
+            239,
+            239
+          ]
+        }
+      ],
+      "reviewNote": "页面侧栏目录和相邻文章入口未显示，手机 APK 小节和页面标注日期一致。"
+    }
+  ]
+}

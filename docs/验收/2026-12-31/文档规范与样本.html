@@ -956,6 +956,137 @@
           padding: 8px;
         }
       }
+      .rowtitle {
+        display: block;
+        text-wrap: balance;
+      }
+      .source .topic-tip {
+        font-size: 0.85rem;
+        margin-top: 12px;
+        color: var(--forest);
+        border-left: 2px solid #62a493;
+        padding-left: 11px;
+        line-height: 1.65;
+      }
+      .review {
+        margin: 2px 0 0;
+        max-width: 100%;
+      }
+      .review summary {
+        list-style: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        width: max-content;
+        max-width: 100%;
+        border-radius: 5px;
+        gap: 6px;
+        color: var(--blue);
+        font-size: 0.84rem;
+        font-weight: 580;
+        line-height: 1.5;
+      }
+      .review summary::-webkit-details-marker {
+        display: none;
+      }
+      .review summary:focus-visible {
+        outline: 3px solid #5869ee;
+        outline-offset: 1px;
+      }
+      .review summary:hover {
+        color: #203498;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .review summary svg {
+        height: 16px;
+        width: 16px;
+        transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .review[open] summary svg {
+        transform: rotate(90deg);
+      }
+      .audit {
+        background: #f0f3f8;
+        border-radius: 10px;
+        padding: 16px 19px 15px;
+      }
+      .review[open] .audit {
+        animation: arrive 0.22s cubic-bezier(0.19, 1, 0.22, 1);
+      }
+      .audit ul {
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 8px 21px;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      }
+      .audit li {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        font-size: 0.88rem;
+        line-height: 1.6;
+      }
+      .audit li svg {
+        width: 15px;
+        height: 15px;
+        color: var(--forest);
+        transform: translateY(2px);
+      }
+      .audit small {
+        display: block;
+        font-size: 0.79rem;
+        color: #4a5b73;
+        line-height: 1.7;
+        margin-top: 11px;
+      }
+      .audit .file-summary {
+        border-top: 1px solid #d2dbe6;
+        padding-top: 9px;
+      }
+      .source a {
+        align-self: start;
+      }
+      .source mark {
+        background: #ffedaa;
+        color: #1a2d52;
+        border-radius: 3px;
+      }
+      .source p.print-list {
+        display: none;
+      }
+      .source {
+        padding-bottom: 10px;
+      }
+      @media (max-width: 680px) {
+        .heading {
+          align-items: baseline;
+          flex-wrap: wrap;
+          gap: 4px;
+        }
+        .heading span {
+          font-size: 0.76rem;
+        }
+        .source {
+          padding-bottom: 7px;
+        }
+        .audit {
+          padding: 12px 13px;
+        }
+        .audit li,
+        .review summary {
+          font-size: 0.82rem;
+        }
+        .audit small {
+          font-size: 0.76rem;
+        }
+        .review {
+          margin-top: 4px;
+        }
+      }
+
       @media (max-width: 520px) {
         header time {
           display: none;
@@ -976,10 +1107,39 @@
           scroll-behavior: auto !important;
         }
       }
+      #selection,
+      .printed-link {
+        display: none;
+      }
+      @page {
+        size: A4;
+        margin: 15mm;
+        @bottom-left {
+          content: "页舟　/　交付资料室";
+          font:
+            9pt system-ui,
+            sans-serif;
+          color: #596983;
+        }
+        @bottom-right {
+          content: counter(page) "　/　" counter(pages);
+          font:
+            9pt system-ui,
+            sans-serif;
+          color: #596983;
+        }
+      }
       @media print {
+        :root,
         html,
         body {
           background: white;
+        }
+        * {
+          animation: none !important;
+        }
+        body {
+          print-color-adjust: exact;
         }
         header,
         main,
@@ -987,7 +1147,7 @@
           width: 100%;
         }
         header {
-          padding: 0 0 12px;
+          padding: 0 0 9px;
         }
         nav,
         #tools,
@@ -995,47 +1155,148 @@
         #print,
         #sheet,
         dialog,
-        #zoom .expand,
-        .source a {
+        .gallery,
+        .review,
+        .intro p,
+        .print-all #panel,
+        .numbers,
+        #reset,
+        .source a svg {
           display: none !important;
+        }
+        .intro {
+          display: block;
+          padding: 11px 0 8px;
+        }
+        h1 {
+          font-size: 20pt;
+        }
+        .print-all h1 {
+          font-size: 0;
+        }
+        .print-all h1:after {
+          content: "交付规范与公开案例索引";
+          font-size: 20pt;
+        }
+        .intro #selection:not(:empty) {
+          display: block !important;
+          color: var(--muted);
+          font-size: 10pt;
+          overflow-wrap: anywhere;
         }
         #panel {
           border: none;
           box-shadow: none;
           display: block;
-        }
-        .gallery {
-          display: none;
+          margin-top: 7px;
         }
         .summary {
           padding: 0;
         }
+        .summary h2 {
+          font-size: 16pt;
+          margin-top: 4px;
+        }
+        #checks {
+          gap: 6px;
+          margin: 9px 0;
+        }
+        #checks li {
+          font-size: 10.5pt;
+          line-height: 1.5;
+        }
+        #checks svg {
+          margin-top: 2px;
+        }
+        #boundary {
+          font-size: 9pt;
+          line-height: 1.55;
+          padding-top: 6px;
+        }
         #sourcearea {
-          margin-top: 20px;
+          margin-top: 12px;
+        }
+        .heading {
+          break-after: avoid;
+        }
+        .heading h2 {
+          font-size: 15pt;
+        }
+        .heading span {
+          font-size: 0.81rem;
         }
         .source {
-          grid-template-columns: 105px 1fr;
-          padding: 12px 0;
+          padding: 7px 0;
+          grid-template-columns: 96px minmax(0, 1fr);
+          gap: 3px 12px;
           break-inside: avoid;
         }
-        .source div:nth-child(2):after {
-          content: attr(data-url);
-          display: block;
-          overflow-wrap: anywhere;
-          font: 9pt/1.5 monospace;
-          color: #364663;
+        .refmeta {
+          flex-direction: column;
+          align-items: start;
+          grid-row: 1/3;
+          grid-column: auto;
         }
-        * {
-          animation: none !important;
+        .rowtitle {
+          font-size: 11pt;
+        }
+        .source:hover .rowtitle {
+          color: inherit;
+        }
+        .source p {
+          font-size: 10pt;
+          line-height: 1.45;
+          margin-top: 2px;
+        }
+        .source p.print-list {
+          display: block;
+          color: #344164;
+          font-size: 9pt;
+          margin: 4px 0 1px;
+        }
+        .source p,
+        #boundary,
+        #checks li {
+          text-wrap: pretty;
+        }
+        .source mark {
+          background: transparent;
+        }
+        .source a,
+        .source a:hover {
+          display: block;
+          grid-column: 2;
+          align-self: start;
+          width: 100%;
+          height: auto;
+          min-height: 0;
+          color: #3046ab;
+          border: none;
+          border-radius: 0;
+          background: transparent;
+        }
+        .printed-link {
+          display: block;
+          hyphens: none;
+          overflow-wrap: anywhere;
+          text-wrap: balance;
+          font:
+            8.7pt/1.45 ui-monospace,
+            Consolas,
+            monospace;
+        }
+        .printed-link span {
+          display: inline-block;
+          max-width: 100%;
+        }
+        .source:last-child {
+          break-after: avoid-page;
         }
         footer {
-          padding: 15px 0;
-        }
-        .intro {
-          padding: 15px 0;
-        }
-        .intro p {
-          display: none;
+          break-inside: avoid;
+          padding: 8px 0 0;
+          font-size: 9pt;
+          line-height: 1.5;
         }
       }
     </style>
@@ -1075,6 +1336,7 @@
         <div>
           <h1>交付规范与样本</h1>
           <p>按服务查阅办理依据、公开案例与演练文件。</p>
+          <p id="selection"></p>
         </div>
         <dl class="numbers">
           <div>
@@ -1132,8 +1394,8 @@
             ><input
               id="query"
               type="search"
-              aria-label="搜索标题、日期或关键词"
-              placeholder="查标题、日期或关键词"
+              aria-label="搜索标题、段落、日期或关键词"
+              placeholder="查标题、条款或日期"
           /></label>
         </div>
         <div id="result"></div>
@@ -1161,197 +1423,197 @@
       <div class="dialogview"><img id="large" alt="" /></div>
     </dialog>
 
-    <script>
-      const book = {
-        version: "cn-20261231.2",
-        checked: "2026-12-31",
-        sources: {
+    <script type="application/json" id="catalog">
+      {
+        "version": "cn-20261231.2",
+        "checked": "2026-12-31",
+        "sources": {
           "gb-doc": {
-            type: "推荐性国标",
-            name: "GB/T 8567-2006 计算机软件文档编制规范",
-            date: "2006-03-14",
-            url: "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=84C42B6277D2714B7176B10C6E6B1A44",
-            note: "国家标准全文公开系统标注现行。按 7.23 核对说明书范围、环境、角色、操作和异常处理。7.11 和 7.14 用于需求与数据库文档选项。依合同裁剪，未做符合性认证。",
+            "type": "推荐性国标",
+            "name": "GB/T 8567-2006 计算机软件文档编制规范",
+            "date": "2006-03-14",
+            "url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=84C42B6277D2714B7176B10C6E6B1A44",
+            "note": "国家标准全文公开系统标注现行。按 7.23 核对说明书范围、环境、角色、操作和异常处理。7.11 和 7.14 用于需求与数据库文档选项。依合同裁剪，未做符合性认证。"
           },
           "gb-test": {
-            type: "推荐性国标",
-            name: "GB/T 9386-2008 计算机软件测试文档编制规范",
-            date: "2008-04-11",
-            url: "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=FF19A3A7A277347B1DF61379F5EA5276",
-            note: "国家标准全文公开系统标注现行。参照第 6 章和 9.3、10.3.3、11.3 区分用例、环境、输入、预期、实测、偏差与结论。测试记录不能代替项目验收签署。",
+            "type": "推荐性国标",
+            "name": "GB/T 9386-2008 计算机软件测试文档编制规范",
+            "date": "2008-04-11",
+            "url": "https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=FF19A3A7A277347B1DF61379F5EA5276",
+            "note": "国家标准全文公开系统标注现行。参照第 6 章和 9.3、10.3.3、11.3 区分用例、环境、输入、预期、实测、偏差与结论。测试记录不能代替项目验收签署。"
           },
           "manual-jn": {
-            type: "公开案例",
-            name: "济南公共资源交易中心 · 定标与评审的两份操作手册",
-            date: "2026-12-24",
-            url: "https://jnggzy.jinan.gov.cn/col/col76230/art/2026/art_445ba145b8127409689c23708ead5ed8.html",
-            note: "实读通知中两份 DOCX，按招标代理、定标委员会区分读者，目录列页码，功能介绍后按任务配图。只借鉴组织方式。",
+            "type": "公开案例",
+            "name": "济南公共资源交易中心 · 定标与评审的两份操作手册",
+            "date": "2026-12-24",
+            "url": "https://jnggzy.jinan.gov.cn/col/col76230/art/2026/art_445ba145b8127409689c23708ead5ed8.html",
+            "note": "实读通知中两份 DOCX，按招标代理、定标委员会区分读者，目录列页码，功能介绍后按任务配图。只借鉴组织方式。"
           },
           "soft-law": {
-            type: "部门规章",
-            name: "国家版权局 · 计算机软件著作权登记办法",
-            date: "2002-02-20",
-            url: "https://www.ncac.gov.cn/xxfb/flfg/bmgz/202410/t20241015_869486.html",
-            note: "第 7 至 13、17 至 18、21 条。核对统一申请表、鉴别材料和证明文件。普通交存分源程序与一种文档，各取前后连续 30 页，不足 60 页全取。除特定情况外每页分别不少于 50、30 行。A4 纸。特殊情况、例外交存及封存另核。",
+            "type": "部门规章",
+            "name": "国家版权局 · 计算机软件著作权登记办法",
+            "date": "2002-02-20",
+            "url": "https://www.ncac.gov.cn/xxfb/flfg/bmgz/202410/t20241015_869486.html",
+            "note": "第 7 至 13、17 至 18、21 条。核对统一申请表、鉴别材料和证明文件。普通交存分源程序与一种文档，各取前后连续 30 页，不足 60 页全取。除特定情况外每页分别不少于 50、30 行。A4 纸。特殊情况、例外交存及封存另核。"
           },
           "soft-case": {
-            type: "公开案例",
-            name: "清华大学能源与动力工程系 · 抽水蓄能电站软件登记成果",
-            date: "2026-09-08",
-            url: "https://www.depe.tsinghua.edu.cn/info/1303/1755.htm",
-            note: "采用成果页面所列的证书日期。核对名称、版本和证书标识的区别。成果清单未公开全套申报原件，不能反推具体受理格式。",
+            "type": "公开案例",
+            "name": "清华大学能源与动力工程系 · 抽水蓄能电站软件登记成果",
+            "date": "2026-09-08",
+            "url": "https://www.depe.tsinghua.edu.cn/info/1303/1755.htm",
+            "note": "采用成果页面所列的证书日期。核对名称、版本和证书标识的区别。成果清单未公开全套申报原件，不能反推具体受理格式。"
           },
           "works-law": {
-            type: "部门规章",
-            name: "国家版权局 · 作品自愿登记试行办法",
-            date: "1994-12-31",
-            url: "https://www.ncac.gov.cn/xxfb/flfg/bmgz/202410/t20241015_869484.html",
-            note: "第 3、4、8 条。核实适用登记机关、主体、身份和权利归属证明。作品样本、创作记录及必要授权分开留存。",
+            "type": "部门规章",
+            "name": "国家版权局 · 作品自愿登记试行办法",
+            "date": "1994-12-31",
+            "url": "https://www.ncac.gov.cn/xxfb/flfg/bmgz/202410/t20241015_869484.html",
+            "note": "第 3、4、8 条。核实适用登记机关、主体、身份和权利归属证明。作品样本、创作记录及必要授权分开留存。"
           },
           "works-bj": {
-            type: "地方办事指南",
-            name: "国家政务服务平台 · 北京市作品自愿登记",
-            date: null,
-            url: "https://gjzwfw.www.gov.cn/fwmh/item/v3/item_TE1100000000371742200073900100001.do",
-            note: "仅作北京办事示例。区分作者本名和作品署名，标明创作性质、原作出处、完成与首次发表情况。其他地区须按当地要求复核。",
+            "type": "地方办事指南",
+            "name": "国家政务服务平台 · 北京市作品自愿登记",
+            "date": null,
+            "url": "https://gjzwfw.www.gov.cn/fwmh/item/v3/item_TE1100000000371742200073900100001.do",
+            "note": "仅作北京办事示例。区分作者本名和作品署名，标明创作性质、原作出处、完成与首次发表情况。其他地区须按当地要求复核。"
           },
           "works-case": {
-            type: "公开案例",
-            name: "检察机关知识产权保护典型案例 · 虚假发表说明及权属争议",
-            date: "2026-04-22",
-            url: "https://www.zqjcy.gov.cn/alpd/zdxal/202604/t20260423_7698897.shtml",
-            note: "用作反例。登记记录本身不足以替代原作和真实创作过程的核查，平台不得代写虚构的创作或发表经历。",
+            "type": "公开案例",
+            "name": "检察机关知识产权保护典型案例 · 虚假发表说明及权属争议",
+            "date": "2026-04-22",
+            "url": "https://www.zqjcy.gov.cn/alpd/zdxal/202604/t20260423_7698897.shtml",
+            "note": "用作反例。登记记录本身不足以替代原作和真实创作过程的核查，平台不得代写虚构的创作或发表经历。"
           },
           "contract-jm": {
-            type: "公开案例",
-            name: "江门市城市管理和综合执法局 · 生命线工程二期采购",
-            date: "2026-12-06",
-            url: "https://www.jiangmen.gov.cn/bmpd/jmscsglhzhzfj/zwgk/tzgg/content/post_3597677.html",
-            note: "第一节第四项列出具体交付品和对接测试报告。按实际合同核对目录和测试依据。该公告只能说明采购要求，不能证明已验收。",
+            "type": "公开案例",
+            "name": "江门市城市管理和综合执法局 · 生命线工程二期采购",
+            "date": "2026-12-06",
+            "url": "https://www.jiangmen.gov.cn/bmpd/jmscsglhzhzfj/zwgk/tzgg/content/post_3597677.html",
+            "note": "第一节第四项列出具体交付品和对接测试报告。按实际合同核对目录和测试依据。该公告只能说明采购要求，不能证明已验收。"
           },
           "mi-create": {
-            type: "平台指南",
-            name: "小米 · 应用创建操作指南",
-            date: "2025-02-27",
-            url: "https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1072",
-            note: "中国大陆手机应用，展示信息及图形信息。竖图 4 至 5 张，1080 × 1920 PNG，每张至多 5 MB，图标 512 × 512 PNG。简介与应用介绍是不同字段。",
+            "type": "平台指南",
+            "name": "小米 · 应用创建操作指南",
+            "date": "2025-02-27",
+            "url": "https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1072",
+            "note": "中国大陆手机应用，展示信息及图形信息。竖图 4 至 5 张，1080 × 1920 PNG，每张至多 5 MB，图标 512 × 512 PNG。简介与应用介绍是不同字段。"
           },
           "mi-review": {
-            type: "平台指南",
-            name: "小米 · 应用审核规范",
-            date: "2023-09-15",
-            url: "https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1080",
-            note: "截图与闪屏章节写 3 至 5 张。针对新建应用，同时满足创建指南，取交集 4 至 5 张。图片需清晰、不重复并能反映实际功能。",
+            "type": "平台指南",
+            "name": "小米 · 应用审核规范",
+            "date": "2023-09-15",
+            "url": "https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1080",
+            "note": "截图与闪屏章节写 3 至 5 张。针对新建应用，同时满足创建指南，取交集 4 至 5 张。图片需清晰、不重复并能反映实际功能。"
           },
           "hw-apk": {
-            type: "平台指南",
-            name: "华为 · 应用素材规范 · APK 应用（手机）",
-            date: "2026-12-16",
-            url: "https://developer.huawei.com/consumer/cn/doc/app/agc-help-app-material-requirement-0000001146534651#section2967104663313",
-            note: "限手机 APK 竖屏路径。选 PNG，图标 216 × 216，竖图 3 至 5 张、450 × 800，各至多 2 MB。HarmonyOS、平板与其他终端须另选规则。",
+            "type": "平台指南",
+            "name": "华为 · 应用素材规范 · APK 应用（手机）",
+            "date": "2026-12-16",
+            "url": "https://developer.huawei.com/consumer/cn/doc/app/agc-help-app-material-requirement-0000001146534651#section2967104663313",
+            "note": "限手机 APK 竖屏路径。选 PNG，图标 216 × 216，竖图 3 至 5 张、450 × 800，各至多 2 MB。HarmonyOS、平板与其他终端须另选规则。"
           },
           "app-case": {
-            type: "公开案例",
-            name: "小米应用商店 · 微博应用详情",
-            date: "2026-12-30",
-            url: "https://app.mi.com/details?id=com.sina.weibo",
-            note: "以查阅时商店显示的版本更新日为准。观察展示名称、版本、更新说明、包名、隐私政策的层次。上架页面会变化，不据此推断后台上传规格或数据行为。",
+            "type": "公开案例",
+            "name": "小米应用商店 · 微博应用详情",
+            "date": "2026-12-30",
+            "url": "https://app.mi.com/details?id=com.sina.weibo",
+            "note": "以查阅时商店显示的版本更新日为准。观察展示名称、版本、更新说明、包名、隐私政策的层次。上架页面会变化，不据此推断后台上传规格或数据行为。"
           },
           "acceptance-hn": {
-            type: "公开案例",
-            name: "河南财经政法大学 · 研究生教育管理信息化平台建设项目验收报告公示",
-            date: "2026-12-23",
-            url: "https://pdsbfx.zfcg.henan.gov.cn/henan/content?bz=1&channelCode=H601402&infoId=2065752",
-            note: "12 月 21 日验收，23 日公示。核对公告与一页验收单，区分项目、合同、标的及完成情况。验收日期、意见和签署由有权人员确认。",
+            "type": "公开案例",
+            "name": "河南财经政法大学 · 研究生教育管理信息化平台建设项目验收报告公示",
+            "date": "2026-12-23",
+            "url": "https://pdsbfx.zfcg.henan.gov.cn/henan/content?bz=1&channelCode=H601402&infoId=2065752",
+            "note": "12 月 21 日验收，23 日公示。核对公告与一页验收单，区分项目、合同、标的及完成情况。验收日期、意见和签署由有权人员确认。"
           },
           "works-yiyang": {
-            type: "公开案例",
-            name: "国家版权局 · 湖南益阳将版权公共服务送到创作者身边",
-            date: "2026-12-18",
-            url: "https://www.ncac.gov.cn/xxfb/yjdt/202612/t20261230_1022080.html",
-            note: "以页面署名日期为准。报道涉及剪纸与插画、原创小说、戏曲手稿等登记服务。整理时按原作类型分别核查原图、章节和场次，具体编号是内部约定。",
+            "type": "公开案例",
+            "name": "国家版权局 · 湖南益阳将版权公共服务送到创作者身边",
+            "date": "2026-12-18",
+            "url": "https://www.ncac.gov.cn/xxfb/yjdt/202612/t20261230_1022080.html",
+            "note": "以页面署名日期为准。报道涉及剪纸与插画、原创小说、戏曲手稿等登记服务。整理时按原作类型分别核查原图、章节和场次，具体编号是内部约定。"
           },
           "soft-thu": {
-            type: "公开案例",
-            name: "清华大学法学院 · 法制史智能问答小程序获国家版权局计算机软件著作权登记证书",
-            date: "2026-12-16",
-            url: "https://www.law.tsinghua.edu.cn/info/1134/20801.htm",
-            note: "12 月 4 日获证，16 日发布。公开报道将软件全称、简称、著作权人与共同开发团队分开说明。办理核对真实开发与归属关系，报道未公开全套申报原件。",
+            "type": "公开案例",
+            "name": "清华大学法学院 · 法制史智能问答小程序获国家版权局计算机软件著作权登记证书",
+            "date": "2026-12-16",
+            "url": "https://www.law.tsinghua.edu.cn/info/1134/20801.htm",
+            "note": "12 月 4 日获证，16 日发布。公开报道将软件全称、简称、著作权人与共同开发团队分开说明。办理核对真实开发与归属关系，报道未公开全套申报原件。"
           },
           "r11-notes": {
-            type: "办理指南",
-            name: "中国版权保护中心 · 软件登记申请须知",
-            date: null,
-            url: "https://www.ccopyright.com.cn/index.php?optionid=1057",
-            note: "申请确认签章页由官网生成，原比例打印签章后上传清晰的 PDF 扫描件。保留申请文件，按消息中心通知处理补正。电子证书核对原文件及电子签章。",
+            "type": "办理指南",
+            "name": "中国版权保护中心 · 软件登记申请须知",
+            "date": null,
+            "url": "https://www.ccopyright.com.cn/index.php?optionid=1057",
+            "note": "申请确认签章页由官网生成，原比例打印签章后上传清晰的 PDF 扫描件。保留申请文件，按消息中心通知处理补正。电子证书核对原文件及电子签章。"
           },
           "r11-files": {
-            type: "办理指南",
-            name: "中国版权保护中心 · 软件登记所需文件",
-            date: null,
-            url: "https://www.ccopyright.com.cn/index.php?optionid=1080",
-            note: "申请表、鉴别材料和证明文件分别准备。纵向排版，从左至右。按开发方式核对合同或任务书。修改他人软件、继受权利等情况需另核证明。",
+            "type": "办理指南",
+            "name": "中国版权保护中心 · 软件登记所需文件",
+            "date": null,
+            "url": "https://www.ccopyright.com.cn/index.php?optionid=1080",
+            "note": "申请表、鉴别材料和证明文件分别准备。纵向排版，从左至右。按开发方式核对合同或任务书。修改他人软件、继受权利等情况需另核证明。"
           },
           "r11-form": {
-            type: "办理指南",
-            name: "中国版权保护中心 · 计算机软件著作权登记申请表填写说明",
-            date: null,
-            url: "https://www.ccopyright.com.cn/index.php?optionid=1081",
-            note: "核对全称、简称、版本、开发与发表、权利取得及范围、鉴别材料、硬件与软件环境、编程语言、源程序量、主要功能和技术特点。简称没有可留空。",
+            "type": "办理指南",
+            "name": "中国版权保护中心 · 计算机软件著作权登记申请表填写说明",
+            "date": null,
+            "url": "https://www.ccopyright.com.cn/index.php?optionid=1081",
+            "note": "核对全称、简称、版本、开发与发表、权利取得及范围、鉴别材料、硬件与软件环境、编程语言、源程序量、主要功能和技术特点。简称没有可留空。"
           },
           "r11-faq": {
-            type: "办理指南",
-            name: "中国版权保护中心 · 软件登记问题问答 · 鉴别材料页眉页脚",
-            date: null,
-            url: "https://www.ccopyright.com.cn/index.php?optionid=1087",
-            note: "建议页眉标注名称及版本，右上角编页。程序从正文、文档从目录开始分别连续编号。保留原文顺序并核对实际分页。",
+            "type": "办理指南",
+            "name": "中国版权保护中心 · 软件登记问题问答 · 鉴别材料页眉页脚",
+            "date": null,
+            "url": "https://www.ccopyright.com.cn/index.php?optionid=1087",
+            "note": "建议页眉标注名称及版本，右上角编页。程序从正文、文档从目录开始分别连续编号。保留原文顺序并核对实际分页。"
           },
           "r11-integrity": {
-            type: "机构通知",
-            name: "中国版权保护中心 · 共同维护计算机软件版权登记良好生态",
-            date: "2026-03-15",
-            url: "https://www.ccopyright.com.cn/index.php?optionid=999&method=view&optionid=999&auto_id=1524",
-            note: "2026 年 3 月 15 日起使用更新后的申请表。重视原创、如实填报及规范代理。通知未给出统一的 AI 生成比例阈值。",
+            "type": "机构通知",
+            "name": "中国版权保护中心 · 共同维护计算机软件版权登记良好生态",
+            "date": "2026-03-15",
+            "url": "https://www.ccopyright.com.cn/index.php?optionid=999&method=view&optionid=999&auto_id=1524",
+            "note": "2026 年 3 月 15 日起使用更新后的申请表。重视原创、如实填报及规范代理。通知未给出统一的 AI 生成比例阈值。"
           },
           "soft-campus": {
-            type: "公开案例",
-            name: "江苏大学 · 关于规范计算机软件著作权登记申请的通知",
-            date: "2026-03-24",
-            url: "https://zscq.ujs.edu.cn/info/1201/16131.htm",
-            note: "本校对师生提出 AI 生成代码和文档限制、承诺及审核要求。用于识别单位差异，不能推广为对所有申请人的统一条款。",
+            "type": "公开案例",
+            "name": "江苏大学 · 关于规范计算机软件著作权登记申请的通知",
+            "date": "2026-03-24",
+            "url": "https://zscq.ujs.edu.cn/info/1201/16131.htm",
+            "note": "本校对师生提出 AI 生成代码和文档限制、承诺及审核要求。用于识别单位差异，不能推广为对所有申请人的统一条款。"
           },
           "soft-enterprise": {
-            type: "公开案例",
-            name: "江苏省国资委 · 质安快码系统软件登记报道",
-            date: "2026-12-02",
-            url: "https://jsgzw.jiangsu.gov.cn/art/2026/12/2/art_61540_11871309.html",
-            note: "2026 年 11 月 27 日取得登记证书，12 月 2 日报道。按实际资料分列全称、简称、版本和权利人。报道没有公开完整申请表。",
+            "type": "公开案例",
+            "name": "江苏省国资委 · 质安快码系统软件登记报道",
+            "date": "2026-12-02",
+            "url": "https://jsgzw.jiangsu.gov.cn/art/2026/12/2/art_61540_11871309.html",
+            "note": "2026 年 11 月 27 日取得登记证书，12 月 2 日报道。按实际资料分列全称、简称、版本和权利人。报道没有公开完整申请表。"
           },
           "work-notes": {
-            type: "办理指南",
-            name: "中国版权保护中心 · 作品登记申请须知",
-            date: null,
-            url: "https://www.ccopyright.com.cn/index.php?optionid=1058",
-            note: "仅适用于该中心。按实际受理、缴费和补正通知核实时间。作品补正以接到通知为起点，不能照搬软件登记的起算口径。",
+            "type": "办理指南",
+            "name": "中国版权保护中心 · 作品登记申请须知",
+            "date": null,
+            "url": "https://www.ccopyright.com.cn/index.php?optionid=1058",
+            "note": "仅适用于该中心。按实际受理、缴费和补正通知核实时间。作品补正以接到通知为起点，不能照搬软件登记的起算口径。"
           },
           "work-files": {
-            type: "办理指南",
-            name: "中国版权保护中心 · 作品登记所需材料",
-            date: null,
-            url: "https://www.ccopyright.com.cn/index.php?optionid=1060",
-            note: "申请表、身份证明、权利归属证明、样本及登记承诺书分开核对。实物样本和委托代理另有材料要求。该中心的清单不可直接套用到其他登记机关。",
+            "type": "办理指南",
+            "name": "中国版权保护中心 · 作品登记所需材料",
+            "date": null,
+            "url": "https://www.ccopyright.com.cn/index.php?optionid=1060",
+            "note": "申请表、身份证明、权利归属证明、样本及登记承诺书分开核对。实物样本和委托代理另有材料要求。该中心的清单不可直接套用到其他登记机关。"
           },
           "work-form": {
-            type: "办理指南",
-            name: "中国版权保护中心 · 作品登记填表说明",
-            date: null,
-            url: "https://www.ccopyright.com.cn/index.php?optionid=1062",
-            note: "分别核对作品性质、创作完成日期和地点、发表信息、权属状况、权利范围、作者姓名与署名。再创作需核对原作品及权利人。签章承诺书使用官网模板。",
-          },
+            "type": "办理指南",
+            "name": "中国版权保护中心 · 作品登记填表说明",
+            "date": null,
+            "url": "https://www.ccopyright.com.cn/index.php?optionid=1062",
+            "note": "分别核对作品性质、创作完成日期和地点、发表信息、权属状况、权利范围、作者姓名与署名。再创作需核对原作品及权利人。签章承诺书使用官网模板。"
+          }
         },
-        profiles: {
-          manual: ["gb-doc", "manual-jn"],
-          software: [
+        "profiles": {
+          "manual": ["gb-doc", "manual-jn"],
+          "software": [
             "soft-law",
             "r11-notes",
             "r11-files",
@@ -1361,21 +1623,168 @@
             "soft-thu",
             "soft-enterprise",
             "soft-case",
-            "soft-campus",
+            "soft-campus"
           ],
-          works: [
+          "works": [
             "works-law",
             "work-notes",
             "work-files",
             "work-form",
             "works-bj",
             "works-yiyang",
-            "works-case",
+            "works-case"
           ],
-          acceptance: ["gb-doc", "gb-test", "contract-jm", "acceptance-hn"],
-          app: ["mi-create", "mi-review", "hw-apk", "app-case"],
-        },
-      };
+          "acceptance": ["gb-doc", "gb-test", "contract-jm", "acceptance-hn"],
+          "app": ["mi-create", "mi-review", "hw-apk", "app-case"]
+        }
+      }
+    </script>
+
+    <script type="application/json" id="topics">
+      {
+        "edition": "cn-20261231.2",
+        "checked": "2026-12-31",
+        "sectionsSha256": "1b48096a150098ea3f6e07ad9f3fc0693687ad99385e86526c723cacb0c06d20",
+        "items": {
+          "gb-doc": {
+            "labels": ["标准编号、名称与状态", "发布、实施与归口"]
+          },
+          "gb-test": {
+            "labels": ["标准编号、名称与状态", "发布、实施与归口"]
+          },
+          "manual-jn": {
+            "labels": ["公告发布日期", "手册与适用角色"],
+            "files": ["DOCX（9 个内嵌图形）", "DOCX（14 个内嵌图形）"]
+          },
+          "soft-law": {
+            "labels": [
+              "第七至九条 · 申请主体及材料",
+              "第十条 · 普通交存页数与行数",
+              "第十一条 · 权属证明",
+              "第十二至十三条 · 例外与封存",
+              "第十七条 · 表格、签署与纸张",
+              "第二十一至二十二条 · 不予登记与补正",
+              "第三十一条 · 首日与法定节假日"
+            ],
+            "tip": "行数见第十条，A4 纸张与签署见第十七条。按第三十一条，首日不计。届满日为法定节假日时，顺延至其后首个工作日。"
+          },
+          "soft-case": {
+            "labels": ["成果名称、版本与授权日期"]
+          },
+          "works-law": {
+            "labels": ["第三至四条 · 登记机关与主体", "第八条 · 身份与权利证明"]
+          },
+          "works-bj": {
+            "labels": [
+              "本名与署名",
+              "创作性质与原作出处",
+              "完成、发表时间及地点",
+              "作品说明书与签章"
+            ],
+            "tip": "北京市办理示例。按原作核对内容简介、创作目的、实际创作过程、原创性说明，另核日期和签章。"
+          },
+          "works-case": {
+            "labels": ["案例二 · 虚假发表与登记纠纷", "案例二 · 权属证据的审查"]
+          },
+          "contract-jm": {
+            "labels": ["交付目录与对接测试"]
+          },
+          "mi-create": {
+            "labels": [
+              "名称及对应证明",
+              "图标规格",
+              "简介和应用介绍字数",
+              "手机截图数量、尺寸和格式"
+            ],
+            "tip": "小米新建应用取创建与审核要求的交集，使用 4 至 5 张竖图。"
+          },
+          "mi-review": {
+            "labels": ["截图张数与内容"]
+          },
+          "hw-apk": {
+            "labels": [
+              "规范更新时间",
+              "手机 APK 图标",
+              "手机 APK 竖图数量、尺寸和格式"
+            ],
+            "tip": "这里仅核对手机 APK。平板、快应用和 HarmonyOS 请查对应栏目。"
+          },
+          "app-case": {
+            "labels": ["版本、更新日、隐私入口和包名", "版本说明"]
+          },
+          "acceptance-hn": {
+            "labels": [
+              "公告与合同标识",
+              "标的与验收日期",
+              "验收意见及附件入口"
+            ],
+            "files": ["PDF 验收单（1 页）"],
+            "tip": "实际验收为 2026 年 12 月 21 日，12 月 23 日公示，两个日期分别记录。"
+          },
+          "works-yiyang": {
+            "labels": ["报道时间与标题", "登记作品类别"]
+          },
+          "soft-thu": {
+            "labels": ["获证日期、权利人与团队"]
+          },
+          "r11-notes": {
+            "labels": [
+              "签章页的生成与上传",
+              "核发与验签",
+              "补正通知与起算日",
+              "上传文件规格"
+            ],
+            "tip": "软件登记自发出补正通知之日起 30 日内补正。核对通知原件，按《登记办法》第三十一条计算期限。"
+          },
+          "r11-files": {
+            "labels": [
+              "材料类别和排版方向",
+              "鉴别材料交存要求",
+              "开发、修改和继受证明",
+              "版本号一致性"
+            ]
+          },
+          "r11-form": {
+            "labels": [
+              "名称、版本与开发信息",
+              "权利人及权利说明",
+              "鉴别材料",
+              "环境、源程序量和技术特点",
+              "签章和领证"
+            ]
+          },
+          "r11-faq": {
+            "labels": ["页眉与连续编号"]
+          },
+          "r11-integrity": {
+            "labels": ["诚信申报及申请表更新"]
+          },
+          "soft-campus": {
+            "labels": ["本校承诺和 AI 限制", "校内管理与审核"]
+          },
+          "soft-enterprise": {
+            "labels": ["报道日、获证日及版本"]
+          },
+          "work-notes": {
+            "labels": ["办件步骤", "补正通知与起算日"],
+            "tip": "作品登记在接到补正通知书后 30 日内补正。核对收件日和通知原件。"
+          },
+          "work-files": {
+            "labels": ["申请材料及承诺书", "实物样本和代理证明"]
+          },
+          "work-form": {
+            "labels": [
+              "作品信息、创作和发表",
+              "作品样本及权利归属",
+              "署名、申请人和承诺书"
+            ]
+          }
+        }
+      }
+    </script>
+
+    <script>
+      const book = JSON.parse(document.getElementById("catalog").textContent);
       const blobs = {};
       const asset = (path) => blobs[path] || path;
       const services = [
@@ -1552,9 +1961,86 @@
       let current,
         mode = "both",
         index = 0;
+      const reviews = JSON.parse($("#topics").textContent).items;
+      function labelText(tag, value, term, style) {
+        const node = el(tag, value, style);
+        const at = term ? value.toLocaleLowerCase().indexOf(term) : -1;
+        if (at !== -1)
+          node.replaceChildren(
+            value.slice(0, at),
+            el("mark", value.slice(at, at + term.length)),
+            value.slice(at + term.length),
+          );
+        return node;
+      }
+      function reviewRange(key, term, body) {
+        const item = reviews[key];
+        const details = el("details", "", "review");
+        const totals =
+          item.labels.length +
+          " 个段落" +
+          (item.files ? " · " + item.files.length + " 份附件" : "");
+        const summary = el("summary", "核对范围　" + totals);
+        summary.prepend(icon("m9 6 6 6-6 6"));
+        const content = el("div", "", "audit");
+        const tasks = el("ul", "");
+        for (const label of item.labels) {
+          const li = el("li", "");
+          li.append(icon("m4 12 5 5L20 6"), labelText("span", label, term));
+          tasks.append(li);
+        }
+        content.append(tasks);
+        if (item.tip)
+          content.append(labelText("p", item.tip, term, "topic-tip"));
+        let fileline = "";
+        if (item.files) {
+          fileline = "官网附件　" + item.files.join("、");
+          content.append(labelText("small", fileline, term, "file-summary"));
+        }
+        content.append(
+          el(
+            "small",
+            "2026 年 12 月 31 日复核，所列段落与归档摘要一致。办理前请查看原文和新增通知。",
+          ),
+        );
+        details.append(summary, content);
+        details.open = !!content.querySelector("mark");
+        body.append(
+          details,
+          el(
+            "p",
+            "核对范围　" +
+              item.labels.join("、") +
+              (item.tip ? "。" + item.tip : "") +
+              (fileline ? "　" + fileline : ""),
+            "print-list",
+          ),
+        );
+      }
+      function printedLink(url) {
+        const display = el("span", "", "printed-link");
+        const parts = url.match(
+          /^https:\/\/[^/]+\/?|[^/?&=]*[/?&=]|[^/?&=]+$/g,
+        ) || [url];
+        for (const part of parts) display.append(el("span", part));
+        return display;
+      }
+
       function showSources() {
         const term = $("#query").value.trim().toLocaleLowerCase();
         const scope = $("#scope").value === "current";
+        document.body.classList.toggle("print-all", !scope);
+        const category = { both: "", case: "公开案例", rule: "标准与指南" }[
+          mode
+        ];
+        const find = $("#query").value.trim();
+        $("#selection").textContent = [
+          scope ? "" : "全部服务",
+          category,
+          find ? "检索「" + find + "」" : "",
+        ]
+          .filter(Boolean)
+          .join("　·　");
         const matches = entries
           .filter(([key, v]) => {
             if (scope && !book.profiles[current.id].includes(key)) return false;
@@ -1566,7 +2052,17 @@
             const tags = services
               .filter((s) => book.profiles[s.id].includes(key))
               .map((s) => s.title + s.short);
-            return [v.name, v.type, v.date, v.note, ...tags]
+            return [
+              v.name,
+              v.type,
+              v.date,
+              v.note,
+              key,
+              ...tags,
+              ...reviews[key].labels,
+              reviews[key].tip,
+              ...(reviews[key].files || []),
+            ]
               .join(" ")
               .toLocaleLowerCase()
               .includes(term);
@@ -1576,28 +2072,40 @@
               Number(a.type === "公开案例") - Number(b.type === "公开案例") ||
               (b.date || "").localeCompare(a.date || ""),
           );
-        $("#count").textContent = matches.length + " 条来源";
+        $("#count").textContent =
+          matches.length +
+          " 条来源 · " +
+          matches.reduce((n, [k]) => n + reviews[k].labels.length, 0) +
+          " 个段落";
         $("#empty").hidden = !!matches.length;
         $("#result").replaceChildren();
-        for (const [, v] of matches) {
+        for (const [key, v] of matches) {
           const row = el("article", "", "source");
           const ref = el("div", "", "refmeta");
-          const dt = el("time", v.date || "原页未标日期");
+          const dt = labelText("time", v.date || "原页未标日期", term);
           if (v.date) dt.dateTime = v.date;
           ref.append(
-            el("span", v.type, v.type === "公开案例" ? "case" : ""),
+            labelText(
+              "span",
+              v.type,
+              term,
+              v.type === "公开案例" ? "case" : "",
+            ),
             dt,
           );
           const body = el("div", "");
-          body.dataset.url = v.url;
           const link = el("a", "");
           link.href = v.url;
           link.rel = "noopener noreferrer";
           link.target = "_blank";
           link.title = "在新窗口查看原文";
           link.setAttribute("aria-label", "查看原文　" + v.name);
-          link.append(icon("M6 18 18 6M7 6h11v11"));
-          body.append(el("h3", v.name, "rowtitle"), el("p", v.note));
+          link.append(icon("M6 18 18 6M7 6h11v11"), printedLink(v.url));
+          body.append(
+            labelText("h3", v.name, term, "rowtitle"),
+            labelText("p", v.note, term),
+          );
+          reviewRange(key, term, body);
           row.append(ref, body, link);
           $("#result").append(row);
         }

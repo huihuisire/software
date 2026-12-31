@@ -17,6 +17,7 @@ from services.security import require, reveal
 
 BOOK = json.loads((ROOT / "packages/contracts/document-sources.json").read_text("utf8"))
 EDITIONS = json.loads((ROOT / "packages/contracts/document-editions.json").read_text("utf8"))
+TOPICS = json.loads((ROOT / "packages/contracts/document-topics.json").read_text("utf8"))
 
 
 def requires_filing(verified_reference):
@@ -70,6 +71,22 @@ def stamp(service, policy):
     ):
         raise Review("文档依据与锁定版本不符，需人工核对")
     return {"version": ref["version"], "digest": ref["digest"], "sources": sorted(ref["sources"])}
+
+
+def review_topics(service, policy):
+    """Supplement the review screen only. Never rewrite an order's frozen policy."""
+    try:
+        verified = stamp(service, policy)
+    except Review:
+        return None  # A reviewer must still be able to inspect a mismatched snapshot.
+    if (
+        not verified
+        or verified["version"] != TOPICS["edition"]
+        or policy["reference"]["checked"] != TOPICS["checked"]
+        or any(key not in TOPICS["items"] for key in verified["sources"])
+    ):
+        return None
+    return {key: TOPICS["items"][key] for key in verified["sources"]}
 
 
 def check_input(item, fields, manifest, policy):

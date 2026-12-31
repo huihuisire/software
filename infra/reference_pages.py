@@ -157,6 +157,24 @@ def attachments(page, key):
     return [attachment_digest(key, url) for url in links]
 
 
+def guide_html(url):
+    """Beijing includes the full Q&A in its public HTML. Read only that document."""
+    if host(url) != "gjzwfw.www.gov.cn" or not urlsplit(url).path.startswith("/fwmh/item/v3/"):
+        raise ValueError("办事指南地址不在公开栏目内")
+    body = bytearray()
+    with httpx.stream("GET", url, timeout=20, follow_redirects=False, trust_env=False) as response:
+        if (
+            response.status_code != 200
+            or response.headers.get("content-type", "").split(";")[0].strip().lower() != "text/html"
+        ):
+            raise ValueError("未能读取公开指南")
+        for data in response.iter_bytes(65536):
+            body.extend(data)
+            if len(body) > 2 * 1024 * 1024:
+                raise ValueError("指南超出读取范围")
+    return body.decode("utf8")
+
+
 def read_page(context, key, url, expected):
     def handle(route):
         request = route.request
@@ -170,25 +188,26 @@ def read_page(context, key, url, expected):
             pass
         return route.abort()
 
-    context.route("**/*", handle)
+    context.route("**/*", (lambda route: route.abort()) if key == "works-bj" else handle)
     context.route_web_socket("**/*", lambda socket: socket.close())
     page = context.new_page()
     page.set_default_timeout(15000)
+    if key == "works-bj":
+        # Parse in an inert, detached document. Never navigate to an account widget.
+        text = page.evaluate(
+            """html => {
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                doc.querySelectorAll('script,style,noscript,template').forEach(n => n.remove());
+                return doc.body.textContent;
+            }""",
+            guide_html(url),
+        )
+        if not text.strip():
+            raise ValueError("未能读取公开指南")
+        return page, text
     response = page.goto(url.partition("#")[0], wait_until="domcontentloaded", timeout=30000)
     if not response or response.status != 200:
         raise ValueError("未能读取原始页面")
-    if key == "works-bj":
-        # The public FAQ answers already ship in the response, in collapsed panels.
-        text = page.locator("body").evaluate(
-            """element => {
-                const copy = element.cloneNode(true);
-                copy.querySelectorAll('script,style,noscript,template').forEach(n => n.remove());
-                return copy.textContent;
-            }"""
-        )
-        if not text.strip() or page.url != url:
-            raise ValueError("未能读取公开指南")
-        return page, text
     if key == "hw-apk":
         page.get_by_text("APK应用（手机）", exact=True).first.click()
     # Hydration can be asynchronous. Do not bless a loading shell as a new baseline.

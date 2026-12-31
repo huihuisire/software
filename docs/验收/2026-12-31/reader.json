@@ -9,20 +9,24 @@
   "checks": [
     {
       "file": "文档规范与样本.html",
-      "sha256": "52014838a48d497657279d2c0b7b17a60bd501d84e248e3e8029d0de736c9d71",
+      "sha256": "0cc5b5d2e6bcc210a7d1d1bd72f5222ba7e7a4e8ba68e1c2e0039229481d24d2",
       "comparisons": 20,
       "views": 20,
       "links": 26,
+      "sections": 64,
+      "noticeComparison": true,
       "zoom": true,
       "keyboard": true,
       "reducedMotion": true
     },
     {
       "file": "页舟-文档规范与样本-2026-12-31.html",
-      "sha256": "49e460b7486eef7691718aa7b69b8f78f2867435350e4beb432a6769d8f2657a",
+      "sha256": "d843539cf76a784908b135ad6bfecc93c3f5015772a665afac75b084fcdc51bc",
       "comparisons": 20,
       "views": 20,
       "links": 26,
+      "sections": 64,
+      "noticeComparison": true,
       "zoom": true,
       "keyboard": true,
       "reducedMotion": true
