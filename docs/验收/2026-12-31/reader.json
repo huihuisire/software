@@ -28,5 +28,33 @@
       "reducedMotion": true
     }
   ],
-  "externalRequests": 0
+  "externalRequests": 0,
+  "assets": {
+    "../../演练样本/02-software/程序.txt": "e17d47a9617d309fb9309fbf5d31b61705f1cfc6d4c597c082f93d3c1ebc674f",
+    "../../演练样本/03-art/01-青竹.png": "040f2c117319cd7de9ae3e603a23e078999b097405c46cfdae803b61d8824137",
+    "../../演练样本/04-novel/原作.txt": "8478450ffa692c087b211affc070743df657ad1e76209c1b00cf07b52412f613",
+    "../../演练样本/05-script/原作.txt": "d46fd62647a92237e3cf9932755a3c809dfcc7dadb59d284e18a521571c72401",
+    "../../演练样本/06-docs/contract.txt": "c0c054b075c2a406cdbdc404e7637e1761c295dc08129b29e12f760ae9f41f28",
+    "样本/02-文档核对稿.pdf": "5c2ea3cd2394b5b24eae5632c871cdcfc468aede6d2e87b067a8181570bce01e",
+    "样本/02-程序核对稿.pdf": "9d995f6c3aa75535c829e4700c1925f95d366bd3931960f790ad2db07437f087",
+    "样本/07-华为填报信息.json": "428ab76ea18c5b5974df4d5275401cb007b388da3f42a052cc41e8837b80c7eb",
+    "样本/07-华为首图.png": "72cca6a6b1bed9e239ed106581d3dc1f1fcb50f61554ecfaa613e3482252cdda",
+    "样本/07-小米填报信息.json": "8d892b71da7b1f42416afc402478eab5b0e2c391bff2b1b1497e93f43fc51cc3",
+    "样本/07-小米首图.png": "a8de3c23372cefd95a10e038e43da366178733dea7a1bed6e58acc9445a2c1a1",
+    "样本/BENCH-01.docx": "ea3c050305a8b80ed54374868091083fddc889613b2e3ec55cc29e3fa6279e9c",
+    "样本/BENCH-01.pdf": "a1d665f743adecf6d15d8b94e65a2c9cacce3dcbc6a10cccdb6be6dac9904857",
+    "样本/CHAPTER-07.docx": "f76435ecd59079549dadedccd880caec8c39d637ac860be12d2f3e9f4994a1b7",
+    "样本/CHAPTER-08.docx": "e3c93d05db5deb553030c0b2ea205888bd6bc242bbf3b1bcd3c541a9ab2dd8c7",
+    "试排/02-程序试排稿.pdf": "5fcd2b65aa28f6f90a5a687453e89699482631157e5b5fa0a824b7445cedb9ae",
+    "试排/分页对照.jpg": "58ae043dc598756ec6c7a5cd84c2ee6b621091de261ed07126d24a9f7c4141ba",
+    "试排/程序固定分页.pdf": "9929ceedb888c7f87ecf57af09b7a84a29affe7b9062a32d9e197d80e19338c4",
+    "试排/程序非空行试排.pdf": "3bf68dfe8594ae9480d3296288816803b41893b7664ecbb2a99e1c9890936599",
+    "预览/acceptance.jpg": "8ed20e1d510030546c4222702e4017c0e7bbb5691598686990d3075735800de6",
+    "预览/acceptance2.jpg": "e180786f05914afb0a8b726b8764d2e1bc22473b66e2bba420d1e41ecb7886ba",
+    "预览/manual.jpg": "c567ec672155311ae20ac89c26cd384526b5474d81195454c6cfbe9812aa3c66",
+    "预览/manual2.jpg": "b340102c1b2e5ffbb88cb12f2bf48ead476f73f6e16269ec28a56d8e50ffd653",
+    "预览/software.jpg": "19a04f0026651564a3adbe8fc8ed73c86099eaf216e9de42c36940526e37f786",
+    "预览/software2.jpg": "f222f28bdd56392b76988198028abace655a1809c9a76c3f5a374a7b8c6b4203",
+    "交付前核对表.pdf": "3c3eca82cb5f1cb07dccdeb10f2031594508f385a41b1688ef13365ad4405b09"
+  }
 }

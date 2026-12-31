@@ -74,7 +74,7 @@ def allowed(key, page, url, method, kind):
     )
 
 
-def page_digest(key, text):
+def normalized_text(key, text):
     body = unicodedata.normalize("NFC", " ".join(text.split()))
     # Ignore ONLY these numeric visitor counters. Application versions, status,
     # dates, numbers in the specification and even changes to labels still count.
@@ -86,7 +86,33 @@ def page_digest(key, text):
         )
     elif key == "soft-thu":
         body = re.sub(r"(浏览量: )\d+", r"\1#", body, count=1)
-    return sha(body.encode())
+    return body
+
+
+def page_digest(key, text):
+    return sha(normalized_text(key, text).encode())
+
+
+def excerpt(body, start, stop):
+    """Use literal, unique boundaries. Ambiguous or missing markers require review."""
+    if body is None or body.count(start) != 1:
+        return None
+    offset = body.index(start)
+    after = offset + len(start)
+    if body.count(stop, after) != 1:
+        return None
+    return body[offset : body.index(stop, after)].strip()
+
+
+def section_digests(key, text, sections):
+    """Only digests and local labels leave the browser check, never publisher text."""
+    body = normalized_text(key, text)
+    results = {}
+    for name, section in sections.items():
+        area = excerpt(body, *section["within"]) if "within" in section else body
+        part = excerpt(area, section["start"], section["stop"])
+        results[name] = sha(part.encode()) if part else None
+    return results
 
 
 def attachment_digest(key, url, *, redirected=False):
@@ -162,7 +188,7 @@ def read_page(context, key, url, expected):
         )
         if not text.strip() or page.url != url:
             raise ValueError("未能读取公开指南")
-        return page, page_digest(key, text)
+        return page, text
     if key == "hw-apk":
         page.get_by_text("APK应用（手机）", exact=True).first.click()
     # Hydration can be asynchronous. Do not bless a loading shell as a new baseline.
@@ -177,7 +203,7 @@ def read_page(context, key, url, expected):
         page.wait_for_timeout(400)
     if not text.strip() or page.url.partition("#")[0] != url.partition("#")[0]:
         raise ValueError("页面空白或地址发生变化")
-    return page, current
+    return page, text
 
 
 def observe(selected):
@@ -193,7 +219,9 @@ def observe(selected):
             )
             try:
                 result = {}
-                page, result["page"] = read_page(context, key, record["url"], record["visibleDigest"])
+                page, text = read_page(context, key, record["url"], record["visibleDigest"])
+                result["page"] = page_digest(key, text)
+                result["sections"] = section_digests(key, text, record["sections"])
                 result["attachments"] = attachments(page, key)
             except (BrowserError, httpx.HTTPError, ValueError):
                 # Only report the failed stage. Exceptions can include temporary

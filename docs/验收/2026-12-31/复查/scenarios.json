@@ -1,0 +1,209 @@
+{
+  "edition": "cn-20261231.2",
+  "checked": "2026-12-31T07:59:59.045793+00:00",
+  "scope": "使用已核对的页面文本做本地副本对照。每段分别在结尾前插入测试文字、移除起点或重复起点，每次只改一处。每个来源另验证仅改动未选区域、页面未能读取两个情况。未修改外部来源。",
+  "sectionsSha256": "99bf5e364a0bfc6bda1c2fb54626b7ff9082710f8683c327c20dcb3b0fba6674",
+  "topics": 62,
+  "mutations": 186,
+  "perSourceChecks": 52,
+  "allPassed": true,
+  "results": {
+    "gb-doc": {
+      "changed": 2,
+      "missing": 2,
+      "duplicate": 2,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "gb-test": {
+      "changed": 2,
+      "missing": 2,
+      "duplicate": 2,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "manual-jn": {
+      "changed": 2,
+      "missing": 2,
+      "duplicate": 2,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "soft-law": {
+      "changed": 6,
+      "missing": 6,
+      "duplicate": 6,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "soft-case": {
+      "changed": 1,
+      "missing": 1,
+      "duplicate": 1,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "works-law": {
+      "changed": 2,
+      "missing": 2,
+      "duplicate": 2,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "works-bj": {
+      "changed": 3,
+      "missing": 3,
+      "duplicate": 3,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "works-case": {
+      "changed": 2,
+      "missing": 2,
+      "duplicate": 2,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "contract-jm": {
+      "changed": 1,
+      "missing": 1,
+      "duplicate": 1,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "mi-create": {
+      "changed": 4,
+      "missing": 4,
+      "duplicate": 4,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "mi-review": {
+      "changed": 1,
+      "missing": 1,
+      "duplicate": 1,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "hw-apk": {
+      "changed": 3,
+      "missing": 3,
+      "duplicate": 3,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "app-case": {
+      "changed": 2,
+      "missing": 2,
+      "duplicate": 2,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "acceptance-hn": {
+      "changed": 3,
+      "missing": 3,
+      "duplicate": 3,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "works-yiyang": {
+      "changed": 2,
+      "missing": 2,
+      "duplicate": 2,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "soft-thu": {
+      "changed": 1,
+      "missing": 1,
+      "duplicate": 1,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "r11-notes": {
+      "changed": 4,
+      "missing": 4,
+      "duplicate": 4,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "r11-files": {
+      "changed": 4,
+      "missing": 4,
+      "duplicate": 4,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "r11-form": {
+      "changed": 5,
+      "missing": 5,
+      "duplicate": 5,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "r11-faq": {
+      "changed": 1,
+      "missing": 1,
+      "duplicate": 1,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "r11-integrity": {
+      "changed": 1,
+      "missing": 1,
+      "duplicate": 1,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "soft-campus": {
+      "changed": 2,
+      "missing": 2,
+      "duplicate": 2,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "soft-enterprise": {
+      "changed": 1,
+      "missing": 1,
+      "duplicate": 1,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "work-notes": {
+      "changed": 2,
+      "missing": 2,
+      "duplicate": 2,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "work-files": {
+      "changed": 2,
+      "missing": 2,
+      "duplicate": 2,
+      "navigationRetained": true,
+      "unreadRetained": true
+    },
+    "work-form": {
+      "changed": 3,
+      "missing": 3,
+      "duplicate": 3,
+      "navigationRetained": true,
+      "unreadRetained": true
+    }
+  },
+  "observations": {
+    "hw-apk": {
+      "baseline": "b7bf902c8575c2afd41a281afa1702d2c2f8f2ed7878945b56d8952eb937d8bb",
+      "observedDigests": {
+        "有相关推荐": "4cf42ad5267bffb802f41ba84e1b8f4adfd4b54c07760dce33fc6465c995e3c6",
+        "展开控件加载前": "228e3c40ce24b1de97debec567c681f3b87cfb53fbdbf0cbf17ffa38f9de3780"
+      },
+      "sections": [
+        "规范更新时间",
+        "手机 APK 图标",
+        "手机 APK 竖图数量、尺寸和格式"
+      ],
+      "reviewRetained": true
+    }
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "workflow": {
+    "conclusion": "success",
+    "event": "workflow_dispatch",
+    "headSha": "7c929f74c4e4d7f402c593e65e8073eccafd77de",
+    "startedAt": "2026-12-31T07:21:40Z",
+    "status": "completed",
+    "updatedAt": "2026-12-31T07:51:29Z",
+    "url": "https://github.com/huihuisire/software/actions/runs/52922785720"
+  },
+  "scope": "Ubuntu 22.04，PostgreSQL 14，仅合成数据。工作流校验输出和包摘要。infra.evidence 要求三种模板仅有回环网络、零有效能力、源码匹配、角色核对和重启读取。与本机演练数据分开统计。",
+  "observations": [
+    {
+      "seconds": 60,
+      "requests": 1200,
+      "p95ms": 116.63,
+      "errors": 0
+    },
+    {
+      "seconds": 120,
+      "requests": 2400,
+      "p95ms": 115.65,
+      "errors": 0
+    },
+    {
+      "seconds": 180,
+      "requests": 3600,
+      "p95ms": 114.6,
+      "errors": 0
+    },
+    {
+      "seconds": 240,
+      "requests": 4800,
+      "p95ms": 112.56,
+      "errors": 0
+    },
+    {
+      "seconds": 300,
+      "requests": 6000,
+      "p95ms": 112.55,
+      "errors": 0
+    },
+    {
+      "seconds": 360,
+      "requests": 7200,
+      "p95ms": 112.37,
+      "errors": 0
+    },
+    {
+      "seconds": 420,
+      "requests": 8400,
+      "p95ms": 112.31,
+      "errors": 0
+    },
+    {
+      "seconds": 480,
+      "requests": 9600,
+      "p95ms": 112.02,
+      "errors": 0
+    },
+    {
+      "seconds": 540,
+      "requests": 10800,
+      "p95ms": 111.34,
+      "errors": 0
+    },
+    {
+      "seconds": 600,
+      "requests": 12000,
+      "p95ms": 111.04,
+      "errors": 0
+    }
+  ],
+  "summary": {
+    "examples": {
+      "orders": 11,
+      "results": 14
+    },
+    "screens": 491,
+    "widths": [
+      360,
+      390,
+      768,
+      1440
+    ],
+    "byService": {
+      "manual": 6,
+      "software": 3,
+      "works": 4,
+      "acceptance": 1,
+      "app": 1,
+      "pilot": 4
+    },
+    "minContrast": 4.873,
+    "documentPages": 186,
+    "matrix": {
+      "manual": {
+        "cases": 2,
+        "passed": 1,
+        "blocked": 1,
+        "mismatches": 0,
+        "p95ms": 2884,
+        "modelCents": 0,
+        "paidCohort": 0,
+        "ramp": false
+      },
+      "software": {
+        "cases": 2,
+        "passed": 1,
+        "blocked": 1,
+        "mismatches": 0,
+        "p95ms": 2263,
+        "modelCents": 0,
+        "paidCohort": 0,
+        "ramp": false
+      },
+      "works": {
+        "cases": 6,
+        "passed": 3,
+        "blocked": 3,
+        "mismatches": 0,
+        "p95ms": 1272,
+        "modelCents": 0,
+        "paidCohort": 0,
+        "ramp": false
+      },
+      "app": {
+        "cases": 2,
+        "passed": 1,
+        "blocked": 1,
+        "mismatches": 0,
+        "p95ms": 2700,
+        "modelCents": 0,
+        "paidCohort": 0,
+        "ramp": false
+      },
+      "acceptance": {
+        "cases": 2,
+        "passed": 1,
+        "blocked": 1,
+        "mismatches": 0,
+        "p95ms": 1431,
+        "modelCents": 0,
+        "paidCohort": 0,
+        "ramp": false
+      },
+      "pilot": {
+        "cases": 4,
+        "passed": 3,
+        "blocked": 1,
+        "mismatches": 0,
+        "p95ms": 1271,
+        "modelCents": 0,
+        "paidCohort": 0,
+        "ramp": false
+      }
+    },
+    "recoveredMs": 4446,
+    "loadP95ms": 111.04,
+    "loadErrors": 0,
+    "source": "a052c4e58e883022",
+    "external": false,
+    "phases": [
+      {
+        "phase": "static",
+        "source": "a052c4e58e883022",
+        "started": "2026-12-31T07:22:59.781980+00:00",
+        "passed": true,
+        "platform": "Linux x86_64",
+        "python": "3.12.16",
+        "isolation": "linux",
+        "seconds": 13.295
+      },
+      {
+        "phase": "sqlite",
+        "source": "a052c4e58e883022",
+        "started": "2026-12-31T07:23:14.626282+00:00",
+        "passed": true,
+        "platform": "Linux x86_64",
+        "python": "3.12.16",
+        "isolation": "linux",
+        "seconds": 232.566
+      },
+      {
+        "phase": "postgres",
+        "source": "a052c4e58e883022",
+        "started": "2026-12-31T07:27:07.196846+00:00",
+        "passed": true,
+        "platform": "Linux x86_64",
+        "python": "3.12.16",
+        "isolation": "linux",
+        "seconds": 349.199
+      },
+      {
+        "phase": "browser",
+        "source": "a052c4e58e883022",
+        "started": "2026-12-31T07:32:57.123929+00:00",
+        "passed": true,
+        "platform": "Linux x86_64",
+        "python": "3.12.16",
+        "isolation": "linux",
+        "seconds": 337.484
+      },
+      {
+        "phase": "recovery",
+        "source": "a052c4e58e883022",
+        "started": "2026-12-31T07:38:34.702487+00:00",
+        "passed": true,
+        "platform": "Linux x86_64",
+        "python": "3.12.16",
+        "isolation": "linux",
+        "seconds": 57.027
+      },
+      {
+        "phase": "manual",
+        "source": "a052c4e58e883022",
+        "started": "2026-12-31T07:39:31.732446+00:00",
+        "passed": true,
+        "platform": "Linux x86_64",
+        "python": "3.12.16",
+        "isolation": "linux",
+        "seconds": 53.729
+      },
+      {
+        "phase": "examples",
+        "source": "a052c4e58e883022",
+        "started": "2026-12-31T07:40:46.785478+00:00",
+        "passed": true,
+        "platform": "Linux x86_64",
+        "python": "3.12.16",
+        "isolation": "linux",
+        "seconds": 27.526
+      },
+      {
+        "phase": "office",
+        "source": "a052c4e58e883022",
+        "started": "2026-12-31T07:40:25.472850+00:00",
+        "passed": true,
+        "platform": "Linux x86_64",
+        "python": "3.12.16",
+        "isolation": "linux",
+        "seconds": 21.312
+      },
+      {
+        "phase": "load",
+        "source": "a052c4e58e883022",
+        "started": "2026-12-31T07:41:20.735443+00:00",
+        "passed": true,
+        "platform": "Linux x86_64",
+        "python": "3.12.16",
+        "isolation": "linux",
+        "seconds": 602.67
+      },
+      {
+        "phase": "board",
+        "source": "a052c4e58e883022",
+        "started": "2026-12-31T07:41:14.318889+00:00",
+        "passed": true,
+        "platform": "Linux x86_64",
+        "python": "3.12.16",
+        "isolation": "linux",
+        "seconds": 5.706
+      }
+    ],
+    "tests": {
+      "SQLite": 303,
+      "PostgreSQL": 300
+    }
+  },
+  "verifiedArchive": "yezhou-4484daf31bbcb93c.zip"
+}

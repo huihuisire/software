@@ -46,6 +46,7 @@ def test_changed_offline_material_blocks_check(tmp_path, defect):
             FOLDER / p
             for p in (
                 "sources.json",
+                "sections.json",
                 "reader.json",
                 "文档规范与样本.html",
                 "checklist.json",
@@ -111,8 +112,15 @@ def test_online_subset_reports_only_the_affected_services_and_keeps_the_original
 
     def selected(rows):
         assert set(rows) == {"manual-jn", "hw-apk", "r11-notes"}
-        yield "manual-jn", {"page": rows["manual-jn"]["visibleDigest"], "attachments": []}
-        yield "hw-apk", {"page": rows["hw-apk"]["visibleDigest"], "attachments": []}
+        for key in ("manual-jn", "hw-apk"):
+            yield (
+                key,
+                {
+                    "page": rows[key]["visibleDigest"],
+                    "attachments": [],
+                    "sections": {k: v["sha256"] for k, v in rows[key]["sections"].items()},
+                },
+            )
         raise check.BrowserError("temporary private download URL")
 
     monkeypatch.setattr(check, "observe", selected)

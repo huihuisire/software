@@ -9,6 +9,7 @@ from playwright.sync_api import Error as BrowserError
 from pypdf import PdfReader
 
 from infra.reference_pages import PUBLISHERS, host, observe
+from infra.reference_reader import verified_reader
 from services.config import ROOT
 from services.db import sha
 from services.production.types import Review
@@ -28,6 +29,44 @@ TARGETS = {
 def check(condition, issue):
     if not condition:
         raise ValueError(issue)
+
+
+def load_sections(folder, sources):
+    manifest = json.loads((folder / "sections.json").read_text("utf8"))
+    sections = manifest["sections"]
+    check(
+        manifest["edition"] == BOOK["version"]
+        and manifest["archiveSha256"] == sha((folder / "sources.json").read_bytes())
+        and isinstance(sections, dict)
+        and sections.keys() == sources.keys(),
+        "段落索引与来源存档不一致",
+    )
+    for key, topics in sections.items():
+        check(isinstance(topics, dict) and topics, f"{key} 缺少复核段落")
+        for name, item in topics.items():
+            check(
+                isinstance(item, dict)
+                and set(item)
+                in (
+                    {"start", "stop", "sha256"},
+                    {"start", "stop", "sha256", "within"},
+                ),
+                f"{key} 复核段落字段不完整",
+            )
+            area = item.get("within", [])
+            check(
+                isinstance(area, list)
+                and len(area) == (2 if "within" in item else 0)
+                and all(
+                    isinstance(t, str) and t.strip() and t.isprintable()
+                    for t in (name, item["start"], item["stop"], *area)
+                )
+                and item["start"] != item["stop"]
+                and (not area or area[0] != area[1])
+                and re.fullmatch("[0-9a-f]{64}", item["sha256"]),
+                f"{key} 复核段落范围或摘要无效",
+            )
+    return sections
 
 
 def affected_services():
@@ -67,7 +106,7 @@ def check_pdf(path, record, sources):
     )
 
 
-def load_archive(root=ROOT):
+def load_archive(root=ROOT, *, destination=None):
     folder = root / "docs/验收" / BOOK["checked"]
     archive = json.loads((folder / "sources.json").read_text("utf8"))
     catalog = (root / "packages/contracts/document-sources.json").read_bytes()
@@ -116,6 +155,9 @@ def load_archive(root=ROOT):
         json.loads((folder / "checklist.json").read_text("utf8")),
         sources,
     )
+    for key, sections in load_sections(folder, sources).items():
+        sources[key]["sections"] = sections
+    verified_reader(folder, reader, reader_record, destination)
     return sources, targets
 
 
@@ -142,6 +184,20 @@ def report(sources, targets, observations):
     for key, row in sources.items():
         seen = observations.get(key, {})
         issues = compare(row, seen)
+        areas = {}
+        for label, section in row["sections"].items():
+            digest = seen.get("sections", {}).get(label)
+            if "page" not in seen:
+                state = "网页未读取"
+            elif digest is None:
+                state = "无法定位"
+            elif digest != section["sha256"]:
+                state = "文字有变化"
+            else:
+                state = "一致"
+            areas[label] = {"status": state, "digest": digest}
+            if state in ("无法定位", "文字有变化"):
+                issues.append(f"{label}（{state}）")
         items[key] = {
             "type": row["type"],
             "title": row["title"],
@@ -149,14 +205,18 @@ def report(sources, targets, observations):
             "appliesTo": targets[key],
             "issues": issues,
             "visibleDigest": seen.get("page"),
+            "sections": areas,
             "attachments": seen.get("attachments"),
         }
-        print(key, "、".join(issues) or "摘要一致", " / ".join(targets[key]), flush=True)
+        note = "、".join(issues) or "摘要一致"
+        if "网页文字有变化" in issues and all(a["status"] == "一致" for a in areas.values()):
+            note += "（已选段落一致，仍需复查全文）"
+        print(key, note, " / ".join(targets[key]), flush=True)
     pending = [k for k, item in items.items() if item["issues"]]
     return {
         "edition": BOOK["version"],
         "checkedAt": datetime.now(UTC).isoformat(),
-        "scope": "只比对本次选中的网页文字和列明附件。未检索新文件，未判定有效性，未变更订单或规则。",
+        "scope": "比对所选网页、重点段落与列明附件。段落一致不消除整页提醒。未检索新文件，未判定有效性，未变更订单或规则。",
         "selected": len(items),
         "total": len(BOOK["sources"]),
         "review": pending,
@@ -172,15 +232,20 @@ def main(argv=None):
     parser.add_argument(
         "--only", choices=list(BOOK["sources"]), action="append", help="限定联网条目，可重复"
     )
+    parser.add_argument(
+        "--portable", action="store_true", help="核对后在 release 目录生成可断网使用的单文件版资料页"
+    )
     args = parser.parse_args(argv)
     if args.only and not args.online:
         parser.error("--only 仅用于明确要求联网的核对")
     try:
-        sources, targets = load_archive()
+        sources, targets = load_archive(destination=ROOT / "release" if args.portable else None)
     except (OSError, ValueError, KeyError, TypeError, Review) as exc:
         raise SystemExit(f"本地核对未通过，未访问外部来源。{exc}") from None
+    count = sum(len(s["sections"]) for s in sources.values())
     print(
-        f"{BOOK['version']} 本地核对通过，{len(sources)} 个来源，{len(TARGETS)} 种办理范围。", flush=True
+        f"{BOOK['version']} 本地核对通过，{len(sources)} 个来源，{count} 个复核段落，{len(TARGETS)} 种办理范围。",
+        flush=True,
     )
     if not args.online:
         return
