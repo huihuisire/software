@@ -238,6 +238,15 @@ def capture_order(
             )
             assert portal.call("me/requests/" + rid, account="甲")["stage"] == "accepted"
         event(ops, "核发记录")
+    if service == "app":
+        compare = ops.get_by_role("region", name="市场材料核对")
+        expect(compare.get_by_role("columnheader")).to_have_count(3)
+        for size in ("1080 × 1920", "1080 × 2160", "512 × 512", "768 × 768"):
+            expect(compare.get_by_text(size, exact=True)).to_have_count(1)
+        expect(compare.get_by_text("已逐项核对", exact=True)).to_have_count(2)
+        expect(compare).to_contain_text("仅有客户声明")
+        expect(compare).to_contain_text("仅交材料")
+        widths(ops, "market-comparison", False, center=compare)
     if service == "acceptance":
         ops.get_by_text(re.compile("生产执行 ·")).first.click()
         expect(ops.get_by_text(re.compile("未验证")).first).to_be_visible()

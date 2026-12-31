@@ -1,20 +1,69 @@
-import io
 import json
 import re
 from typing import Literal
-from zipfile import ZipFile
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import Field
 
 from services import storage
 from services.api.auth import DB, Reviewer
 from services.api.operations import accessible, touch
 from services.db import pack
-from services.production.market import archive
-from services.security import Reason, check, require
+from services.production.market import STATES, archive, decision, verify_package
+from services.production.types import Review
+from services.security import Reason, check, require, reveal
 
 router = APIRouter()
+
+
+def checked_material(t, req, row, data):
+    """Verify the exact order, channel and generation before accepting a receipt or releasing."""
+    rid, channel = req["id"], row["channel"]
+    record = t.one(
+        """SELECT m.rule,m.state,m.receipt,m.link,r.evidence,r.versions,i.fields,i.manifest
+           FROM markets m JOIN runs r ON m.request_id=r.request_id AND r.channel=m.channel
+                AND m.generation=r.generation
+           JOIN inputs i ON i.request_id=r.request_id AND i.version=r.version
+           WHERE m.request_id=? AND m.channel=? AND r.version=? AND r.id=? AND r.state='succeeded'""",
+        rid,
+        channel,
+        req["version"],
+        row["run_id"],
+    )
+    require(record and record["evidence"], "请核对当前市场执行记录", 409)
+    report = None
+    if record["state"] in STATES:
+        require(record["receipt"], "请核对市场回执", 409)
+        report = decision(channel, record["state"], record["receipt"], record["link"])
+    else:
+        require(
+            record["state"] == "prepared" and not record["receipt"] and not record["link"],
+            "请核对市场办理进度",
+            409,
+        )
+    suffix = "上架材料与审核记录.zip" if report else "上架材料.zip"
+    require(row["name"] == channel + suffix, "请核对市场文件名", 409)
+    fields = json.loads(reveal(t.cfg, rid, record["fields"]))
+    proof = json.loads(reveal(t.cfg, row["run_id"], record["evidence"]))
+    versions = json.loads(record["versions"])
+    rule = json.loads(record["rule"])
+    original_icon = None
+    if versions.get("tool") == "local-1":
+        # A legacy queued run may already have been processed by the upgraded worker.
+        if "checklist" not in proof:
+            icon = json.loads(record["manifest"]).get("icon")
+            require(icon, "请核对历史图标原件", 409)
+            original_icon = storage.get(t, rid, icon["id"], "original")
+    else:
+        require(
+            versions.get("rule") == rule["version"] and versions.get("tool") == "app-pack-1",
+            "请核对当前市场规则和工具版本",
+            409,
+        )
+    try:
+        return verify_package(data, fields, channel, rule, proof, report, original_icon=original_icon)
+    except Review as exc:
+        raise HTTPException(409, f"{channel}核对未通过，{exc}") from exc
 
 
 class Evidence(Reason):
@@ -59,22 +108,9 @@ def review(rid: str, body: Evidence, db: DB, actor: Reviewer):
             "回执已绑定其他市场",
             409,
         )
-        t.execute(
-            "UPDATE markets SET state=?,receipt=?,link=? WHERE request_id=? AND channel=?",
-            (body.status, body.receipt, body.link, rid, body.channel),
-        )
-        conclusion = {"approved": "审核通过", "listed": "已上线", "rejected": "审核未通过"}[body.status]
-        report = pack(
-            {
-                "渠道": body.channel,
-                "演练回执": body.receipt,
-                "审核结论": conclusion,
-                "演练链接": body.link,
-                "真实上线": False,
-            }
-        )
+        report = decision(body.channel, body.status, body.receipt, body.link)
         candidate = t.one(
-            """SELECT blob_id FROM results WHERE request_id=? AND channel=? AND status='candidate'
+            """SELECT blob_id,run_id,channel,name FROM results WHERE request_id=? AND channel=? AND status='candidate'
                         AND kind='market'""",
             rid,
             body.channel,
@@ -82,17 +118,15 @@ def review(rid: str, body: Evidence, db: DB, actor: Reviewer):
         require(candidate, "找不到本市场的原始材料包", 409)
         raw = storage.get(t, rid, candidate["blob_id"], "staging")
         prefix = body.channel + "/"
-        with ZipFile(io.BytesIO(raw)) as bundle:
-            parts = {n: bundle.read(n) for n in bundle.namelist()}
-        require(
-            all(n.startswith(prefix) for n in parts) and prefix + "填报信息.json" in parts,
-            "材料与市场不匹配",
-            409,
-        )
+        parts = checked_material(t, req, candidate, raw)
         form = json.loads(parts[prefix + "填报信息.json"])
-        form["status"] = conclusion
+        form["status"] = report["审核结论"]
         parts[prefix + "填报信息.json"] = pack(form).encode()
-        parts[prefix + "审核记录.json"] = report.encode()
+        parts[prefix + "审核记录.json"] = pack(report).encode()
+        t.execute(
+            "UPDATE markets SET state=?,receipt=?,link=? WHERE request_id=? AND channel=?",
+            (body.status, body.receipt, body.link, rid, body.channel),
+        )
         name = body.channel + "上架材料与审核记录.zip"
         blob = storage.put(t, rid, "staging", "decision", name, archive(parts))
         require(

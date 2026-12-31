@@ -106,6 +106,22 @@ def current_collation(t, req):
     return {a["file"] for a in evidence.get("artifacts", [])}
 
 
+def current_market_files(t, req):
+    if req["service"] != "app" or not req["authority"] or req["state"] == "closed":
+        return set()
+    return {
+        item["blob_id"]
+        for item in t.all(
+            """SELECT s.blob_id FROM results s JOIN runs r ON s.run_id=r.id
+               JOIN markets m ON s.request_id=m.request_id AND m.channel=s.channel
+               WHERE s.request_id=? AND r.version=? AND r.generation=m.generation
+               AND r.state='succeeded' AND s.kind='market' AND s.status='candidate'""",
+            req["id"],
+            req["version"],
+        )
+    }
+
+
 def review_token(rows):
     # The approval must refer to the specific files displayed to the reviewer.
     return sha(pack(sorted((r["id"], r["blob_id"], r["kind"], r["name"]) for r in rows)).encode())
@@ -162,6 +178,7 @@ def detail(rid: str, db: DB, actor: QueueUser):
             result.update(policy=json.loads(snapshot["policy"]), digest=snapshot["digest"])
             originals = {item["id"] for item in json.loads(snapshot["manifest"]).values()}
         packets = current_collation(t, req)
+        market_files = current_market_files(t, req)
         result.update(
             fields=fields if req["submitted"] else {},
             runs=[
@@ -186,6 +203,7 @@ def detail(rid: str, db: DB, actor: QueueUser):
                 )
                 if (b["area"] != "original" or b["id"] in originals)
                 and (b["slot"] != "collation" or b["id"] in packets)
+                and (req["service"] != "app" or b["area"] != "staging" or b["id"] in market_files)
             ]
             if req["submitted"]
             else [],
@@ -323,6 +341,8 @@ def inspect_file(rid: str, key: str, body: Reason, db: DB, actor: ReviewUser):
                 "SELECT manifest FROM inputs WHERE request_id=? AND version=?", rid, req["version"]
             )
             require(manifest and json.loads(manifest).get(blob["slot"], {}).get("id") == key)
+        elif req["service"] == "app":
+            require(key in current_market_files(t, req))
         elif blob["slot"] == "collation":
             require(key in current_collation(t, req))
         data = storage.get(t, rid, key, "original", "staging", "pilot")
@@ -359,6 +379,7 @@ def publish(t, req, actor, reason, expected=None):
         terminal = ("listed", "approved", "rejected") if policy["agency"] else ("prepared",)
         require(
             sorted(r["channel"] for r in rows) == sorted(policy["markets"])
+            and sorted(c["channel"] for c in channels) == sorted(policy["markets"])
             and all(r["kind"] == "market" and r["blob_id"] for r in rows)
             and all(c["state"] in terminal for c in channels),
             "市场材料或审核结果尚未齐全",
@@ -382,6 +403,10 @@ def publish(t, req, actor, reason, expected=None):
         key = None
         if row["blob_id"]:
             data = storage.get(t, rid, row["blob_id"], "staging", "pilot")
+            if svc == "app":
+                from services.api.markets import checked_material
+
+                checked_material(t, req, row, data)
             key = storage.put(
                 t, rid, "pilot" if svc == "pilot" else "final", row["kind"], row["name"], data
             )

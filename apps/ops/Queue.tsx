@@ -16,7 +16,7 @@ import {
 import { Feedback, Loading, Modal } from "../../packages/ui/common";
 import { Approve, Empty, Flag, Reload, status, type Update } from "./controls";
 import { CasePanel } from "./CasePanel";
-import { MarketReview } from "./MarketReview";
+import { MarketComparison, MarketReview } from "./MarketReview";
 import { EvidenceLinks } from "./Business";
 
 interface Row {
@@ -41,6 +41,15 @@ interface Artifact {
   expires: number;
 }
 interface Proof {
+  rule?: {
+    width: number;
+    height: number;
+    icon: number;
+    count: number;
+    version: string;
+  };
+  comparison?: { verified: boolean; basis: string };
+  checklist?: { members: number; package: string; icon: string };
   collation?: {
     profile: string;
     documents: {
@@ -73,6 +82,7 @@ interface Run {
   id: string;
   state: string;
   attempts: number;
+  generation: number;
   version: number;
   channel: string;
   started: number;
@@ -122,7 +132,12 @@ export interface CaseRow extends Row {
     comparison?: string;
     source: string;
   }[];
-  markets?: { channel: string; state: string; receipt?: string }[];
+  markets?: {
+    channel: string;
+    state: string;
+    receipt?: string;
+    generation: number;
+  }[];
   timeline: { stage: string; at: number }[];
   audit?: {
     action: string;
@@ -357,6 +372,10 @@ function Drawer({
               <Flag value={t.state} />
             </div>
           ))}
+          {review &&
+            item.service === "app" &&
+            !!item.markets?.length &&
+            item.state !== "closed" && <MarketComparison item={item} />}
           {!!item.candidates?.length && (
             <div className="stack candidate">
               <h3>待放行清单</h3>

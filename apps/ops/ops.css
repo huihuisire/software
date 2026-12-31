@@ -762,3 +762,65 @@ button.queue-row:hover {
     min-height: 44px;
   }
 }
+
+.market-comparison {
+  border-block: 1px solid var(--line);
+  padding-block: 14px;
+}
+.market-comparison table {
+  margin-block: 12px;
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 0;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.market-comparison th,
+.market-comparison td {
+  text-align: center;
+  padding: 9px 4px;
+}
+.market-comparison th:first-child {
+  width: 26%;
+  text-align: left;
+  padding-left: 10px;
+}
+.market-comparison thead th {
+  background: var(--soft);
+  color: var(--ink);
+}
+.market-comparison thead th:first-child {
+  border-radius: 8px 0 0 8px;
+}
+.market-comparison thead th:last-child {
+  border-radius: 0 8px 8px 0;
+}
+.market-comparison tbody th {
+  font-weight: 500;
+  color: var(--muted);
+}
+.market-comparison tbody tr + tr > * {
+  border-top: 1px solid var(--line);
+}
+.market-comparison strong {
+  color: var(--primary);
+  white-space: nowrap;
+}
+.market-comparison small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.market-comparison p {
+  padding: 10px 12px;
+  border-left: 3px solid var(--primary);
+  background: var(--bg);
+}
+@media (max-width: 390px) {
+  .market-comparison table {
+    font-size: 0.8275rem;
+  }
+  .market-comparison th:first-child {
+    padding-left: 6px;
+  }
+}

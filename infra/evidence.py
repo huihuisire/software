@@ -54,6 +54,8 @@ ILLUSTRATIONS = [
             "390-quick-quote.png",
             "768-topics-dashboard.png",
             "1440-topic-drafts.png",
+            "360-market-comparison.png",
+            "1440-market-comparison.png",
             "360-dispatch-dashboard.png",
             "360-sign.png",
             "390-wrong-identity.png",

@@ -42,6 +42,15 @@ def schedule(t, req, channel="", *, retry=False):
         "model": policy.get("model", "disabled"),
         "tool": policy.get("collation", "local-1"),
     }
+    if channel:
+        rule = t.scalar("SELECT rule FROM markets WHERE request_id=? AND channel=?", rid, channel)
+        versions["rule"] = json.loads(rule)["version"]
+        versions["tool"] = "app-pack-1"
+        t.execute(
+            """UPDATE results SET status='superseded'
+               WHERE request_id=? AND channel=? AND status='candidate'""",
+            (rid, channel),
+        )
     t.insert(
         "runs",
         id=key,
